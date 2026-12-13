@@ -148,7 +148,11 @@ export const theme = createTheme({
     Switch: Switch.extend({ defaultProps: { size: 'md' }, classNames: { track: classes.switchTrack } }),
     SegmentedControl: SegmentedControl.extend({
       defaultProps: { size: 'md', color: 'route' },
-      classNames: { root: classes.segmentedRoot },
+      classNames: {
+        root: classes.segmentedRoot,
+        control: classes.segmentedControl,
+        label: classes.segmentedLabel,
+      },
     }),
     Button: { defaultProps: { size: 'md' } },
   },

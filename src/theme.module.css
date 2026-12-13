@@ -25,3 +25,34 @@ input:checked + .switchTrack {
 [data-mantine-color-scheme='dark'] .segmentedRoot {
   background-color: var(--sg-paper);
 }
+
+/* Keyboard focus rings the whole control, 2 px out, like every other control. Mantine rings the
+   focused segment itself with no offset, which vanishes on the selected (route blue) one, and the
+   root clips anything drawn outside a segment. */
+.segmentedRoot:has(input:focus-visible) {
+  outline: 2px solid var(--sg-route);
+  outline-offset: 2px;
+}
+
+/* When one segment's text wraps, the row grows; every segment fills that height, with its text
+   centred, so the selected pill is the full row and no label sits at the top of its cell. */
+.segmentedControl {
+  display: flex;
+  flex-direction: column;
+}
+
+.segmentedLabel {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+}
+
+/* Mantine colours a hovered segment with its "white" variable in dark, which the theme maps to the
+   dark page colour (for text on filled buttons): unreadable on the track. Use the text colour. */
+@media (hover: hover) {
+  [data-mantine-color-scheme] .segmentedLabel:not([data-disabled], [data-active], [data-read-only]):hover {
+    color: var(--sg-ink);
+  }
+}
