@@ -15,6 +15,7 @@ GitHub Pages. `README.md` says what the app does for a user; this file says how 
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc -b`, no emit |
 | `npm run build` | Type-check, then build into `dist/` |
+| `npm run check:bundle` | Scan the built `dist/` for forbidden APIs and the CSP tag (run after `npm run build`) |
 | `npm run preview` | Serve the built site |
 
 `@/` is an alias for `src/` (UI code uses it; `src/domain` imports relatively). TypeScript is strict, with
@@ -22,8 +23,8 @@ GitHub Pages. `README.md` says what the app does for a user; this file says how 
 
 ## Definition of done
 
-Run `npm run lint && npm run typecheck && npm test && npm run build`. All four must pass. CI runs the same four on every
-pull request and branch push.
+Run `npm run lint && npm run typecheck && npm test && npm run build && npm run check:bundle`. All five must pass. CI runs
+the same on every pull request and branch push.
 
 ## Folder map
 
@@ -39,22 +40,25 @@ src/
     results.ts       Result types: TaxBreakdown, SavingsCurve, LeverCapacity
     money.ts         roundToCents; months.ts and deep-freeze.ts are small helpers
   components/      React UI
-    form/            The five input sections and their fields
+    form/            The five input sections and their fields (limits.ts: the one cap on a dollar field)
     optimizer/       Savings chart, sliders, suggestion controls, donation lever, trade-off panel, plan.ts
     results/         Tax sentence, breakdown table, bottom tax bar
-    (top level)      Footer, ThemeToggle, TrustFaq, YearControl
+    (top level)      Footer, ThemeToggle, TrustFaq, YearControl, FramedNotice (shown instead of the app in a frame)
   hooks/           use-tax-profile and use-plan (in-memory state), use-glide (chart marker animation)
-  lib/             format.ts (SGD, percent and cents-per-dollar text), dates.ts (days to the deadline), repo-url.ts
+  lib/             format.ts (SGD, percent and cents-per-dollar text), dates.ts (days to the deadline), repo-url.ts,
+                   framing.ts (isFramed)
   theme.ts         The one place for design tokens (Mantine theme and the light and dark --sg-* variables)
   theme/           color-scheme-manager.ts: keeps the colour scheme in memory
   test/            Test setup (setup.ts), the render helper (render.tsx), a fake IntersectionObserver
   App.tsx          The page: owns the profile and plan, composes everything
   AppProviders.tsx MantineProvider with the theme; main.tsx mounts it
-  privacy.test.ts  Fails if a storage or network API appears in shipped source
+  privacy.test.ts  Fails if a storage, network or navigation API appears in shipped source
 csp.ts             Vite plugin adding the Content-Security-Policy meta tag to the built page (csp.test.ts checks it)
+scripts/           check-bundle.mjs: the same privacy check on the built dist/ (npm run check:bundle), with its test
 vite.config.ts     Vite and Vitest config (jsdom, setup file, `@` alias, VITE_BASE; tests may read a stylesheet with `?raw`)
 docs/              Local only and git-ignored: design.md (design authority), tax-rules.md (research notes)
-.github/workflows/ ci.yml (checks) and deploy.yml (checks, build, GitHub Pages)
+.github/           workflows/ci.yml (checks), workflows/deploy.yml (checks, build, GitHub Pages), dependabot.yml (weekly
+                   npm and Actions updates; the Actions are pinned to commit SHAs that Dependabot keeps current)
 ```
 
 `docs/` is never committed. When it is present, `docs/feedback.md` is the owner's running notes: leave it alone unless
@@ -69,7 +73,8 @@ literal.
 **`src/domain/**` is pure TypeScript.** No React, no DOM, and no imports from `components/`, `hooks/` or `lib/`. Functions
 take a `TaxProfile` and a `YearRules` and return plain data, so they are cheap to call repeatedly.
 
-**Money.** Round with `roundToCents` from `src/domain/money.ts` (true half-up; it snaps float noise first), never with
+**Money.** A dollar field stops at `MAX_MONEY_AMOUNT` (`components/form/limits.ts`, an input bound, not a tax rule).
+Round with `roundToCents` from `src/domain/money.ts` (true half-up; it snaps float noise first), never with
 `toFixed` or a bare `Math.round(x * 100) / 100`. The savings curve is exact: its breakpoints are evaluated with
 `calculateTax`, never sampled.
 
@@ -87,9 +92,13 @@ sentence case, inputs start empty with example placeholders, colour only where i
 money kept, orange is the deadline strip).
 
 **Privacy is a hard rule.** Nothing the person types is stored or sent. No `localStorage`, `sessionStorage`, cookies,
-IndexedDB, service workers or network calls. Profile, plan and colour scheme live in React state or memory only. The
-production build carries `connect-src 'none'` (see `csp.ts`), and `src/privacy.test.ts` fails `npm test` (so CI and the
-deploy too) if a forbidden API appears in shipped source. Do not weaken either to make a feature work; change the feature.
+IndexedDB, service workers, network calls, or navigation (`location` changes, `window.open`, `document.domain`), and no
+WebRTC, workers or `postMessage`. Profile, plan and colour scheme live in React state or memory only. The production
+build carries `connect-src 'none'` (see `csp.ts`), which blocks requests but not navigation. So `src/privacy.test.ts`
+fails `npm test` (so CI and the deploy too) if a forbidden API appears in shipped source or `index.html`, and
+`npm run check:bundle` fails if one appears in the built `dist/` (dependencies included; its few allowances are counted
+exactly in `scripts/check-bundle.mjs`) or the CSP tag is missing. Keep the two lists in step. Do not weaken either to make
+a feature work; change the feature.
 
 **Commits.** Plain conventional-commit messages (`feat(ui): ...`, `fix: ...`, `docs: ...`). No AI attribution lines and no
 co-author trailers.
@@ -132,6 +141,11 @@ for sources. Local research notes, when present, are in `docs/tax-rules.md` (git
 
 ## Deployment
 
-Pushing to `main` runs `.github/workflows/deploy.yml`: lint, typecheck, test, build, then publish `dist/` to GitHub
-Pages. The workflow sets `VITE_BASE` (the site's sub-path) and `VITE_REPO_URL` (the footer and FAQ link to the source);
-both are optional locally. Check a sub-path build with `VITE_BASE=/singapore-tax-calculator/ npm run build`.
+Pushing to `main` runs `.github/workflows/deploy.yml`: lint, typecheck, test, build, `check:bundle`, then publish `dist/`
+to GitHub Pages. Both workflows install with `npm ci --ignore-scripts` and run `npm audit`. Every action is pinned to a
+full commit SHA (version in a comment); Dependabot keeps the pins and the npm packages current, weekly: minor and patch
+updates are grouped into one pull request per ecosystem, and each major update comes as its own. The workflow sets
+`VITE_BASE` (the site's sub-path) and `VITE_REPO_URL` (the footer and FAQ link to the source); both are optional locally. Check a sub-path build with `VITE_BASE=/singapore-tax-calculator/ npm run build`.
+
+GitHub Pages cannot send `frame-ancestors`, and a meta CSP ignores it, so `main.tsx` shows `FramedNotice` instead of the
+app when `isFramed()` says the page is in a frame.

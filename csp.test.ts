@@ -18,9 +18,9 @@ function directives(policy: string): Record<string, string[]> {
 describe('content security policy', () => {
   const policy = directives(CONTENT_SECURITY_POLICY)
 
-  it('is the policy of the design brief, word for word', () => {
+  it('is exactly this policy, word for word', () => {
     expect(CONTENT_SECURITY_POLICY).toBe(
-      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'",
+      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; worker-src 'none'; frame-src 'none'; media-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'",
     )
   })
 
@@ -28,6 +28,18 @@ describe('content security policy', () => {
     expect(policy['connect-src']).toEqual(["'none'"])
     expect(policy['form-action']).toEqual(["'none'"])
     expect(policy['object-src']).toEqual(["'none'"])
+  })
+
+  it('shuts the other doors too: workers, frames, media, manifests and a <base> tag', () => {
+    expect(policy['worker-src']).toEqual(["'none'"])
+    expect(policy['frame-src']).toEqual(["'none'"])
+    expect(policy['media-src']).toEqual(["'none'"])
+    expect(policy['manifest-src']).toEqual(["'none'"])
+    expect(policy['base-uri']).toEqual(["'none'"])
+  })
+
+  it('leaves out frame-ancestors, which browsers ignore in a meta tag (src/lib/framing.ts handles framing)', () => {
+    expect(policy['frame-ancestors']).toBeUndefined()
   })
 
   it('only runs scripts from the page itself, with no inline or eval escape hatch', () => {
@@ -40,7 +52,6 @@ describe('content security policy', () => {
     expect(policy['style-src']).toEqual(["'self'", "'unsafe-inline'"])
     expect(policy['img-src']).toEqual(["'self'", 'data:'])
     expect(policy['font-src']).toEqual(["'self'"])
-    expect(policy['base-uri']).toEqual(["'self'"])
   })
 })
 

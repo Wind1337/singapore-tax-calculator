@@ -14,8 +14,12 @@ describe('repoUrl', () => {
     expect(repoUrl()).toBe('https://github.com/example/sg-tax')
   })
 
-  it('ignores anything that is not an http(s) address', () => {
+  it('ignores anything that is not an https address', () => {
     vi.stubEnv('VITE_REPO_URL', 'javascript:alert(1)')
+    expect(repoUrl()).toBeUndefined()
+    vi.stubEnv('VITE_REPO_URL', 'http://github.com/example/sg-tax')
+    expect(repoUrl()).toBeUndefined()
+    vi.stubEnv('VITE_REPO_URL', 'data:text/html,hi')
     expect(repoUrl()).toBeUndefined()
     vi.stubEnv('VITE_REPO_URL', '   ')
     expect(repoUrl()).toBeUndefined()

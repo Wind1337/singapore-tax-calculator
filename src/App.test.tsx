@@ -489,6 +489,22 @@ describe('App plan', () => {
     expect(amounts(table, 'Planned SRS / CPF top-up')).toEqual(['—', '$1,300.00'])
   })
 
+  it('snaps an over-typed SRS amount to the lever\'s room, in the field, the slider and the plan', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await enterBiggerIncome(user)
+    const srs = screen.getByRole('textbox', { name: 'SRS amount' })
+    await user.type(srs, '1530099')
+    // The slider (and so the plan) are at the room while typing; the field catches up on leaving.
+    expect(screen.getByRole('slider', { name: 'SRS' })).toHaveAttribute('aria-valuenow', '15300')
+    await user.tab()
+
+    expect(srs).toHaveValue('$15,300')
+    expect(screen.getByRole('slider', { name: 'SRS' })).toHaveAttribute('aria-valuenow', '15300')
+    const table = await openBreakdown(user)
+    expect(amounts(table, 'Planned SRS / CPF top-up')).toEqual(['\u2014', '$15,300.00'])
+  })
+
   it('has a bottom bar that gives the tax now and, with a plan, the tax with it', async () => {
     const user = userEvent.setup()
     render(<App />)
@@ -604,6 +620,32 @@ describe('App salary per year', () => {
     expect(amounts(table, 'Employment income')).toEqual(['$100,000.00'])
     expect(screen.getByLabelText('Annual salary')).toHaveValue('$100,000')
   })
+
+  it('leaves the tax alone when the arrow keys or focus visit a derived yearly amount above the cap', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.type(screen.getByLabelText('Monthly salary'), '99999999999999999999')
+    expect(screen.getByLabelText('Monthly salary')).toHaveValue('$999,999,999')
+    const taxNow = () => screen.getByText("You'll pay about").nextElementSibling?.textContent
+    const taxBefore = taxNow()
+    expect(taxBefore).toMatch(/^\$[\d,]+\.\d{2}$/)
+
+    // 12 months of the capped monthly salary is more than the cap, and is what the field shows.
+    await user.click(screen.getByRole('radio', { name: 'per year' }))
+    const annual = screen.getByLabelText('Annual salary')
+    expect(annual).toHaveValue('$11,999,999,988')
+    expect(taxNow()).toBe(taxBefore)
+
+    await user.click(annual)
+    await user.keyboard('{ArrowUp}')
+    expect(taxNow()).toBe(taxBefore)
+    await user.keyboard('{ArrowDown}{ArrowDown}')
+    expect(taxNow()).toBe(taxBefore)
+    await user.tab()
+    expect(annual).not.toHaveFocus()
+    expect(taxNow()).toBe(taxBefore)
+    expect(annual).toHaveValue('$11,999,999,988')
+  })
 })
 
 describe('App colour scheme and trust', () => {
@@ -685,5 +727,18 @@ describe('App privacy', () => {
     await user.click(screen.getByRole('radio', { name: 'Auto' }))
 
     for (const spy of everything) expect(spy).not.toHaveBeenCalled()
+  })
+
+  it('keeps every figure finite when an absurdly large salary is typed', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.type(screen.getByLabelText('Monthly salary'), '99999999999999999999')
+    const page = document.body.textContent ?? ''
+    expect(page).toContain("You'll pay about")
+    expect(page).not.toMatch(/\u221e|NaN|Infinity|e\+\d/)
+    const tax = screen.getByText("You'll pay about").nextElementSibling?.textContent ?? ''
+    expect(tax).toMatch(/^\$[\d,]+\.\d{2}$/)
+    expect(Number(tax.replace(/[$,]/g, ''))).toBeGreaterThan(0)
+    expect(Number.isFinite(Number(tax.replace(/[$,]/g, '')))).toBe(true)
   })
 })

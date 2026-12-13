@@ -14,8 +14,8 @@ export function TrustFaq() {
             <Text>I built this for my own tax planning and shared it in case it helps you too.</Text>
             <Text>
               Nothing you type leaves this page or is saved. There's no server, no account and no
-              analytics, and the page's security policy blocks it from sending data anywhere. Close
-              the tab and your numbers are gone.
+              analytics, and the page's security policy stops it from loading anything except its own
+              files. Close the tab and your numbers are gone.
             </Text>
             <Text>
               {url ? (

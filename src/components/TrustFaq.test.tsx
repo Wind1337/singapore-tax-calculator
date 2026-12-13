@@ -4,7 +4,7 @@ import { TrustFaq } from './TrustFaq'
 
 const PARAGRAPHS = [
   'I built this for my own tax planning and shared it in case it helps you too.',
-  "Nothing you type leaves this page or is saved. There's no server, no account and no analytics, and the page's security policy blocks it from sending data anywhere. Close the tab and your numbers are gone.",
+  "Nothing you type leaves this page or is saved. There's no server, no account and no analytics, and the page's security policy stops it from loading anything except its own files. Close the tab and your numbers are gone.",
   'The source code is public, so you can check all of this yourself.',
   "If you'd still rather not, that's fine. A spreadsheet works too.",
 ]

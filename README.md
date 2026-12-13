@@ -16,10 +16,13 @@ counts. Check the figures against IRAS before you act.
   IndexedDB. The colour scheme you pick is held in memory and forgotten when you close the tab.
 - Nothing you type is sent anywhere. There is no server, no account and no analytics. The
   production build carries a Content-Security-Policy with `connect-src 'none'` (and
-  `form-action 'none'`), so the browser itself blocks the page from sending data out. Fonts are
-  served from the site, not from a third party.
-- A static test, `src/privacy.test.ts`, fails `npm test` (and so CI and the deploy) if a storage or
-  network API (such as `localStorage` or `fetch(`) appears in the source.
+  `form-action 'none'`), which stops the page from connecting anywhere or loading anything except
+  its own files. Fonts are served from the site, not from a third party.
+- Two checks fail if code that uses the common ways to store data, send it, or navigate away with
+  it is added: one on the source (`src/privacy.test.ts`, part of `npm test`, so CI and the deploy
+  too) and one on the built page (`npm run check:bundle`, which CI and the deploy run after the
+  build). They look for storage, network, navigation, worker and WebRTC APIs such as
+  `localStorage`, `fetch(` and `window.location`.
 - The host (GitHub Pages) can still see ordinary page requests, but never what you enter.
 
 ## Features
@@ -59,6 +62,7 @@ Then open the address Vite prints (usually http://localhost:5173).
 |---|---|
 | `npm run dev` | Start the Vite dev server |
 | `npm run build` | Type-check, then build the site into `dist/` |
+| `npm run check:bundle` | Check the built `dist/` for storage, network and navigation APIs and for the Content-Security-Policy (run it after `npm run build`) |
 | `npm run preview` | Serve the built site locally |
 | `npm run lint` | Run ESLint |
 | `npm run typecheck` | Run the TypeScript compiler without emitting files |
@@ -84,9 +88,10 @@ src/
     optimizer/    Savings curve, levers and suggestions
   components/   React components: form/, optimizer/, results/ and the page furniture
   hooks/        Profile and plan state held in memory, and the glide of the chart marker
-  lib/          Small helpers for dates, money formatting and the repository URL
+  lib/          Small helpers for dates, money formatting, the repository URL and the frame check
   theme/        In-memory colour scheme manager
 csp.ts          Vite plugin that adds the Content-Security-Policy to the built page
+scripts/        check-bundle.mjs: the privacy check on the built page (`npm run check:bundle`)
 ```
 
 ## Adding a new Year of Assessment
@@ -113,7 +118,8 @@ only when `taxRulesDiffer()` finds a difference in tax rates, rebate, reliefs or
 1. Create the repository on GitHub. In Settings, then Pages, set Source to GitHub Actions.
 2. Push the code. Pushing to `main` runs the "Deploy to GitHub Pages" workflow, which you can also
    run by hand from the Actions tab. It lints, type-checks and tests, builds with the right
-   `VITE_BASE` and `VITE_REPO_URL`, and publishes `dist/`.
+   `VITE_BASE` and `VITE_REPO_URL`, runs `npm run check:bundle` on the result, and publishes
+   `dist/`.
 3. If you pushed `main` before switching Pages on, the first run fails at the configure-pages
    step. Switch Pages on, then re-run it.
 
@@ -122,6 +128,21 @@ has to be public.
 
 The site appears at `https://<user>.github.io/<repo>/`. The CI workflow runs the same checks on
 pull requests and on pushes to other branches.
+
+Both workflows install with `npm ci --ignore-scripts`, run `npm audit signatures` and
+`npm audit --audit-level=high`, and run `npm run check:bundle` after the build. Every action is
+pinned to a full commit SHA, with its version in a comment. Dependabot (`.github/dependabot.yml`)
+opens one weekly pull request per ecosystem (npm and GitHub Actions) for minor and patch updates
+together, and a separate pull request for each major update. That keeps the pins current.
+
+### Hosting note
+
+Project sites under `<user>.github.io` share one origin with your other GitHub Pages sites, so
+another site on that origin could in principle embed this one or script it. GitHub Pages
+cannot send response headers such as `frame-ancestors`, so the page defends itself: it refuses to
+run inside a frame and shows a link to open it on its own instead. That does not stop a page on
+the same origin from opening this one in a new window and scripting it. For full isolation, serve
+it from a custom domain, or from a host that can send `frame-ancestors 'none'`.
 
 To check a sub-path build on your machine:
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen, userEvent } from '@/test/render'
+import { MAX_MONEY_AMOUNT } from './limits'
 import { OptionalMoneyInput } from './OptionalMoneyInput'
 
 function Harness({
@@ -54,6 +55,17 @@ describe('OptionalMoneyInput', () => {
     expect(onChange).toHaveBeenLastCalledWith(1500)
     for (const [value] of onChange.mock.calls) {
       expect(value).toBeGreaterThanOrEqual(0)
+    }
+  })
+
+  it('holds every amount to $999,999,999, however many digits are typed', async () => {
+    const onChange = vi.fn()
+    render(<Harness onChange={onChange} />)
+    await userEvent.type(screen.getByLabelText('Balance'), '99999999999999999999')
+    expect(onChange).toHaveBeenLastCalledWith(MAX_MONEY_AMOUNT)
+    expect(screen.getByLabelText('Balance')).toHaveValue('$999,999,999')
+    for (const [value] of onChange.mock.calls) {
+      expect(value).toBeLessThanOrEqual(MAX_MONEY_AMOUNT)
     }
   })
 })
