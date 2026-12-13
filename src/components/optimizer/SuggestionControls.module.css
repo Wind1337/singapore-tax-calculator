@@ -12,9 +12,13 @@
   gap: 8px;
 }
 
-/* Mantine keeps a segment's text on one line and clips it; these labels are long, so let them wrap. */
-.segment {
+/* Mantine keeps a segment's text on one line and clips it. Stacked on a phone, a row has the full
+   width, but at a large text size it may still need two lines: let it wrap, evenly, not clip. Side by
+   side the text stays on one line, so each segment is as wide as its label (a wrappable label lets
+   Mantine's equal-width segments shrink and wrap even where there is room). */
+[data-orientation='vertical'] .segment {
   white-space: normal;
+  text-wrap: balance;
   text-overflow: clip;
   overflow: visible;
 }

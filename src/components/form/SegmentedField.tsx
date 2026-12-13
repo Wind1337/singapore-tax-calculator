@@ -11,6 +11,8 @@ export interface SegmentedFieldProps<Value extends string | number> {
   onChange: (value: Value) => void
   /** Stretch the segments across the width of the field. */
   fullWidth?: boolean
+  /** Lay the segments out in a row (the default) or stacked. */
+  orientation?: SegmentedControlProps['orientation']
   classNames?: SegmentedControlProps['classNames']
 }
 
@@ -23,6 +25,7 @@ export function SegmentedField<Value extends string | number>({
   value,
   onChange,
   fullWidth,
+  orientation,
   classNames,
 }: SegmentedFieldProps<Value>) {
   return (
@@ -39,6 +42,7 @@ export function SegmentedField<Value extends string | number>({
         value={value}
         onChange={onChange}
         fullWidth={fullWidth}
+        orientation={orientation}
         classNames={classNames}
         aria-labelledby={`${id}-label`}
         aria-describedby={help ? `${id}-description` : undefined}

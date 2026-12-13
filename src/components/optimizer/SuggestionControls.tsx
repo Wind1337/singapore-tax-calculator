@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Text, Title } from '@mantine/core'
+import { Button, Text, Title, useMatches } from '@mantine/core'
 import { SegmentedField } from '@/components/form/SegmentedField'
 import type { LeverValues } from '@/domain/optimizer/levers'
 import { recommendContributions } from '@/domain/optimizer/recommend'
@@ -40,6 +40,14 @@ export function SuggestionControls({
   const [priority, setPriority] = useState<RecommendOptions['priority']>('cpf-first')
   // With only one of SRS and the person's own CPF top-up to put money into, there is no order.
   const hasOrder = capacity.srs > 0 && capacity.cpfSelf > 0
+  // These labels are long: on a phone each option gets a full-width row of its own, so none wraps;
+  // on a wider screen they sit side by side, as wide as their text, like the form's controls. The
+  // page is never rendered on a server, so read the screen width at once rather than after a frame.
+  const orientation = useMatches<'vertical' | 'horizontal'>(
+    { base: 'vertical', sm: 'horizontal' },
+    { getInitialValueInEffect: false },
+  )
+  const stacked = orientation === 'vertical'
 
   return (
     <div className={classes.suggestion}>
@@ -51,7 +59,8 @@ export function SuggestionControls({
         data={GOALS}
         value={goal}
         onChange={setGoal}
-        fullWidth
+        orientation={orientation}
+        fullWidth={stacked}
         classNames={{ label: classes.segment }}
       />
       {hasOrder && (
@@ -61,7 +70,8 @@ export function SuggestionControls({
           data={PRIORITIES}
           value={priority}
           onChange={setPriority}
-          fullWidth
+          orientation={orientation}
+          fullWidth={stacked}
           classNames={{ label: classes.segment }}
         />
       )}

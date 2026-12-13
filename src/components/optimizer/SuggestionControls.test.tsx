@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defaultProfile } from '@/domain/profile'
 import type { TaxProfile } from '@/domain/profile'
 import { getLeverCapacity } from '@/domain/optimizer/levers'
@@ -98,5 +98,34 @@ describe('SuggestionControls', () => {
       cpfSelf: 0,
       cpfFamily: 0,
     })
+  })
+})
+
+describe('SuggestionControls layout', () => {
+  /** The control holding the option named `name`. */
+  const controlOf = (name: string) =>
+    screen.getByRole('radio', { name }).closest('[role="radiogroup"]') as HTMLElement
+
+  const realMatchMedia = window.matchMedia
+  afterEach(() => {
+    window.matchMedia = realMatchMedia
+  })
+
+  it('stacks each choice as a full-width row on a phone, so no option wraps', () => {
+    // The test setup's matchMedia matches nothing, which is the narrowest screen.
+    setup()
+    for (const name of ['Most tax saved', 'Guaranteed return (CPF first)']) {
+      expect(controlOf(name)).toHaveAttribute('data-orientation', 'vertical')
+      expect(controlOf(name)).toHaveAttribute('data-full-width')
+    }
+  })
+
+  it('sets the choices side by side, as wide as their text, on a wider screen', () => {
+    window.matchMedia = (query: string) => ({ ...realMatchMedia(query), matches: true })
+    setup()
+    for (const name of ['Most tax saved', 'Guaranteed return (CPF first)']) {
+      expect(controlOf(name)).not.toHaveAttribute('data-orientation', 'vertical')
+      expect(controlOf(name)).not.toHaveAttribute('data-full-width')
+    }
   })
 })
