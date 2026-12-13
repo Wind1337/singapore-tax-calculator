@@ -107,21 +107,23 @@ export function OptimizerPanel({
                 }
               />
             )}
-            <LeverSliders
-              capacity={capacity}
-              value={levers}
-              onChange={onLeversChange}
-              retirementLabel={retirementLabel}
-            />
-
-            <LeverOutcome
-              total={total}
-              headline={breakdown}
-              baseline={baseline}
-              withTopUps={withTopUps}
-              withExtraDonation={extraDonation > 0}
-              rebateCovers={rebateCovers}
-            />
+            {/* The sliders and what they save read as one group. */}
+            <div className={classes.leverGroup}>
+              <LeverSliders
+                capacity={capacity}
+                value={levers}
+                onChange={onLeversChange}
+                retirementLabel={retirementLabel}
+              />
+              <LeverOutcome
+                total={total}
+                headline={breakdown}
+                baseline={baseline}
+                withTopUps={withTopUps}
+                withExtraDonation={extraDonation > 0}
+                rebateCovers={rebateCovers}
+              />
+            </div>
           </>
         )}
 

@@ -2,7 +2,16 @@
   scroll-margin-top: 16px;
 }
 
+/* The parts of the panel (chart, suggestion, sliders, donation, what each part saves) sit further
+   apart than the things inside a part, so each reads as its own group. */
 .body {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+/* The sliders and the sentence saying what they save belong together. */
+.leverGroup {
   display: flex;
   flex-direction: column;
   gap: 24px;
