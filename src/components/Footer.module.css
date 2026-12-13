@@ -1,5 +1,4 @@
+/* The reference sections above end on a rule, so the footer needs only the space after it. */
 .footer {
-  margin-top: 64px;
-  padding-top: 24px;
-  border-top: 1px solid var(--sg-rule);
+  margin-top: 48px;
 }
