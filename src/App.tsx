@@ -1,0 +1,141 @@
+import { useMemo, useState } from 'react'
+import { Alert, Button, Grid, Text, Title } from '@mantine/core'
+import { Footer } from '@/components/Footer'
+import { AboutYouSection } from '@/components/form/AboutYouSection'
+import { AlreadyPutInSection } from '@/components/form/AlreadyPutInSection'
+import { FamilySection } from '@/components/form/FamilySection'
+import { IncomeSection } from '@/components/form/IncomeSection'
+import { OtherReliefsSection } from '@/components/form/OtherReliefsSection'
+import { DeadlineBanner } from '@/components/optimizer/DeadlineBanner'
+import { OptimizerPanel } from '@/components/optimizer/OptimizerPanel'
+import { plannedTax } from '@/components/optimizer/plan'
+import { TradeOffPanel } from '@/components/optimizer/TradeOffPanel'
+import { TaxBar } from '@/components/results/TaxBar'
+import { TaxBreakdownTable } from '@/components/results/TaxBreakdownTable'
+import { TaxSummary } from '@/components/results/TaxSummary'
+import { ThemeToggle } from '@/components/ThemeToggle'
+import { TrustFaq } from '@/components/TrustFaq'
+import { YearControl } from '@/components/YearControl'
+import { isInScope } from '@/domain/profile'
+import { DEFAULT_YEAR, getRules, isSupportedYear, offeredYears } from '@/domain/rules'
+import { calculateTax } from '@/domain/tax/calculate'
+import { usePlan } from '@/hooks/use-plan'
+import { useTaxProfile } from '@/hooks/use-tax-profile'
+import classes from './App.module.css'
+
+const YEARS = offeredYears()
+
+function App() {
+  const { profile, update, reset } = useTaxProfile()
+  const { plan, setLevers, setExtraDonation, resetPlan } = usePlan()
+  const rules = getRules(isSupportedYear(profile.ya) ? profile.ya : DEFAULT_YEAR)
+  const sectionProps = { profile, update, rules }
+  const inScope = isInScope(profile)
+  const breakdown = useMemo(
+    () => (inScope ? calculateTax(profile, rules) : null),
+    [inScope, profile, rules],
+  )
+  // Read once: the deadline strip counts days from when the page was opened.
+  const [today] = useState(() => new Date())
+  // Remounting the form on reset also puts view-only choices (such as per month | per year) back.
+  const [formKey, setFormKey] = useState(0)
+  const hasIncome = breakdown !== null && breakdown.employmentIncome > 0
+  // The tax after the person's plan, to set beside the tax now; null while there is no plan.
+  const planned = useMemo(
+    () => (breakdown && hasIncome ? plannedTax(profile, rules, breakdown, plan) : null),
+    [breakdown, hasIncome, profile, rules, plan],
+  )
+
+  return (
+    <>
+      <div className={classes.page}>
+        <header className={classes.header}>
+          <Title order={1}>Singapore income tax</Title>
+          <div className={classes.controls}>
+            <YearControl years={YEARS} rules={rules} onChange={(ya) => update({ ya })} />
+            <ThemeToggle />
+          </div>
+        </header>
+
+        {inScope && <DeadlineBanner rules={rules} today={today} />}
+
+        <main>
+          <Grid gap={{ base: 'xl', lg: 64 }}>
+            <Grid.Col span={{ base: 12, lg: 5 }}>
+              <form
+                key={formKey}
+                className={classes.form}
+                aria-label="Your details"
+                onSubmit={(event) => event.preventDefault()}
+              >
+                <AboutYouSection {...sectionProps} />
+                <IncomeSection {...sectionProps} />
+                <FamilySection {...sectionProps} />
+                <OtherReliefsSection {...sectionProps} />
+                <AlreadyPutInSection {...sectionProps} />
+              </form>
+              <Button
+                variant="default"
+                onClick={() => {
+                  reset()
+                  resetPlan()
+                  setFormKey((key) => key + 1)
+                }}
+                mt={48}
+              >
+                Reset all inputs
+              </Button>
+            </Grid.Col>
+            <Grid.Col span={{ base: 12, lg: 7 }}>
+              {breakdown ? (
+                <section aria-label="Results" className={classes.results}>
+                  <TaxSummary breakdown={breakdown} />
+                  {hasIncome && (
+                    <div className={classes.optimizer}>
+                      <OptimizerPanel
+                        profile={profile}
+                        rules={rules}
+                        breakdown={breakdown}
+                        levers={plan.levers}
+                        onLeversChange={setLevers}
+                        extraDonation={plan.extraDonation}
+                        onExtraDonationChange={setExtraDonation}
+                      />
+                    </div>
+                  )}
+                </section>
+              ) : (
+                <Alert
+                  color="gray"
+                  variant="outline"
+                  role="status"
+                  classNames={{ root: classes.notice, message: classes.noticeMessage }}
+                >
+                  <Text>
+                    This calculator is only for Singapore tax residents. Non-residents can't claim
+                    personal reliefs, so there's nothing to optimise.
+                  </Text>
+                </Alert>
+              )}
+            </Grid.Col>
+          </Grid>
+
+          <div className={classes.reference}>
+            {breakdown && hasIncome && (
+              <>
+                <TaxBreakdownTable breakdown={breakdown} planned={planned} rules={rules} />
+                <TradeOffPanel rules={rules} />
+              </>
+            )}
+            <TrustFaq />
+          </div>
+        </main>
+
+        <Footer rules={rules} />
+      </div>
+      {breakdown && hasIncome && <TaxBar breakdown={breakdown} planned={planned} />}
+    </>
+  )
+}
+
+export default App

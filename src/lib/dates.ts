@@ -1,0 +1,47 @@
+const MS_PER_DAY = 86_400_000
+
+/**
+ * Calendar days from `today` (in local time) to the ISO date `YYYY-MM-DD`: 0 on the day itself,
+ * negative once it has passed. Compares dates only, so the time of day never changes the answer.
+ */
+export function daysUntil(isoDate: string, today: Date): number {
+  const [year, month, day] = isoDate.split('-').map(Number)
+  const target = Date.UTC(year, month - 1, day)
+  const start = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())
+  return Math.round((target - start) / MS_PER_DAY)
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/** An ISO date `YYYY-MM-DD` as people write it here: `2026-12-31` → `31 Dec 2026`. */
+export function formatDate(isoDate: string): string {
+  const [year, month, day] = isoDate.split('-').map(Number)
+  return `${day} ${MONTHS[month - 1]} ${year}`
+}
+
+const MONTHS_IN_FULL = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+]
+
+/** An ISO date as month and year: `2022-07-01` → `July 2022`. */
+export function formatMonthYear(isoDate: string): string {
+  const [year, month] = isoDate.split('-').map(Number)
+  return `${MONTHS_IN_FULL[month - 1]} ${year}`
+}
+
+/** The calendar day before an ISO date: `2026-07-01` → `2026-06-30`. */
+export function previousDay(isoDate: string): string {
+  const [year, month, day] = isoDate.split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1, day - 1)).toISOString().slice(0, 10)
+}

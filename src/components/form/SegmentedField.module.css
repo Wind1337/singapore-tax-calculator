@@ -1,0 +1,4 @@
+/* Mantine renders a non-<label> label inline, which would put the control beside it. */
+.label {
+  display: block;
+}

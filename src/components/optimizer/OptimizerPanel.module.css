@@ -1,0 +1,9 @@
+.panel {
+  scroll-margin-top: 16px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}

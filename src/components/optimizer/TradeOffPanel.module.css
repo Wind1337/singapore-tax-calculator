@@ -1,0 +1,52 @@
+.table {
+  max-width: 56rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.table td,
+.table th {
+  vertical-align: top;
+  text-align: left;
+}
+
+.rowLabel {
+  width: 6.5rem;
+  font-weight: 600;
+}
+
+/* On a phone three columns leave each one a sliver, so each row becomes a short stack. */
+@mixin smaller-than $mantine-breakpoint-sm {
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table th,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+
+  .table tr {
+    padding-block: 12px;
+    border-bottom: 1px solid var(--sg-rule);
+  }
+
+  .table th,
+  .table td {
+    padding: 0 0 8px;
+    border: none;
+  }
+
+  .table td::before {
+    content: attr(data-label) ': ';
+    font-weight: 600;
+  }
+}

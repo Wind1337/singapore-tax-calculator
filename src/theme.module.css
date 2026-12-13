@@ -1,0 +1,27 @@
+/*
+ * Control borders use the Edge colour (3:1 against the page and the field colour, in light and
+ * dark). Mantine draws neither of these two controls with a border that meets that, so add one.
+ * Rules here sit after Mantine's stylesheet and match its specificity, so they win ties;
+ * Mantine's checked-switch rule is more specific, so the on state keeps its route blue fill.
+ */
+
+[data-mantine-color-scheme] .switchTrack {
+  --switch-bg: var(--sg-paper);
+  --switch-thumb-bg: var(--sg-edge);
+  --switch-text-color: var(--sg-edge);
+  border: 2px solid var(--sg-edge);
+}
+
+input:checked + .switchTrack {
+  --switch-thumb-bg: var(--sg-paper);
+  border-color: var(--sg-route);
+}
+
+.segmentedRoot {
+  border: 1px solid var(--sg-edge);
+}
+
+/* Mantine's dark track is darker than the page; make it the field colour, like the other controls. */
+[data-mantine-color-scheme='dark'] .segmentedRoot {
+  background-color: var(--sg-paper);
+}

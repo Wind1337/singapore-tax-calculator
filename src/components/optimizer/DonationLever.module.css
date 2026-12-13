@@ -1,0 +1,10 @@
+.donation {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 68ch;
+}
+
+.field {
+  max-width: 16rem;
+}

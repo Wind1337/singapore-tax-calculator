@@ -1,0 +1,37 @@
+/* The bar sticks to the bottom of the screen, at every width. Its line and fill run edge to edge. */
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  border-top: 1px solid var(--sg-rule);
+  background-color: var(--sg-paper);
+}
+
+/* Its contents line up with the page above (same width, same side padding). */
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: 12px 16px;
+}
+
+@media (min-width: $mantine-breakpoint-lg) {
+  .inner {
+    justify-content: flex-start;
+    gap: 32px;
+    padding-inline: 32px;
+  }
+}
+
+/* The text wraps before the button does: "See savings" is never cut short. */
+.button {
+  flex-shrink: 0;
+}
+
+/* What the plan would bring the tax to, in the colour of money kept. */
+.planned {
+  color: var(--sg-kept);
+}

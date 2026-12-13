@@ -1,0 +1,78 @@
+import { deepFreeze } from '../deep-freeze'
+import type { YearOfAssessment, YearRules } from './types'
+import { ya2026 } from './ya2026'
+import { ya2027 } from './ya2027'
+
+export type { AgeBandAmount, CpfRateBand, TaxBracket, YearOfAssessment, YearRules } from './types'
+
+export const SUPPORTED_YEARS: readonly YearOfAssessment[] = [2026, 2027]
+export const DEFAULT_YEAR: YearOfAssessment = 2027
+
+const RULES_BY_YEAR: Record<YearOfAssessment, YearRules> = {
+  2026: deepFreeze(ya2026),
+  2027: deepFreeze(ya2027),
+}
+
+export function isSupportedYear(n: number): n is YearOfAssessment {
+  return (SUPPORTED_YEARS as readonly number[]).includes(n)
+}
+
+export function getRules(ya: YearOfAssessment): YearRules {
+  return RULES_BY_YEAR[ya]
+}
+
+/**
+ * The parts of a year's rules worth switching years to compare: tax rates, the PIT rebate,
+ * reliefs and the SRS / CPF top-up caps. CPF contribution rates and ceilings, the Full Retirement
+ * Sum, the deadline and the retirement facts are left out.
+ */
+function taxRulesOf(r: YearRules) {
+  return {
+    taxBrackets: r.taxBrackets,
+    personalIncomeTaxRebate: r.personalIncomeTaxRebate,
+    reliefCap: r.reliefCap,
+    donationMultiplier: r.donationMultiplier,
+    dependantIncomeLimit: r.dependantIncomeLimit,
+    earnedIncomeRelief: r.earnedIncomeRelief,
+    spouseRelief: r.spouseRelief,
+    childRelief: r.childRelief,
+    wmcr: r.wmcr,
+    parentRelief: r.parentRelief,
+    grandparentCaregiverRelief: r.grandparentCaregiverRelief,
+    grandparentCaregiverChildMaxAge: r.grandparentCaregiverChildMaxAge,
+    nsmanRelief: r.nsmanRelief,
+    srs: r.srs,
+    cpfTopUpSelfCap: r.cpfTopUp.selfCap,
+    cpfTopUpFamilyCap: r.cpfTopUp.familyCap,
+  }
+}
+
+/** Structural equality of plain data (numbers, strings, booleans, null, arrays and objects). */
+function deepEqual(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false
+  if (Array.isArray(a) !== Array.isArray(b)) return false
+  const x = a as Record<string, unknown>
+  const y = b as Record<string, unknown>
+  const keys = Object.keys(x)
+  return (
+    keys.length === Object.keys(y).length &&
+    keys.every((key) => Object.hasOwn(y, key) && deepEqual(x[key], y[key]))
+  )
+}
+
+/** Whether two years differ in their tax rates, rebate, reliefs or caps (see `taxRulesOf`). */
+export function taxRulesDiffer(a: YearRules, b: YearRules): boolean {
+  return !deepEqual(taxRulesOf(a), taxRulesOf(b))
+}
+
+/**
+ * Years to offer in the year switch, oldest first: `current`, plus the year before it only when
+ * that year is supported and its tax rules differ (`taxRulesDiffer`).
+ */
+export function offeredYears(current: YearOfAssessment = DEFAULT_YEAR): YearOfAssessment[] {
+  const previous = current - 1
+  return isSupportedYear(previous) && taxRulesDiffer(getRules(previous), getRules(current))
+    ? [previous, current]
+    : [current]
+}

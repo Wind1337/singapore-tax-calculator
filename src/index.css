@@ -1,0 +1,42 @@
+/* Imported after Mantine's styles, so these page-level rules win ties. */
+
+html {
+  background-color: var(--sg-concourse);
+  /* The tax bar sticks to the bottom of the screen: 3 rem tall on one line, 4.6 rem when its text
+     wraps on a phone and 6.1 rem on the narrowest (320 px). Leave room for it, so a field that is
+     scrolled into view, say by Tab, is never hidden behind the bar. */
+  scroll-padding-bottom: 7rem;
+}
+
+body {
+  margin: 0;
+  background-color: var(--sg-concourse);
+  color: var(--sg-ink);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Native elements that Mantine does not style get the same visible focus ring. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--sg-route);
+  outline-offset: 2px;
+}
+
+/* Mantine only recolours an input's 1 px border on focus; add the design's 2 px ring as well. */
+.mantine-Input-input:focus,
+.mantine-Input-input:focus-within {
+  outline: 2px solid var(--sg-route);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

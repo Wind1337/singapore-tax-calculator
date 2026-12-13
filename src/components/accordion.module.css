@@ -1,0 +1,29 @@
+/* Accordions here are plain sections divided by a rule, like the form: no boxes, no fills. */
+.item {
+  border-bottom: 1px solid var(--sg-rule);
+}
+
+.control {
+  padding-inline: 0;
+  background-color: transparent;
+}
+
+.control:hover {
+  background-color: transparent;
+}
+
+.label {
+  padding-block: 12px;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.chevron {
+  color: var(--sg-ink);
+}
+
+.content {
+  padding-inline: 0;
+  padding-bottom: 24px;
+}

@@ -1,0 +1,62 @@
+.levers {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Name, help and slider on the left; the exact amount on the right, level with them. */
+.lever {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5rem;
+  grid-template-areas:
+    'head   amount'
+    'slider amount';
+  column-gap: 20px;
+  row-gap: 4px;
+  align-items: center;
+}
+
+.head {
+  grid-area: head;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 12px;
+}
+
+.slider {
+  grid-area: slider;
+}
+
+.amount {
+  grid-area: amount;
+  align-self: center;
+}
+
+/* The amount changes as the slider moves, so its digits keep their width. */
+.amount input {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The slider's thumb is drawn like a station on the route: white, with a blue ring. */
+[data-mantine-color-scheme] .slider {
+  --slider-track-bg: var(--sg-rule);
+  --slider-color: var(--sg-route);
+}
+
+/* Half the thumb hangs over each end of the track, so keep that room inside the slider. */
+.slider {
+  padding-inline: 12px;
+  /* The thumb is taller than the track; keep it clear of the text above and below. */
+  margin-block: 6px;
+}
+
+.thumb {
+  border-width: 3px;
+}
+
+/* Mantine fills the thumb with the route colour in dark; keep it a station: field colour, blue ring. */
+[data-mantine-color-scheme] .thumb {
+  border-color: var(--sg-route);
+  background-color: var(--sg-paper);
+}

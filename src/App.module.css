@@ -1,0 +1,62 @@
+.page {
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: 24px 16px 64px;
+}
+
+@media (min-width: $mantine-breakpoint-lg) {
+  .page {
+    padding: 32px 32px 96px;
+  }
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 24px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid var(--sg-rule);
+}
+
+/* The year and the colour scheme, together on the right of the title (below it on a phone). */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+}
+
+.form {
+  margin: 0;
+}
+
+/* Both columns scroll with the page. Nothing here is sticky: the tax bar at the bottom is what
+   follows the person down. */
+.results {
+  display: flex;
+  flex-direction: column;
+}
+
+.optimizer {
+  margin-top: 24px;
+}
+
+/* The reference sections run the full width below the form and results, divided by rules. */
+.reference {
+  margin-top: 64px;
+  border-top: 1px solid var(--sg-rule);
+}
+
+/* The non-resident notice: Mantine's gray outline is off-palette in dark mode (a near-white line
+   and text), so it takes the page's own border and text colours in both schemes. */
+.notice {
+  border-color: var(--sg-edge);
+  color: var(--sg-ink);
+}
+
+.noticeMessage {
+  color: var(--sg-ink);
+}

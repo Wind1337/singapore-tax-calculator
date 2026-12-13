@@ -1,0 +1,88 @@
+import { Button, Group, Stack, Switch, Text, Title } from '@mantine/core'
+import type { Parent } from '@/domain/profile'
+import { formatSGD } from '@/lib/format'
+import { SegmentedField } from './SegmentedField'
+import type { FormSectionProps } from './types'
+import classes from './lists.module.css'
+
+const SHARE_OPTIONS = [
+  { value: 100, label: '100%' },
+  { value: 50, label: '50%' },
+]
+
+export function ParentsList({ profile, update, rules }: FormSectionProps) {
+  const { parents } = profile
+  const maxParents = rules.parentRelief.maxDependants
+
+  const setParent = (index: number, patch: Partial<Parent>) =>
+    update({ parents: parents.map((p, i) => (i === index ? { ...p, ...patch } : p)) })
+
+  const addParent = () =>
+    update({ parents: [...parents, { livingTogether: false, disabled: false, sharePct: 100 }] })
+
+  const removeParent = (index: number) =>
+    update({ parents: parents.filter((_, i) => i !== index) })
+
+  return (
+    <Stack gap="md">
+      <Title order={3}>Parents and grandparents</Title>
+      <Text c="dimmed" size="sm">
+        {`Parents, grandparents and in-laws living in Singapore, aged ${rules.parentRelief.minAge} or older with income of ${formatSGD(rules.dependantIncomeLimit)} or less in ${rules.incomeYear}. If they have a disability, age and income don't matter. If they don't live with you, you must have spent at least ${formatSGD(rules.parentRelief.minSupportIfNotLivingTogether)} supporting them. You can claim for up to ${maxParents}.`}
+      </Text>
+
+      {parents.map((parent, index) => {
+        const id = `parent-${index + 1}`
+        return (
+          <Stack
+            key={id}
+            gap="md"
+            role="group"
+            aria-labelledby={`${id}-title`}
+            className={classes.item}
+          >
+            <Group justify="space-between" wrap="nowrap">
+              <Title order={4} id={`${id}-title`}>
+                Parent {index + 1}
+              </Title>
+              <Button
+                variant="subtle"
+                aria-label={`Remove parent ${index + 1}`}
+                onClick={() => removeParent(index)}
+              >
+                Remove
+              </Button>
+            </Group>
+            <Switch
+              id={`${id}-living-together`}
+              label="Lives with you"
+              checked={parent.livingTogether}
+              onChange={(event) =>
+                setParent(index, { livingTogether: event.currentTarget.checked })
+              }
+            />
+            <Switch
+              id={`${id}-disabled`}
+              label="Has a disability"
+              checked={parent.disabled}
+              onChange={(event) => setParent(index, { disabled: event.currentTarget.checked })}
+            />
+            <SegmentedField
+              id={`${id}-share`}
+              label="Your share of the relief"
+              help="Choose 50% if a sibling claims the other half."
+              data={SHARE_OPTIONS}
+              value={parent.sharePct}
+              onChange={(sharePct) => setParent(index, { sharePct })}
+            />
+          </Stack>
+        )
+      })}
+
+      <Group>
+        <Button variant="outline" onClick={addParent} disabled={parents.length >= maxParents}>
+          Add a parent
+        </Button>
+      </Group>
+    </Stack>
+  )
+}

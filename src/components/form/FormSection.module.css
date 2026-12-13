@@ -1,0 +1,14 @@
+/* Sections are divided by 48 px of space and a 1 px rule, not boxed. */
+.section {
+  padding-block: 48px;
+  border-top: 1px solid var(--sg-rule);
+}
+
+.section:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.section:last-child {
+  padding-bottom: 0;
+}

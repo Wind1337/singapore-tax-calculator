@@ -1,0 +1,61 @@
+.table {
+  max-width: 560px;
+}
+
+/* A second amount column needs more room than the one. */
+.sideBySide {
+  max-width: 720px;
+}
+
+.label {
+  font-weight: 400;
+  text-align: left;
+}
+
+.note {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--sg-platform);
+}
+
+/* The headings over the amount columns sit with the amounts. */
+.amountHeading {
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Amounts line up on the right, in tabular figures so the digits stack. */
+.amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.relief .label,
+.band .label {
+  padding-left: 20px;
+}
+
+.group .label {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.subtotal .label,
+.subtotal .amount,
+.total .label,
+.total .amount {
+  font-weight: 600;
+}
+
+.total .label,
+.total .amount {
+  border-top: 2px solid var(--sg-ink);
+}
+
+.assumptions {
+  max-width: 68ch;
+  margin-top: 24px;
+}

@@ -1,0 +1,146 @@
+import { describe, expect, it } from 'vitest'
+import { NO_CONTRIBUTION } from '@/domain/optimizer/levers'
+import { defaultProfile } from '@/domain/profile'
+import type { TaxProfile } from '@/domain/profile'
+import { getRules } from '@/domain/rules'
+import { calculateTax } from '@/domain/tax/calculate'
+import { planBasis, plannedTax, withExtraDonation } from './plan'
+
+const rules = getRules(2027)
+
+/** Chargeable income $94,600 and tax $5,029.00: $8,000 a month plus a $20,000 bonus. */
+const Q: TaxProfile = {
+  ...defaultProfile,
+  birthYear: 1995,
+  birthMonth: 1,
+  monthlySalary: 8_000,
+  annualBonus: 20_000,
+}
+const breakdown = calculateTax(Q, rules)
+
+describe('withExtraDonation', () => {
+  it('adds the extra to the donations already entered', () => {
+    expect(withExtraDonation({ ...Q, donations: 300 }, 1_000).donations).toBe(1_300)
+  })
+
+  it('hands back the same profile when there is no extra, so nothing downstream is recomputed', () => {
+    expect(withExtraDonation(Q, 0)).toBe(Q)
+  })
+})
+
+describe('plannedTax', () => {
+  it('is null when there are no top-ups and no extra donation', () => {
+    expect(plannedTax(Q, rules, breakdown, { levers: NO_CONTRIBUTION, extraDonation: 0 })).toBeNull()
+  })
+
+  it('is the tax after the top-ups', () => {
+    const planned = plannedTax(Q, rules, breakdown, {
+      levers: { srs: 10_000, cpfSelf: 0, cpfFamily: 0 },
+      extraDonation: 0,
+    })
+    expect(planned?.netTax).toBe(3_879)
+    expect(planned).toEqual(calculateTax(Q, rules, 10_000))
+  })
+
+  it('is the tax after an extra donation alone', () => {
+    const planned = plannedTax(Q, rules, breakdown, { levers: NO_CONTRIBUTION, extraDonation: 1_000 })
+    expect(planned).toEqual(calculateTax({ ...Q, donations: 1_000 }, rules))
+    expect(planned?.netTax).toBe(4_741.5)
+  })
+
+  it('counts both together', () => {
+    const planned = plannedTax(Q, rules, breakdown, {
+      levers: { srs: 10_000, cpfSelf: 8_000, cpfFamily: 2_000 },
+      extraDonation: 1_000,
+    })
+    expect(planned).toEqual(calculateTax({ ...Q, donations: 1_000 }, rules, 20_000))
+  })
+
+  it('holds each lever to its room, as the sliders do', () => {
+    const planned = plannedTax(Q, rules, breakdown, {
+      levers: { srs: 99_999, cpfSelf: 0, cpfFamily: 0 },
+      extraDonation: 0,
+    })
+    expect(planned).toEqual(calculateTax(Q, rules, rules.srs.capCitizenPr))
+  })
+
+  it('is null when the room has run out, whatever the levers were set to', () => {
+    const full = { ...Q, srsSoFar: rules.srs.capCitizenPr }
+    const planned = plannedTax(full, rules, calculateTax(full, rules), {
+      levers: { srs: 5_000, cpfSelf: 0, cpfFamily: 0 },
+      extraDonation: 0,
+    })
+    expect(planned).toBeNull()
+  })
+})
+
+describe('plannedTax when there is nothing to save', () => {
+  /** Reliefs of $81,400 against the $80,000 cap: more relief changes nothing. */
+  const capped = { ...Q, otherReliefs: 60_000 }
+  const cappedBreakdown = calculateTax(capped, rules)
+  const srsOnly = { levers: { srs: 10_000, cpfSelf: 0, cpfFamily: 0 }, extraDonation: 0 }
+
+  it('ignores the top-ups once the reliefs are at the cap, so there is no plan', () => {
+    expect(cappedBreakdown.reliefs.capApplied).toBe(true)
+    expect(plannedTax(capped, rules, cappedBreakdown, srsOnly)).toBeNull()
+  })
+
+  it('counts the extra donation, but not the top-ups, at the cap', () => {
+    const planned = plannedTax(capped, rules, cappedBreakdown, { ...srsOnly, extraDonation: 1_000 })
+    expect(planned).toEqual(calculateTax({ ...capped, donations: 1_000 }, rules))
+    expect(planned?.reliefs.lines.some((line) => line.id === 'planned')).toBe(false)
+  })
+
+  it('counts the top-ups again as soon as there is something to save', () => {
+    const planned = plannedTax(Q, rules, breakdown, srsOnly)
+    expect(planned).toEqual(calculateTax(Q, rules, 10_000))
+  })
+
+  it('ignores the top-ups once the tax is already $0 and no rebate is left to keep', () => {
+    const none = { ...Q, monthlySalary: 2_000, annualBonus: 0 }
+    expect(plannedTax(none, rules, calculateTax(none, rules), srsOnly)).toBeNull()
+  })
+
+  it('keeps the top-ups while a rebate covers the tax, since they keep rebate for later years', () => {
+    const rebate = { ...Q, parenthoodTaxRebateBalance: 10_000 }
+    const planned = plannedTax(rebate, rules, calculateTax(rebate, rules), srsOnly)
+    expect(planned).toEqual(calculateTax(rebate, rules, 10_000))
+  })
+})
+
+describe('planBasis', () => {
+  /** Why the sliders are hidden for this profile and extra donation, or null while they show. */
+  const say = (profile: TaxProfile, extraDonation = 0) =>
+    planBasis(profile, rules, calculateTax(profile, rules), extraDonation).nothingToSave
+
+  it('is null while top-ups would still save tax', () => {
+    expect(say(Q)).toBeNull()
+  })
+
+  it('names the relief cap when the reliefs are at it', () => {
+    expect(say({ ...Q, otherReliefs: 60_000 })).toBe(
+      "Your reliefs are already at the $80,000 cap, so contributing more won't save tax this year.",
+    )
+  })
+
+  it('names the limits when no room is left', () => {
+    const full = {
+      ...Q,
+      srsSoFar: rules.srs.capCitizenPr,
+      cpfTopUpSelfSoFar: rules.cpfTopUp.selfCap,
+      cpfTopUpFamilySoFar: rules.cpfTopUp.familyCap,
+    }
+    expect(say(full)).toBe(
+      "No contribution room left this year: you've reached the SRS and CPF top-up limits.",
+    )
+  })
+
+  it('says the extra donation clears the tax when it does', () => {
+    expect(say(Q, 100_000)).toBe("With your extra donation, there's no tax left to reduce.")
+  })
+
+  it('does not say so while a rebate still has tax to cover, since the top-ups keep rebate', () => {
+    // A $5,000 rebate leaves $29 of tax; $200 more given takes the tax to $0 with $4,971.50 of rebate used.
+    expect(say({ ...Q, parenthoodTaxRebateBalance: 5_000 }, 200)).toBeNull()
+  })
+})

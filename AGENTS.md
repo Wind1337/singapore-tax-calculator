@@ -1,0 +1,136 @@
+# AGENTS.md
+
+A Singapore income tax calculator with an SRS / CPF top-up optimizer, for one Year of Assessment at a time. It runs
+entirely in the browser (Vite 8, React 19, TypeScript, Mantine 9) and is hosted on GitHub Pages. `README.md` says what
+the app does for a user; this file says how to work in the code. Use Node 24.
+
+## Commands
+
+| Command | Purpose |
+|---|---|
+| `npm ci` | Install exactly what the lockfile says |
+| `npm run dev` | Dev server (Vite) |
+| `npm test` | Run all tests once (Vitest, jsdom) |
+| `npm run test:watch` | Re-run tests on change |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc -b`, no emit |
+| `npm run build` | Type-check, then build into `dist/` |
+| `npm run preview` | Serve the built site |
+
+`@/` is an alias for `src/` (UI code uses it; `src/domain` imports relatively). TypeScript is strict, with
+`verbatimModuleSyntax` (use `import type`) and `erasableSyntaxOnly` (no `enum` or `namespace`).
+
+## Definition of done
+
+Run `npm run lint && npm run typecheck && npm test && npm run build`. All four must pass. CI runs the same four on every
+pull request and branch push.
+
+## Folder map
+
+```
+src/
+  domain/          Pure TypeScript (see rules below). Tests sit beside the code.
+    rules/           One file per Year of Assessment (ya2026.ts, ya2027.ts), types.ts, and the registry in index.ts
+    tax/             calculate.ts (the full computation), progressive.ts (bands), rebates.ts
+    cpf/             Employee CPF estimate
+    reliefs/         One module per relief; index.ts sums them and applies the cap
+    optimizer/       levers.ts (room per lever), savings-curve.ts (exact curve), recommend.ts (suggestion)
+    profile.ts       TaxProfile (the person's inputs), defaultProfile, scope check
+    results.ts       Result types: TaxBreakdown, SavingsCurve, LeverCapacity
+    money.ts         roundToCents; months.ts and deep-freeze.ts are small helpers
+  components/      React UI
+    form/            The five input sections and their fields
+    optimizer/       Savings chart, sliders, suggestion controls, donation lever, trade-off panel, plan.ts
+    results/         Tax sentence, breakdown table, bottom tax bar
+    (top level)      Footer, ThemeToggle, TrustFaq, YearControl
+  hooks/           use-tax-profile and use-plan (in-memory state), use-glide (chart marker animation)
+  lib/             format.ts (SGD, percent and cents-per-dollar text), dates.ts (days to the deadline), repo-url.ts
+  theme.ts         The one place for design tokens (Mantine theme and the light and dark --sg-* variables)
+  theme/           color-scheme-manager.ts: keeps the colour scheme in memory
+  test/            Test setup (setup.ts), the render helper (render.tsx), a fake IntersectionObserver
+  App.tsx          The page: owns the profile and plan, composes everything
+  AppProviders.tsx MantineProvider with the theme; main.tsx mounts it
+  privacy.test.ts  Fails if a storage or network API appears in shipped source
+csp.ts             Vite plugin adding the Content-Security-Policy meta tag to the built page (csp.test.ts checks it)
+vite.config.ts     Vite and Vitest config (jsdom, setup file, `@` alias, VITE_BASE; tests may read a stylesheet with `?raw`)
+docs/              design.md (design authority), tax-rules.md (figures and sources), superpowers/ (original spec and plan)
+.github/workflows/ ci.yml (checks) and deploy.yml (checks, build, GitHub Pages)
+```
+
+`docs/feedback.md` is the owner's running notes. Leave it alone unless asked.
+
+## Conventions
+
+**Rules are data.** Each Year of Assessment is one deep-frozen file in `src/domain/rules/`. No tax, CPF or SRS number may
+appear anywhere else, tests excepted. UI copy that quotes a figure reads it from `rules` (`getRules(ya)`), never a
+literal.
+
+**`src/domain/**` is pure TypeScript.** No React, no DOM, and no imports from `components/`, `hooks/` or `lib/`. Functions
+take a `TaxProfile` and a `YearRules` and return plain data, so they are cheap to call repeatedly.
+
+**Money.** Round with `roundToCents` from `src/domain/money.ts` (true half-up; it snaps float noise first), never with
+`toFixed` or a bare `Math.round(x * 100) / 100`. The savings curve is exact: its breakpoints are evaluated with
+`calculateTax`, never sampled.
+
+**Tests come first, and sit beside the code** as `*.test.ts(x)`. Where IRAS publishes a worked example, pin it in a test
+(see the "Mrs Chua" example in `src/domain/reliefs/index.test.ts`); otherwise work the expected value out by hand from
+the rules, not from the code under test. Vitest globals are off: import `describe`, `it` and `expect` from `vitest`.
+Component tests render with `render` from `@/test/render`, which wraps the real theme and colour scheme manager. Do not
+use bare `@testing-library/react` `render`.
+
+**UI is Mantine only.** No other UI kit, and no `Card`, `Paper` or shadows. Style with CSS modules (`*.module.css`) that
+read the `--sg-*` variables. All design tokens live in `src/theme.ts`: no hex colours anywhere else. The variables flip
+with the colour scheme, so components and their styles do not branch on it (only the Mantine control overrides in
+`theme.module.css` look at the scheme). Copy and layout follow `docs/design.md`: plain verbs, sentence case,
+inputs start empty with example placeholders, colour only where it means something (blue acts, green is money kept,
+orange is the deadline strip).
+
+**Privacy is a hard rule.** Nothing the person types is stored or sent. No `localStorage`, `sessionStorage`, cookies,
+IndexedDB, service workers or network calls. Profile, plan and colour scheme live in React state or memory only. The
+production build carries `connect-src 'none'` (see `csp.ts`), and `src/privacy.test.ts` fails `npm test` (so CI and the
+deploy too) if a forbidden API appears in shipped source. Do not weaken either to make a feature work; change the feature.
+
+**Commits.** Plain conventional-commit messages (`feat(ui): ...`, `fix: ...`, `docs: ...`). No AI attribution lines and no
+co-author trailers.
+
+## How a calculation flows
+
+1. `useTaxProfile` (in-memory) holds the `TaxProfile`. `App.tsx` picks `getRules(profile.ya)`, falling back to
+   `DEFAULT_YEAR` when `isSupportedYear` says no. It only calls `calculateTax` when `isInScope(profile)` holds: a
+   non-resident gets a notice and no breakdown.
+2. `calculateTax(profile, rules, extraRelief = 0)` in `src/domain/tax/calculate.ts` follows IRAS's order: employment
+   income, less donations at `rules.donationMultiplier`, gives assessable income. Less capped reliefs (`computeReliefs`) gives
+   chargeable income. Progressive tax, less the PIT rebate, less the Parenthood Tax Rebate, gives net tax. It returns a
+   `TaxBreakdown`, including the plain-language `assumptions`.
+3. `extraRelief` is the optimizer's lever: voluntary SRS and CPF top-ups, relieved dollar for dollar.
+4. `getLeverCapacity` (`levers.ts`) says how much room each lever has left.
+5. `buildSavingsCurve(profile, rules)` (`savings-curve.ts`) finds every contribution where the slope of net tax can
+   change (band edges, the relief cap, the PIT rebate switch, the Parenthood Tax Rebate, each lever's capacity),
+   evaluates each with `calculateTax`, and returns exact points plus merged segments of saving per $1.
+   `taxSavedAt` interpolates between points.
+6. `recommendContributions` (`recommend.ts`) turns the curve and capacity into a suggested split (goal: most saved or
+   best rate; order: CPF first or SRS first).
+7. `usePlan` holds the chosen amounts; `components/optimizer/plan.ts` computes the tax with the plan applied, which
+   `TaxBreakdownTable` and `TaxBar` set beside the tax now. Its `planBasis` also says whether there is anything left to
+   save: while the panel hides the sliders for that reason, the top-ups are left out of the plan (the values are kept).
+
+## Adding a Year of Assessment
+
+Full steps are in `README.md` ("Adding a new Year of Assessment"). In short: add the year to `YearOfAssessment` in
+`rules/types.ts`; copy the latest rules file, set `ya`, `incomeYear`, `contributionDeadline` and `rulesCheckedOn`, and
+update every figure and source link; register it in
+`rules/index.ts` (`SUPPORTED_YEARS`, `RULES_BY_YEAR`, and `DEFAULT_YEAR` if it is now current); extend
+`rules.test.ts` with pinned values and fix the tests that name specific years; update `docs/tax-rules.md`. The year
+switch needs no wiring: `offeredYears()` shows the previous year only when `taxRulesDiffer()` finds a real difference.
+
+## Where the facts live
+
+`docs/tax-rules.md` lists every figure by year, the IRAS and CPF source links, and an "Unverified / assumptions"
+section. The code in `src/domain/rules/` is the source of truth; keep the doc in step with it (`rulesCheckedOn` is a
+data field in each rules file, shown in the footer; the header comment of the file lists its sources).
+
+## Deployment
+
+Pushing to `main` runs `.github/workflows/deploy.yml`: lint, typecheck, test, build, then publish `dist/` to GitHub
+Pages. The workflow sets `VITE_BASE` (the site's sub-path) and `VITE_REPO_URL` (the footer and FAQ link to the source);
+both are optional locally. Check a sub-path build with `VITE_BASE=/singapore-tax-calculator/ npm run build`.

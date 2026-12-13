@@ -1,0 +1,5 @@
+/* One repeated entry (a child, a parent): grouped by a rule down its left edge, not boxed. */
+.item {
+  padding-left: 16px;
+  border-left: 2px solid var(--sg-rule);
+}

@@ -1,0 +1,96 @@
+/* The chart plate: white, with a 14 px radius and a rule line, at a fixed height so nothing shifts. */
+.plate {
+  height: 220px;
+  border: 1px solid var(--sg-rule);
+  border-radius: 14px;
+  background-color: var(--sg-paper);
+  overflow: hidden;
+}
+
+@media (min-width: $mantine-breakpoint-lg) {
+  .plate {
+    height: 280px;
+  }
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: inherit;
+}
+
+.grid {
+  stroke: var(--sg-rule);
+  stroke-width: 1;
+}
+
+.tick {
+  fill: var(--sg-platform);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.axisTitle {
+  fill: var(--sg-platform);
+  font-size: 12px;
+}
+
+/* The route: a thick blue line with square-ish joins. */
+.route {
+  fill: none;
+  stroke: var(--sg-route);
+  stroke-width: 6;
+  stroke-linejoin: miter;
+  stroke-linecap: butt;
+}
+
+/* Where savings stop, the line goes on as a thin dashed grey one. */
+.tail {
+  fill: none;
+  stroke: var(--sg-platform);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+
+.endBar {
+  stroke: var(--sg-route);
+  stroke-width: 6;
+  stroke-linecap: butt;
+}
+
+/* A station: white, with a 3 px blue ring. */
+.station {
+  fill: var(--sg-paper);
+  stroke: var(--sg-route);
+  stroke-width: 3;
+}
+
+/* You are here: money kept, so green, with a ring in the plate's colour to lift it off the line. */
+.marker {
+  fill: var(--sg-kept);
+  stroke: var(--sg-paper);
+  stroke-width: 2;
+}
+
+.rule {
+  stroke: var(--sg-kept);
+  stroke-width: 1.5;
+}
+
+.label,
+.endLabel {
+  paint-order: stroke;
+  stroke: var(--sg-paper);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.label {
+  fill: var(--sg-ink);
+  font-weight: 500;
+}
+
+.endLabel {
+  fill: var(--sg-platform);
+}
