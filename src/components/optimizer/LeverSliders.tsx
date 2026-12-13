@@ -30,7 +30,7 @@ function LeverRow({ id, name, max, value, help, onChange }: LeverRowProps) {
   return (
     <div className={classes.lever}>
       <div className={classes.head}>
-        <Text fw={600}>{name}</Text>
+        <Text fw={500}>{name}</Text>
         <Text size="sm" c="dimmed">
           {help}
         </Text>

@@ -30,6 +30,17 @@ body {
   outline-offset: 2px;
 }
 
+/* Field labels sit a step below the 600-weight subheadings, so "National Service" reads as the
+   heading over "NSman status" rather than its equal. */
+.mantine-InputWrapper-label {
+  font-weight: 500;
+}
+
+/* Help text often runs to two lines; Mantine's 1.2 line height packs them too tightly. */
+.mantine-InputWrapper-description {
+  line-height: 1.4;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
