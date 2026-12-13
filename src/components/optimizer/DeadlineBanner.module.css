@@ -1,6 +1,7 @@
 /*
  * The deadline strip: a 6 px bar of Notice orange on a Paper strip, with Ink text. Orange marks
  * the deadline and nothing else, and never fills a block, so the chart stays the one bold element.
+ * The text runs the full strip: it is one notice, not prose, so the 68ch measure does not apply.
  */
 .banner {
   margin-bottom: 32px;
@@ -12,6 +13,5 @@
 
 .text {
   margin: 0;
-  max-width: 68ch;
   font-weight: 500;
 }
