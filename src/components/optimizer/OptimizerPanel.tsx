@@ -136,7 +136,7 @@ export function OptimizerPanel({
 
         {!nothing && !rebateCovers && (
           <div>
-            <Title order={3} mb="xs">
+            <Title order={3} mb="sm">
               What each part saves
             </Title>
             <SavingsSegments curve={curve} />

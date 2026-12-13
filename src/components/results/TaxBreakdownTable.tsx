@@ -200,7 +200,7 @@ export function TaxBreakdownTable({ breakdown, planned = null, rules }: TaxBreak
 
           {assumptions.length > 0 && (
             <div className={classes.assumptions}>
-              <Title order={3} mb="xs">
+              <Title order={3} mb="sm">
                 What this estimate assumes
               </Title>
               <List size="sm" spacing={4}>
