@@ -1,8 +1,8 @@
 # AGENTS.md
 
-A Singapore income tax calculator with an SRS / CPF top-up optimizer, for one Year of Assessment at a time. It runs
-entirely in the browser (Vite 8, React 19, TypeScript, Mantine 9) and is hosted on GitHub Pages. `README.md` says what
-the app does for a user; this file says how to work in the code. Use Node 24.
+Singapore Income Tax Optimiser: a Singapore income tax calculator with an SRS / CPF top-up optimizer, for one Year
+of Assessment at a time. It runs entirely in the browser (Vite 8, React 19, TypeScript, Mantine 9) and is hosted on
+GitHub Pages. `README.md` says what the app does for a user; this file says how to work in the code. Use Node 24.
 
 ## Commands
 

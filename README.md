@@ -1,4 +1,6 @@
-# Singapore income tax calculator
+# Singapore Income Tax Optimiser
+
+> “Claude, optimise my tax savings. Make no mistakes.”
 
 A small web app that works out your Singapore income tax for a Year of Assessment, then shows how
 much a top-up to your Supplementary Retirement Scheme (SRS) account or your CPF Special or

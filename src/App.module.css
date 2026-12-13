@@ -21,6 +21,17 @@
   border-bottom: 1px solid var(--sg-rule);
 }
 
+/* The quoted request the app is named after, under the title. The opening quote mark hangs
+   in the margin so the words line up with the title. */
+.tagline {
+  margin: 6px 0 0;
+  text-indent: -0.42em;
+  font-size: 16px;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--sg-platform);
+}
+
 /* The year and the colour scheme, together on the right of the title (below it on a phone). */
 .controls {
   display: flex;

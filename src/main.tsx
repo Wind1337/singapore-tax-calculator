@@ -1,4 +1,5 @@
 import '@fontsource-variable/plus-jakarta-sans'
+import '@fontsource-variable/plus-jakarta-sans/wght-italic.css'
 import '@mantine/core/styles.css'
 import './index.css'
 import { StrictMode } from 'react'

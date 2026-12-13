@@ -50,7 +50,10 @@ function App() {
     <>
       <div className={classes.page}>
         <header className={classes.header}>
-          <Title order={1}>Singapore income tax</Title>
+          <div>
+            <Title order={1}>Singapore Income Tax Optimiser</Title>
+            <p className={classes.tagline}>“Claude, optimise my tax savings. Make no mistakes.”</p>
+          </div>
           <div className={classes.controls}>
             <YearControl years={YEARS} rules={rules} onChange={(ya) => update({ ya })} />
             <ThemeToggle />

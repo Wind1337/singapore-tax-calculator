@@ -35,10 +35,13 @@ function amounts(table: HTMLElement, label: string): string[] {
 }
 
 describe('App', () => {
-  it('renders the app title', () => {
+  it('renders the app title with its tagline quote', () => {
     render(<App />)
     expect(
-      screen.getByRole('heading', { level: 1, name: /singapore income tax/i }),
+      screen.getByRole('heading', { level: 1, name: 'Singapore Income Tax Optimiser' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('“Claude, optimise my tax savings. Make no mistakes.”'),
     ).toBeInTheDocument()
   })
 
