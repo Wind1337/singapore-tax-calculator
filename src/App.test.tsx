@@ -385,7 +385,7 @@ describe('App', () => {
     await enterIncome(user)
     setIntersecting(document.getElementById('tax-summary')!, false)
     expect(screen.getByRole('button', { name: 'See savings' })).toBeInTheDocument()
-    expect(screen.getByRole('contentinfo')).toHaveTextContent(/docs\/tax-rules\.md/)
+    expect(screen.getByRole('contentinfo')).toHaveTextContent(/Sources: listed at the top of each file in src\/domain\/rules\//)
   })
 
   it('leaves out the optimizer and deadline for a non-resident foreigner', async () => {

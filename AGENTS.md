@@ -53,11 +53,12 @@ src/
   privacy.test.ts  Fails if a storage or network API appears in shipped source
 csp.ts             Vite plugin adding the Content-Security-Policy meta tag to the built page (csp.test.ts checks it)
 vite.config.ts     Vite and Vitest config (jsdom, setup file, `@` alias, VITE_BASE; tests may read a stylesheet with `?raw`)
-docs/              design.md (design authority), tax-rules.md (figures and sources), superpowers/ (original spec and plan)
+docs/              Local only and git-ignored: design.md (design authority), tax-rules.md (research notes)
 .github/workflows/ ci.yml (checks) and deploy.yml (checks, build, GitHub Pages)
 ```
 
-`docs/feedback.md` is the owner's running notes. Leave it alone unless asked.
+`docs/` is never committed. When it is present, `docs/feedback.md` is the owner's running notes: leave it alone unless
+asked.
 
 ## Conventions
 
@@ -81,9 +82,9 @@ use bare `@testing-library/react` `render`.
 **UI is Mantine only.** No other UI kit, and no `Card`, `Paper` or shadows. Style with CSS modules (`*.module.css`) that
 read the `--sg-*` variables. All design tokens live in `src/theme.ts`: no hex colours anywhere else. The variables flip
 with the colour scheme, so components and their styles do not branch on it (only the Mantine control overrides in
-`theme.module.css` look at the scheme). Copy and layout follow `docs/design.md`: plain verbs, sentence case,
-inputs start empty with example placeholders, colour only where it means something (blue acts, green is money kept,
-orange is the deadline strip).
+`theme.module.css` look at the scheme). Copy and layout follow `docs/design.md` (when present): plain verbs,
+sentence case, inputs start empty with example placeholders, colour only where it means something (blue acts, green is
+money kept, orange is the deadline strip).
 
 **Privacy is a hard rule.** Nothing the person types is stored or sent. No `localStorage`, `sessionStorage`, cookies,
 IndexedDB, service workers or network calls. Profile, plan and colour scheme live in React state or memory only. The
@@ -120,14 +121,14 @@ Full steps are in `README.md` ("Adding a new Year of Assessment"). In short: add
 `rules/types.ts`; copy the latest rules file, set `ya`, `incomeYear`, `contributionDeadline` and `rulesCheckedOn`, and
 update every figure and source link; register it in
 `rules/index.ts` (`SUPPORTED_YEARS`, `RULES_BY_YEAR`, and `DEFAULT_YEAR` if it is now current); extend
-`rules.test.ts` with pinned values and fix the tests that name specific years; update `docs/tax-rules.md`. The year
+`rules.test.ts` with pinned values and fix the tests that name specific years. The year
 switch needs no wiring: `offeredYears()` shows the previous year only when `taxRulesDiffer()` finds a real difference.
 
 ## Where the facts live
 
-`docs/tax-rules.md` lists every figure by year, the IRAS and CPF source links, and an "Unverified / assumptions"
-section. The code in `src/domain/rules/` is the source of truth; keep the doc in step with it (`rulesCheckedOn` is a
-data field in each rules file, shown in the footer; the header comment of the file lists its sources).
+The code in `src/domain/rules/` is the source of truth: one file per year, with its IRAS and CPF source links in
+the header comment and `rulesCheckedOn` as a data field (shown in the footer). The footer tells users to look there
+for sources. Local research notes, when present, are in `docs/tax-rules.md` (git-ignored).
 
 ## Deployment
 

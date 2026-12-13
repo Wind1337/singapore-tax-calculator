@@ -87,7 +87,6 @@ src/
   lib/          Small helpers for dates, money formatting and the repository URL
   theme/        In-memory colour scheme manager
 csp.ts          Vite plugin that adds the Content-Security-Policy to the built page
-docs/           Design notes and the tax rules reference
 ```
 
 ## Adding a new Year of Assessment
@@ -105,7 +104,6 @@ in `src/domain/rules/index.ts`.
    compare two years, and the mock in `offered-years.test.ts`, name specific years, so update them
    to match. Moving `DEFAULT_YEAR` also means updating the tests that assert the default year's
    text, such as `src/App.test.tsx`.
-5. Update `docs/tax-rules.md` to match the code.
 
 There is nothing to wire up for the year switch. `offeredYears()` offers the previous year as well
 only when `taxRulesDiffer()` finds a difference in tax rates, rebate, reliefs or top-up caps.
@@ -136,5 +134,5 @@ Then open http://localhost:4173/singapore-tax-calculator/.
 
 ## Data sources
 
-The tax rates, reliefs, CPF rates and caps, with links to IRAS and CPF, are listed in
-[`docs/tax-rules.md`](docs/tax-rules.md). The code in `src/domain/rules/` is the source of truth.
+The tax rates, reliefs, CPF rates and caps live in `src/domain/rules/`, one file per Year of
+Assessment, with links to the IRAS and CPF pages they come from at the top of each file.

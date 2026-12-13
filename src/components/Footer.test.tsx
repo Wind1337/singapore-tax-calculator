@@ -22,10 +22,10 @@ describe('Footer', () => {
     expect(screen.getByText('Rules last checked 12 Dec 2026.')).toBeInTheDocument()
   })
 
-  it('points to the sources document in plain text', () => {
+  it('points to where the sources are listed, in plain text', () => {
     render(<Footer rules={getRules(2027)} />)
     expect(
-      screen.getByText("Sources and assumptions: docs/tax-rules.md in this project's repository."),
+      screen.getByText("Sources: listed at the top of each file in src/domain/rules/ in this project's repository."),
     ).toBeInTheDocument()
   })
 
@@ -37,7 +37,7 @@ describe('Footer', () => {
       'https://github.com/example/sg-tax',
     )
     expect(screen.getByRole('contentinfo')).toHaveTextContent(
-      "Sources and assumptions: docs/tax-rules.md in this project's repository.",
+      "Sources: listed at the top of each file in src/domain/rules/ in this project's repository.",
     )
   })
 

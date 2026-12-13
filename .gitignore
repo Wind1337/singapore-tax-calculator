@@ -24,3 +24,6 @@ coverage
 *.sln
 *.sw?
 .playwright-mcp/
+
+# Local docs (design notes, research, feedback): never committed
+docs/

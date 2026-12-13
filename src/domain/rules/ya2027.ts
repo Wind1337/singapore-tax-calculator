@@ -1,7 +1,7 @@
 import type { YearRules } from './types'
 
 /*
- * Year of Assessment 2027 (income year 2026). Figures researched 12 Dec 2026; see docs/tax-rules.md.
+ * Year of Assessment 2027 (income year 2026). Figures researched 12 Dec 2026.
  *
  * Sources:
  * - IRAS tax rates: https://www.iras.gov.sg/taxes/individual-income-tax/basics-of-individual-income-tax/tax-residency-and-tax-rates/individual-income-tax-rates

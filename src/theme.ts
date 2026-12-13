@@ -3,7 +3,7 @@ import type { CSSVariablesResolver, MantineColorsTuple } from '@mantine/core'
 import classes from './theme.module.css'
 
 /*
- * Design tokens for the whole app (see docs/design.md). Colour always means something:
+ * Design tokens for the whole app. Colour always means something:
  * route blue = you can act, or it is the savings line; kept green = money you keep;
  * notice orange = the deadline strip only. Everything else stays neutral.
  *
@@ -136,7 +136,7 @@ export const theme = createTheme({
   radius: { xs: rem(4), sm: rem(6), md: rem(10), lg: rem(14), xl: rem(20) },
   defaultRadius: 'md',
   shadows: { xs: 'none', sm: 'none', md: 'none', lg: 'none', xl: 'none' },
-  // `lg` is the 1024 px wide-layout breakpoint of docs/design.md; keep it in step with
+  // `lg` is the 1024 px wide-layout breakpoint; keep it in step with
   // `mantine-breakpoint-lg` in postcss.config.cjs.
   breakpoints: { xs: '36em', sm: '48em', md: '62em', lg: '64em', xl: '88em' },
   respectReducedMotion: true,

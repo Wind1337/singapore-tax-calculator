@@ -24,7 +24,7 @@ export function Footer({ rules }: { rules: YearRules }) {
           Rules last checked {formatDate(rules.rulesCheckedOn)}.
         </Text>
         <Text size="sm" c="dimmed">
-          Sources and assumptions: docs/tax-rules.md in{' '}
+          Sources: listed at the top of each file in src/domain/rules/ in{' '}
           {url ? (
             <Anchor href={url} target="_blank" rel="noreferrer">
               this project's repository
