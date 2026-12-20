@@ -18,6 +18,7 @@ export const ya2026: YearRules = {
   incomeYear: 2025,
   contributionDeadline: '2025-12-31',
   rulesCheckedOn: '2026-12-12',
+  taxResidentMinDays: 183,
   taxBrackets: [
     { upTo: 20_000, rate: 0 },
     { upTo: 30_000, rate: 0.02 },

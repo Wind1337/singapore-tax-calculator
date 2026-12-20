@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { getRules } from '@/domain/rules'
 import { render, screen, userEvent } from '@/test/render'
 import { AboutYouSection } from './AboutYouSection'
 import { SectionHarness } from './test-harness'
@@ -12,6 +13,19 @@ describe('AboutYouSection', () => {
     const month = screen.getByRole('combobox', { name: 'Birth month' })
     expect(month).toHaveValue('')
     expect(month).toHaveAttribute('placeholder', 'Month')
+  })
+
+  it('asks a foreigner whether they are a tax resident, with the days from the rules', () => {
+    const initial = { residency: 'foreigner' as const }
+    const { unmount } = render(<SectionHarness Section={AboutYouSection} initial={initial} />)
+    expect(
+      screen.getByText('You are if you live or work in Singapore for 183 days or more in the year.'),
+    ).toBeInTheDocument()
+    unmount()
+
+    const rules = { ...getRules(2027), taxResidentMinDays: 200 }
+    render(<SectionHarness Section={AboutYouSection} initial={initial} rules={rules} />)
+    expect(screen.getByText(/for 200 days or more/)).toBeInTheDocument()
   })
 
   it('sets the birth year, and clears it back to null', async () => {

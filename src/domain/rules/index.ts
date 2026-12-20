@@ -24,7 +24,7 @@ export function getRules(ya: YearOfAssessment): YearRules {
 /**
  * The parts of a year's rules worth switching years to compare: tax rates, the PIT rebate,
  * reliefs and the SRS / CPF top-up caps. CPF contribution rates and ceilings, the Full Retirement
- * Sum, the deadline and the retirement facts are left out.
+ * Sum, the deadline, the retirement facts and the days that make a tax resident are left out.
  */
 function taxRulesOf(r: YearRules) {
   return {

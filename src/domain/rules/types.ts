@@ -29,6 +29,8 @@ export interface YearRules {
   contributionDeadline: string
   /** ISO date the figures below were last checked against the sources. */
   rulesCheckedOn: string
+  /** Days living or working in Singapore in the year that make a foreigner a tax resident (help text). */
+  taxResidentMinDays: number
   taxBrackets: TaxBracket[]
   personalIncomeTaxRebate: { rate: number; cap: number } | null
   reliefCap: number
