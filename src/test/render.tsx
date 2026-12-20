@@ -8,5 +8,5 @@ export function render(ui: ReactElement) {
   return rtlRender(ui, { wrapper: AppProviders })
 }
 
-export { act, screen, waitFor, within } from '@testing-library/react'
+export { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 export { default as userEvent } from '@testing-library/user-event'

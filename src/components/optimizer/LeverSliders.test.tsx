@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { LeverCapacity } from '@/domain/results'
-import { render, screen, userEvent } from '@/test/render'
+import { fireEvent, render, screen, userEvent, waitFor } from '@/test/render'
 import { LeverSliders } from './LeverSliders'
 import type { LeverValues } from './LeverSliders'
 
@@ -66,6 +66,46 @@ describe('LeverSliders', () => {
     screen.getByRole('slider', { name: 'SRS' }).focus()
     await user.keyboard('{ArrowRight}')
     expect(onChange).toHaveBeenLastCalledWith({ srs: 100, cpfSelf: 0, cpfFamily: 0 })
+  })
+
+  describe('dragged with a pointer', () => {
+    afterEach(() => {
+      vi.restoreAllMocks()
+    })
+
+    /** Presses on the SRS slider, `share` (0 to 1) of the way along it. */
+    function press(share: number) {
+      // jsdom lays nothing out, so say how wide the track is.
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 300, 24))
+      const slider = screen.getByRole('slider', { name: 'SRS' })
+      fireEvent.mouseDown(slider, { clientX: share * 300, clientY: 12 })
+      fireEvent.mouseUp(slider)
+    }
+
+    it.each([
+      ['just over a whole step', 12_645.67],
+      ['just under a whole step', 12_680.5],
+      ['less than half a step', 40],
+      ['a whole number of steps', 15_300],
+    ])('reaches all the room at the right-hand end when the room is %s', async (_, srs) => {
+      const onChange = vi.fn()
+      render(<Harness capacity={{ ...full, srs }} onChange={onChange} />)
+      press(1)
+      await waitFor(() => expect(onChange).toHaveBeenLastCalledWith({ srs, cpfSelf: 0, cpfFamily: 0 }))
+    })
+
+    it('goes back to nothing at the left-hand end, however little room there is', async () => {
+      const onChange = vi.fn()
+      render(
+        <Harness
+          capacity={{ ...full, srs: 40 }}
+          initial={{ srs: 40, cpfSelf: 0, cpfFamily: 0 }}
+          onChange={onChange}
+        />,
+      )
+      press(0)
+      await waitFor(() => expect(onChange).toHaveBeenLastCalledWith({ srs: 0, cpfSelf: 0, cpfFamily: 0 }))
+    })
   })
 
   it('reports an amount typed into the field, and moves the slider to it', async () => {

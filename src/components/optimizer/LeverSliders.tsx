@@ -7,6 +7,7 @@ import classes from './LeverSliders.module.css'
 
 export type { LeverValues } from '@/domain/optimizer/levers'
 
+/** The slider's step, in SGD, unless there is less room than that. */
 const STEP = 100
 
 interface LeverSlidersProps {
@@ -27,6 +28,10 @@ interface LeverRowProps {
 }
 
 function LeverRow({ id, name, max, value, help, onChange }: LeverRowProps) {
+  // Dragged, the slider only stops at whole steps, so it would end short of any room that is not a
+  // whole number of them ($12,645.67 would stop at $12,600). Its last stop stands for all the room.
+  const step = Math.min(STEP, max)
+  const lastStop = Math.round(max / step) * step
   return (
     <div className={classes.lever}>
       <div className={classes.head}>
@@ -40,9 +45,9 @@ function LeverRow({ id, name, max, value, help, onChange }: LeverRowProps) {
         classNames={{ thumb: classes.thumb }}
         min={0}
         max={max}
-        step={STEP}
+        step={step}
         value={value}
-        onChange={onChange}
+        onChange={(next) => onChange(next >= lastStop ? max : next)}
         size={6}
         thumbSize={24}
         label={null}
