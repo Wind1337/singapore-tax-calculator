@@ -35,7 +35,10 @@ export function SavingsCurveChart({ curve, selected }: SavingsCurveChartProps) {
   const stations = useMemo(() => stationLabels(curve, s), [curve, s])
   const end = useMemo(() => endMark(curve, s, axis), [curve, s, axis])
 
-  const glided = useGlide(Math.min(Math.max(selected, 0), curve.maxContribution))
+  const target = Math.min(Math.max(selected, 0), curve.maxContribution)
+  // When room is used up the line gets shorter at once, while the glide is still on its way back
+  // from an amount past the new end: hold the marker to the line.
+  const glided = Math.min(useGlide(target), curve.maxContribution)
   const markerX = s.x(glided)
   const markerY = s.y(taxSavedAt(curve, glided))
 

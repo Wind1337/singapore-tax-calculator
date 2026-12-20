@@ -83,6 +83,27 @@ describe('SavingsCurveChart', () => {
     expect(Number(marker(container).getAttribute('cx'))).toBeCloseTo(s.x(10_000))
   })
 
+  it('never draws the marker off the chart while it glides back from room that is gone', () => {
+    preferReducedMotion(false)
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] })
+    try {
+      const { container, rerender } = render(
+        <SavingsCurveChart curve={curve} selected={curve.maxContribution} />,
+      )
+      // The person logs $15,300 of SRS, which leaves only the two CPF levers.
+      const less = buildSavingsCurve({ ...withCI(30_000), srsSoFar: 15_300 }, getRules(2027))
+      rerender(<SavingsCurveChart curve={less} selected={less.maxContribution} />)
+      for (let ms = 0; ms < 300; ms += 20) {
+        expect(Number(marker(container).getAttribute('cx'))).toBeLessThanOrEqual(s.plot.right)
+        act(() => {
+          vi.advanceTimersByTime(20)
+        })
+      }
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('glides to a new amount otherwise', () => {
     preferReducedMotion(false)
     // Animation frames on a clock the test moves, so the glide takes exactly as long as it says
