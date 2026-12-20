@@ -46,8 +46,8 @@ counts. Check the figures against IRAS before you act.
 
 ## Quick start
 
-Use Node 24 (24.15 or newer; CI uses Node 24). Node 22.22.2 or newer 22.x also works. Odd-numbered
-releases (23, 25) are not supported by the test tools.
+Use Node 26 (CI uses Node 26). Node 24.15 or newer 24.x and Node 22.22.2 or newer 22.x also work.
+Odd-numbered releases (23, 25) are not supported by the test tools.
 
 ```sh
 npm ci
