@@ -3,6 +3,7 @@ import { defaultProfile } from '@/domain/profile'
 import type { TaxProfile } from '@/domain/profile'
 import { getRules } from '@/domain/rules'
 import { calculateTax } from '@/domain/tax/calculate'
+import { amounts } from '@/test/app'
 import { render, screen, userEvent, within } from '@/test/render'
 import { TaxBreakdownTable } from './TaxBreakdownTable'
 
@@ -131,15 +132,6 @@ describe('TaxBreakdownTable beside a plan', () => {
     await user.click(screen.getByRole('button', { name: 'How we got this number' }))
     const table = screen.getByRole('table')
     return { now, plan, table }
-  }
-
-  /** The amount cells of the row with this label. */
-  function amounts(table: HTMLElement, label: string): string[] {
-    // A row's small print is part of its name, so match on how it starts.
-    const row = within(table)
-      .getByRole('rowheader', { name: (name) => name.startsWith(label) })
-      .closest('tr')!
-    return within(row).getAllByRole('cell').map((cell) => cell.textContent ?? '')
   }
 
   it('has one amount column, and no column headings, with no plan', async () => {

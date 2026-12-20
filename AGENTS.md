@@ -10,7 +10,8 @@ GitHub Pages. `README.md` says what the app does for a user; this file says how 
 |---|---|
 | `npm ci` | Install exactly what the lockfile says |
 | `npm run dev` | Dev server (Vite) |
-| `npm test` | Run all tests once (Vitest, jsdom) |
+| `npm test` | Run all tests once (Vitest) |
+| `npx vitest run --project logic` | Run only the tests that need no window, in about a second |
 | `npm run test:watch` | Re-run tests on change |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc -b`, no emit |
@@ -49,13 +50,16 @@ src/
                    framing.ts (isFramed)
   theme.ts         The one place for design tokens (Mantine theme and the light and dark --sg-* variables)
   theme/           color-scheme-manager.ts: keeps the colour scheme in memory
-  test/            Test setup (setup.ts), the render helper (render.tsx), a fake IntersectionObserver
-  App.tsx          The page: owns the profile and plan, composes everything
+  test/            Test setup (setup.ts), the render helper (render.tsx), helpers for whole-page tests (app.ts), a fake
+                   IntersectionObserver
+  App.tsx          The page: owns the profile and plan, composes everything. Its tests are split so they run side by
+                   side: App.test.tsx (the page), App.plan.test.tsx, App.salary.test.tsx
   AppProviders.tsx MantineProvider with the theme; main.tsx mounts it
   privacy.test.ts  Fails if a storage, network or navigation API appears in shipped source
 csp.ts             Vite plugin adding the Content-Security-Policy meta tag to the built page (csp.test.ts checks it)
 scripts/           check-bundle.mjs: the same privacy check on the built dist/ (npm run check:bundle), with its test
-vite.config.ts     Vite and Vitest config (jsdom, setup file, `@` alias, VITE_BASE; tests may read a stylesheet with `?raw`)
+vite.config.ts     Vite and Vitest config (the two test projects, `@` alias, VITE_BASE; tests may read a stylesheet with
+                   `?raw`)
 docs/              Local only and git-ignored: design.md (design authority), tax-rules.md (research notes)
 .github/           workflows/ci.yml (checks), workflows/deploy.yml (checks, build, GitHub Pages), dependabot.yml (weekly
                    npm and Actions updates; the Actions are pinned to commit SHAs that Dependabot keeps current)
@@ -83,6 +87,11 @@ Round with `roundToCents` from `src/domain/money.ts` (true half-up; it snaps flo
 the rules, not from the code under test. Vitest globals are off: import `describe`, `it` and `expect` from `vitest`.
 Component tests render with `render` from `@/test/render`, which wraps the real theme and colour scheme manager. Do not
 use bare `@testing-library/react` `render`.
+
+Tests run in two projects (`vite.config.ts`): `logic` in plain Node, and `dom` in jsdom with the setup file. A `.test.tsx`
+file goes to `dom` and a `.test.ts` file to `logic`; a `.test.ts` file that needs a window ("window is not defined") is
+listed in `NEEDS_WINDOW`. A test of one section's copy or fields belongs beside that section (`SectionHarness` in
+`components/form/test-harness.tsx` renders one), not in the App tests, which render the whole page.
 
 **UI is Mantine only.** No other UI kit, and no `Card`, `Paper` or shadows. Style with CSS modules (`*.module.css`) that
 read the `--sg-*` variables. All design tokens live in `src/theme.ts`: no hex colours anywhere else. The variables flip
