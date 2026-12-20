@@ -41,8 +41,10 @@ counts. Check the figures against IRAS before you act.
 - An SRS versus CPF top-up comparison: yearly limits, what each earns, taking the money out and
   the tax on it.
 - Light, dark or automatic theme.
-- A Year of Assessment switch that only appears when the two offered years have different tax
-  rules. While they are the same, the page just says which year it is calculating.
+- Opens on the Year of Assessment that a top-up made today counts for, going by the date in
+  Singapore, so it moves on by itself on 1 January. A switch offers the previous year too while it
+  can still be filed (until 18 April), or when its tax rules differ. Otherwise the page just says
+  which year it is calculating.
 - Says what the estimate leaves out, such as income other than salary and bonus.
 
 ## Quick start
@@ -101,18 +103,20 @@ The rules for each year live in one file, and the rest of the app reads them thr
 in `src/domain/rules/index.ts`.
 
 1. Add the year to the `YearOfAssessment` type in `src/domain/rules/types.ts`.
-2. Copy the latest rules file, for example `ya2027.ts`, to `ya2028.ts`. Rename the export, then set
-   `ya`, `incomeYear`, `contributionDeadline` and `rulesCheckedOn`, and update every figure from
-   IRAS and CPF. Update the source links in the comment at the top.
+2. Copy the latest rules file, for example `ya2028.ts`, to `ya2029.ts`. Rename the export, then set
+   `ya`, `incomeYear`, `contributionDeadline`, `filingDeadline` and `rulesCheckedOn`, and update
+   every figure from IRAS and CPF. Update the source links in the comment at the top, and say there
+   which figures are not published yet and so carried over.
 3. In `src/domain/rules/index.ts`, import the new rules, add the year to `SUPPORTED_YEARS` and to
-   `RULES_BY_YEAR`, and move `DEFAULT_YEAR` to it if it is now the current year.
-4. Extend `src/domain/rules/rules.test.ts` with the new year's pinned values. The tests that
-   compare two years, and the mock in `offered-years.test.ts`, name specific years, so update them
-   to match. Moving `DEFAULT_YEAR` also means updating the tests that assert the default year's
-   text, such as `src/App.test.tsx`.
+   `RULES_BY_YEAR`, and set `LATEST_YEAR` to it.
+4. Extend `src/domain/rules/rules.test.ts` with the new year's pinned values, and update the tests
+   there that name the latest year.
 
-There is nothing to wire up for the year switch. `offeredYears()` offers the previous year as well
-only when `taxRulesDiffer()` finds a difference in tax rates, rebate, reliefs or top-up caps.
+Add the year before 1 January: there is nothing else to switch on. `yearFor()` opens the page on the
+first year whose top-up deadline has not passed, and `offeredYears()` keeps the previous year in the
+switch until its `filingDeadline`, or for as long as `taxRulesDiffer()` finds a difference in tax
+rates, rebate, reliefs or top-up caps. The page tests set their own date (`setToday` in
+`src/test/app.ts`), so they do not depend on the day they are run.
 
 ## Deploying to GitHub Pages
 

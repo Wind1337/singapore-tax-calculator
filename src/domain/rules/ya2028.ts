@@ -6,8 +6,8 @@ import type { YearRules } from './types'
  * Published for 2027: the CPF rates and Ordinary Wage ceiling, the Full Retirement Sum and the 2.5x
  * donation deduction (extended to gifts made by 31 Dec 2029). Everything else is carried over from
  * YA2027, as nothing has been published yet: the tax rates, reliefs, relief cap, SRS and CPF top-up
- * caps and the $102,000 annual wage ceiling. Check them again after Budget 2027, which is also when
- * a personal income tax rebate would be announced.
+ * caps, the $102,000 annual wage ceiling and the 18 April filing date. Check them again after
+ * Budget 2027, which is also when a personal income tax rebate would be announced.
  *
  * Sources:
  * - CPF contribution rates and OW ceiling: https://www.cpf.gov.sg/content/dam/web/employer/employer-obligations/documents/jan2027cpfcontributionrates.pdf
@@ -24,6 +24,7 @@ export const ya2028: YearRules = {
   ya: 2028,
   incomeYear: 2027,
   contributionDeadline: '2027-12-31',
+  filingDeadline: '2028-04-18',
   rulesCheckedOn: '2026-12-21',
   taxResidentMinDays: 183,
   taxBrackets: [

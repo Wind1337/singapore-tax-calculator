@@ -1,24 +1,32 @@
 import { describe, expect, it } from 'vitest'
-import { daysUntil, formatDate, formatMonthYear, previousDay } from './dates'
+import { daysUntil, formatDate, formatMonthYear, previousDay, singaporeDate } from './dates'
+
+describe('singaporeDate', () => {
+  it('is the calendar day in Singapore (UTC+8), wherever the visitor is', () => {
+    expect(singaporeDate(new Date('2026-12-31T15:59:59Z'))).toBe('2026-12-31')
+    expect(singaporeDate(new Date('2026-12-31T16:00:00Z'))).toBe('2027-01-01')
+    // The evening of 30 Dec in New York.
+    expect(singaporeDate(new Date('2026-12-30T20:00:00-05:00'))).toBe('2026-12-31')
+  })
+})
 
 describe('daysUntil', () => {
-  it('counts calendar days to a future date', () => {
-    expect(daysUntil('2026-12-31', new Date(2026, 11, 12))).toBe(19)
+  it('counts calendar days', () => {
+    expect(daysUntil('2026-12-31', '2026-12-12')).toBe(19)
   })
 
-  it('is 0 on the day itself, whatever the time of day', () => {
-    expect(daysUntil('2026-12-31', new Date(2026, 11, 31, 23, 59))).toBe(0)
-    expect(daysUntil('2026-12-31', new Date(2026, 11, 31, 0, 1))).toBe(0)
+  it('is 0 on the day itself', () => {
+    expect(daysUntil('2026-12-31', '2026-12-31')).toBe(0)
   })
 
   it('is negative once the date has passed', () => {
-    expect(daysUntil('2025-12-31', new Date(2026, 11, 12))).toBeLessThan(0)
-    expect(daysUntil('2026-12-31', new Date(2027, 0, 1))).toBe(-1)
+    expect(daysUntil('2025-12-31', '2026-12-12')).toBe(-346)
+    expect(daysUntil('2026-12-31', '2027-01-01')).toBe(-1)
   })
 
-  it('counts across a year boundary and a leap day', () => {
-    expect(daysUntil('2027-01-05', new Date(2026, 11, 30))).toBe(6)
-    expect(daysUntil('2028-03-01', new Date(2028, 1, 28))).toBe(2)
+  it('counts across a year end and a leap day', () => {
+    expect(daysUntil('2027-01-05', '2026-12-30')).toBe(6)
+    expect(daysUntil('2028-03-01', '2028-02-28')).toBe(2)
   })
 })
 

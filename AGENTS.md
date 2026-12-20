@@ -46,14 +46,14 @@ src/
     results/         Tax sentence, breakdown table, bottom tax bar
     (top level)      Footer, ThemeToggle, TrustFaq, YearControl, FramedNotice (shown instead of the app in a frame)
   hooks/           use-tax-profile and use-plan (in-memory state), use-glide (chart marker animation)
-  lib/             format.ts (SGD, percent and cents-per-dollar text), dates.ts (days to the deadline), repo-url.ts,
+  lib/             format.ts (SGD, percent and cents-per-dollar text), dates.ts (today in Singapore, days to a deadline), repo-url.ts,
                    framing.ts (isFramed)
   theme.ts         The one place for design tokens (Mantine theme and the light and dark --sg-* variables)
   theme/           color-scheme-manager.ts: keeps the colour scheme in memory
   test/            Test setup (setup.ts), the render helper (render.tsx), helpers for whole-page tests (app.ts), a fake
                    IntersectionObserver
   App.tsx          The page: owns the profile and plan, composes everything. Its tests are split so they run side by
-                   side: App.test.tsx (the page), App.plan.test.tsx, App.salary.test.tsx
+                   side: App.test.tsx (the page), App.plan.test.tsx, App.salary.test.tsx, App.year.test.tsx
   AppProviders.tsx MantineProvider with the theme; main.tsx mounts it
   privacy.test.ts  Fails if a storage, network or navigation API appears in shipped source
 csp.ts             Vite plugin adding the Content-Security-Policy meta tag to the built page (csp.test.ts checks it)
@@ -114,9 +114,9 @@ co-author trailers.
 
 ## How a calculation flows
 
-1. `useTaxProfile` (in-memory) holds the `TaxProfile`. `App.tsx` picks `getRules(profile.ya)`, falling back to
-   `DEFAULT_YEAR` when `isSupportedYear` says no. It only calls `calculateTax` when `isInScope(profile)` holds: a
-   non-resident gets a notice and no breakdown.
+1. `App.tsx` reads today's date in Singapore once and opens on `yearFor(today)`, the year that top-ups made today count
+   for. `useTaxProfile` (in-memory) holds the `TaxProfile`, starting on that year; the rules are `getRules(profile.ya)`. It
+   only calls `calculateTax` when `isInScope(profile)` holds: a non-resident gets a notice and no breakdown.
 2. `calculateTax(profile, rules, extraRelief = 0)` in `src/domain/tax/calculate.ts` follows IRAS's order: employment
    income, less donations at `rules.donationMultiplier`, gives assessable income. Less capped reliefs (`computeReliefs`) gives
    chargeable income. Progressive tax, less the PIT rebate, less the Parenthood Tax Rebate, gives net tax. Every step is in
@@ -137,11 +137,12 @@ co-author trailers.
 ## Adding a Year of Assessment
 
 Full steps are in `README.md` ("Adding a new Year of Assessment"). In short: add the year to `YearOfAssessment` in
-`rules/types.ts`; copy the latest rules file, set `ya`, `incomeYear`, `contributionDeadline` and `rulesCheckedOn`, and
-update every figure and source link; register it in
-`rules/index.ts` (`SUPPORTED_YEARS`, `RULES_BY_YEAR`, and `DEFAULT_YEAR` if it is now current); extend
-`rules.test.ts` with pinned values and fix the tests that name specific years. The year
-switch needs no wiring: `offeredYears()` shows the previous year only when `taxRulesDiffer()` finds a real difference.
+`rules/types.ts`; copy the latest rules file, set `ya`, `incomeYear`, `contributionDeadline`, `filingDeadline` and
+`rulesCheckedOn`, and update every figure and source link (the header says which figures are carried over because they
+are not published yet); register it in `rules/index.ts` (`SUPPORTED_YEARS`, `RULES_BY_YEAR`, `LATEST_YEAR`); extend
+`rules.test.ts` with pinned values. Nothing needs switching on: `yearFor()` moves the page to the new year on 1 January,
+and `offeredYears()` keeps the previous year in the switch until its `filingDeadline`, or while `taxRulesDiffer()` finds
+a real difference. Page tests set their own date with `setToday` (`test/app.ts`); never let one depend on the real day.
 
 ## Where the facts live
 

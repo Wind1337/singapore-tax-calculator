@@ -6,8 +6,9 @@ import { ya2028 } from './ya2028'
 
 export type { AgeBandAmount, CpfRateBand, TaxBracket, YearOfAssessment, YearRules } from './types'
 
+/** Oldest first. */
 export const SUPPORTED_YEARS: readonly YearOfAssessment[] = [2026, 2027, 2028]
-export const DEFAULT_YEAR: YearOfAssessment = 2027
+export const LATEST_YEAR: YearOfAssessment = 2028
 
 const RULES_BY_YEAR: Record<YearOfAssessment, YearRules> = {
   2026: deepFreeze(ya2026),
@@ -24,9 +25,17 @@ export function getRules(ya: YearOfAssessment): YearRules {
 }
 
 /**
+ * The year to open on: the one that top-ups made `today` (an ISO date) count for, so it moves on by
+ * itself on 1 January. Once every deadline has passed, the latest year there are rules for.
+ */
+export function yearFor(today: string): YearOfAssessment {
+  return SUPPORTED_YEARS.find((ya) => getRules(ya).contributionDeadline >= today) ?? LATEST_YEAR
+}
+
+/**
  * The parts of a year's rules worth switching years to compare: tax rates, the PIT rebate,
  * reliefs and the SRS / CPF top-up caps. CPF contribution rates and ceilings, the Full Retirement
- * Sum, the deadline, the retirement facts, the days that make a tax resident and how long a
+ * Sum, the deadlines, the retirement facts, the days that make a tax resident and how long a
  * donation carries forward are left out.
  */
 function taxRulesOf(r: YearRules) {
@@ -70,12 +79,14 @@ export function taxRulesDiffer(a: YearRules, b: YearRules): boolean {
 }
 
 /**
- * Years to offer in the year switch, oldest first: `current`, plus the year before it only when
- * that year is supported and its tax rules differ (`taxRulesDiffer`).
+ * Years to offer in the year switch on `today` (an ISO date), oldest first: `current`, plus the year
+ * before it while that one can still be filed, or when its tax rules differ (`taxRulesDiffer`) and
+ * so are worth comparing.
  */
-export function offeredYears(current: YearOfAssessment = DEFAULT_YEAR): YearOfAssessment[] {
+export function offeredYears(current: YearOfAssessment, today: string): YearOfAssessment[] {
   const previous = current - 1
-  return isSupportedYear(previous) && taxRulesDiffer(getRules(previous), getRules(current))
-    ? [previous, current]
-    : [current]
+  if (!isSupportedYear(previous)) return [current]
+  const rules = getRules(previous)
+  const canStillFile = rules.filingDeadline >= today
+  return canStillFile || taxRulesDiffer(rules, getRules(current)) ? [previous, current] : [current]
 }

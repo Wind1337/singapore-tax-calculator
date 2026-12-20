@@ -1,5 +1,5 @@
 import { deepFreeze } from './deep-freeze'
-import { DEFAULT_YEAR } from './rules'
+import { LATEST_YEAR } from './rules'
 import type { YearOfAssessment, YearRules } from './rules'
 
 export interface Child {
@@ -59,11 +59,12 @@ export interface TaxProfile {
 }
 
 /**
- * A blank form: no income and no birth date until the person enters them. Deeply frozen: `reset()`
- * hands this same object out, so nothing may be able to change it.
+ * A blank form: no income and no birth date until the person enters them. The page sets its own
+ * `ya`, by the date (`yearFor`). Deeply frozen: every blank form shares what is inside it, so
+ * nothing may be able to change it.
  */
 export const defaultProfile: TaxProfile = deepFreeze({
-  ya: DEFAULT_YEAR,
+  ya: LATEST_YEAR,
   residency: 'citizen-pr',
   isTaxResident: true,
   birthYear: null,

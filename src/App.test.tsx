@@ -1,9 +1,13 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { enterIncome } from '@/test/app'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { enterIncome, setToday } from '@/test/app'
 import { setIntersecting } from '@/test/intersection-observer'
 import { render, screen, userEvent, within } from '@/test/render'
 import App from './App'
 
+beforeEach(() => setToday('2026-12-21'))
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 describe('App', () => {
   it('renders the app title with its tagline quote', () => {
@@ -16,7 +20,7 @@ describe('App', () => {
     ).toBeInTheDocument()
   })
 
-  it('says which year it is for, and has no year switch while the earlier year has the same rules', () => {
+  it('says which year it is for, and has no year switch once the earlier year is filed', () => {
     render(<App />)
     expect(screen.getByText('For YA2027 (income earned in 2026)')).toBeInTheDocument()
     expect(screen.queryByRole('radiogroup', { name: 'Year of Assessment' })).not.toBeInTheDocument()
@@ -40,8 +44,7 @@ describe('App', () => {
   it('shows only an out-of-scope message for a non-resident foreigner', async () => {
     const user = userEvent.setup()
     render(<App />)
-    // What the deadline strip says depends on today's date: one of these is always there.
-    const deadline = /count for YA2027|deadline for YA2027 has passed/
+    const deadline = /^10 days left: .* count for YA2027/
     expect(screen.getByText(deadline)).toBeInTheDocument()
     expect(screen.queryByText(/only for Singapore tax residents/i)).not.toBeInTheDocument()
 

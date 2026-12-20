@@ -17,6 +17,7 @@ export const ya2027: YearRules = {
   ya: 2027,
   incomeYear: 2026,
   contributionDeadline: '2026-12-31',
+  filingDeadline: '2027-04-18',
   rulesCheckedOn: '2026-12-12',
   taxResidentMinDays: 183,
   taxBrackets: [

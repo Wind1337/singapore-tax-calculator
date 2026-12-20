@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_YEAR, getRules } from './rules'
+import { LATEST_YEAR, getRules } from './rules'
 import { defaultProfile, isInScope, ageAtEndOfIncomeYear } from './profile'
 
 describe('defaultProfile', () => {
@@ -10,7 +10,7 @@ describe('defaultProfile', () => {
     expect(defaultProfile.birthMonth).toBeNull()
   })
 
-  it('is deeply frozen, so reset() cannot hand out a shared object someone can change', () => {
+  it('is deeply frozen, so no blank form can change what the others share', () => {
     expect(() => {
       defaultProfile.monthlySalary = 1
     }).toThrow(TypeError)
@@ -28,9 +28,9 @@ describe('defaultProfile', () => {
     }).toThrow(TypeError)
   })
 
-  it('leaves the months employed blank (a full year) in the default year of assessment', () => {
+  it('leaves the months employed blank (a full year) in the latest year of assessment', () => {
     expect(defaultProfile.monthsEmployed).toBeNull()
-    expect(defaultProfile.ya).toBe(DEFAULT_YEAR)
+    expect(defaultProfile.ya).toBe(LATEST_YEAR)
   })
 })
 

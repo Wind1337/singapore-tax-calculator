@@ -4,7 +4,8 @@ import classes from './DeadlineBanner.module.css'
 
 interface DeadlineBannerProps {
   rules: YearRules
-  today: Date
+  /** Today in Singapore, as an ISO date. */
+  today: string
 }
 
 /** The deadline strip: the one place orange is used. */

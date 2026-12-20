@@ -1,10 +1,15 @@
-import { describe, expect, it } from 'vitest'
-import { amounts, enterBiggerIncome, enterIncome, openBreakdown } from '@/test/app'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { amounts, enterBiggerIncome, enterIncome, openBreakdown, setToday } from '@/test/app'
 import { setIntersecting } from '@/test/intersection-observer'
 import { render, screen, userEvent, within } from '@/test/render'
 import App from './App'
 
 type User = ReturnType<typeof userEvent.setup>
+
+beforeEach(() => setToday('2026-12-21'))
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 describe('App plan', () => {
   it('sets the breakdown now beside the breakdown with the plan once a slider has moved', async () => {

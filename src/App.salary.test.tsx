@@ -1,11 +1,16 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defaultProfile } from '@/domain/profile'
 import { getRules } from '@/domain/rules'
 import { calculateTax } from '@/domain/tax/calculate'
 import { formatSGD } from '@/lib/format'
-import { amounts, openBreakdown } from '@/test/app'
+import { amounts, openBreakdown, setToday } from '@/test/app'
 import { render, screen, userEvent } from '@/test/render'
 import App from './App'
+
+beforeEach(() => setToday('2026-12-21'))
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 describe('App salary per year', () => {
   it('takes the salary per year, and recalculates from it', async () => {

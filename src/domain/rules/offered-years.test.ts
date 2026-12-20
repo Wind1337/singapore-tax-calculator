@@ -13,12 +13,11 @@ vi.mock('./ya2026', async (importOriginal) => {
 })
 
 describe('offeredYears when the previous year has different tax rules', () => {
-  it('offers the previous year first, then the current one', () => {
-    expect(offeredYears()).toEqual([2026, 2027])
-    expect(offeredYears(2027)).toEqual([2026, 2027])
+  it('offers the previous year first, then the current one, even after filing has closed', () => {
+    expect(offeredYears(2027, '2026-12-21')).toEqual([2026, 2027])
   })
 
   it('still offers only the given year when the year before it is not supported', () => {
-    expect(offeredYears(2026)).toEqual([2026])
+    expect(offeredYears(2026, '2025-12-21')).toEqual([2026])
   })
 })

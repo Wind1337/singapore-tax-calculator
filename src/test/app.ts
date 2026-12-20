@@ -1,8 +1,18 @@
+import { vi } from 'vitest'
 import { screen, userEvent, within } from './render'
 
 /* What the tests of the whole page share: filling in the form and reading the breakdown. */
 
 type User = ReturnType<typeof userEvent.setup>
+
+/**
+ * Makes it midday on this date in Singapore, which decides the year the page opens on and the days
+ * left to the deadline. Only `Date` is faked, so timers run as usual; undo it with
+ * `vi.useRealTimers()`.
+ */
+export function setToday(isoDate: string) {
+  vi.setSystemTime(new Date(`${isoDate}T12:00:00+08:00`))
+}
 
 /** The form starts blank: enter a $6,000 monthly salary and a $6,000 bonus. */
 export async function enterIncome(user: User) {

@@ -27,6 +27,8 @@ export interface YearRules {
   incomeYear: number
   /** ISO date (YYYY-MM-DD) by which SRS / CPF top-ups must be made to count for this YA. */
   contributionDeadline: string
+  /** ISO date e-filing for this YA closes. Until then the year stays in the year switch. */
+  filingDeadline: string
   /** ISO date the figures below were last checked against the sources. */
   rulesCheckedOn: string
   /** Days living or working in Singapore in the year that make a foreigner a tax resident (help text). */

@@ -17,26 +17,27 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { TrustFaq } from '@/components/TrustFaq'
 import { YearControl } from '@/components/YearControl'
 import { isInScope } from '@/domain/profile'
-import { DEFAULT_YEAR, getRules, isSupportedYear, offeredYears } from '@/domain/rules'
+import { getRules, offeredYears, yearFor } from '@/domain/rules'
 import { calculateTax } from '@/domain/tax/calculate'
 import { usePlan } from '@/hooks/use-plan'
 import { useTaxProfile } from '@/hooks/use-tax-profile'
+import { singaporeDate } from '@/lib/dates'
 import classes from './App.module.css'
 
-const YEARS = offeredYears()
-
 function App() {
-  const { profile, update, reset } = useTaxProfile()
+  // Read once: the year the page opens on, the years on offer and the days left all go by the day
+  // it was opened.
+  const [today] = useState(() => singaporeDate(new Date()))
+  const openingYear = yearFor(today)
+  const { profile, update, reset } = useTaxProfile(openingYear)
   const { plan, setLevers, setExtraDonation, resetPlan } = usePlan()
-  const rules = getRules(isSupportedYear(profile.ya) ? profile.ya : DEFAULT_YEAR)
+  const rules = getRules(profile.ya)
   const sectionProps = { profile, update, rules }
   const inScope = isInScope(profile)
   const breakdown = useMemo(
     () => (inScope ? calculateTax(profile, rules) : null),
     [inScope, profile, rules],
   )
-  // Read once: the deadline strip counts days from when the page was opened.
-  const [today] = useState(() => new Date())
   // Remounting the form on reset also puts view-only choices (such as per month | per year) back.
   const [formKey, setFormKey] = useState(0)
   const hasIncome = breakdown !== null && breakdown.employmentIncome > 0
@@ -55,7 +56,7 @@ function App() {
             <p className={classes.tagline}>“Claude, optimise my tax savings. Make no mistakes.”</p>
           </div>
           <div className={classes.controls}>
-            <YearControl years={YEARS} rules={rules} onChange={(ya) => update({ ya })} />
+            <YearControl years={offeredYears(openingYear, today)} rules={rules} onChange={(ya) => update({ ya })} />
             <ThemeToggle />
           </div>
         </header>

@@ -3,7 +3,7 @@ import { getRules } from '@/domain/rules'
 import { render, screen } from '@/test/render'
 import { DeadlineBanner } from './DeadlineBanner'
 
-const TODAY = new Date(2026, 11, 12)
+const TODAY = '2026-12-12'
 
 describe('DeadlineBanner', () => {
   it('counts the days left before the deadline', () => {
@@ -16,12 +16,12 @@ describe('DeadlineBanner', () => {
   })
 
   it('says "1 day left" on the last full day', () => {
-    render(<DeadlineBanner rules={getRules(2027)} today={new Date(2026, 11, 30)} />)
+    render(<DeadlineBanner rules={getRules(2027)} today="2026-12-30" />)
     expect(screen.getByText(/^1 day left: /)).toBeInTheDocument()
   })
 
   it('says "Last day" on the deadline itself', () => {
-    render(<DeadlineBanner rules={getRules(2027)} today={new Date(2026, 11, 31, 18, 30)} />)
+    render(<DeadlineBanner rules={getRules(2027)} today="2026-12-31" />)
     expect(
       screen.getByText(
         'Last day: SRS contributions and CPF top-ups made by 31 Dec 2026 count for YA2027. Banks may set an earlier SRS cut-off.',

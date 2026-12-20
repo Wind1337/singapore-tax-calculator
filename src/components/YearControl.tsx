@@ -12,8 +12,7 @@ interface YearControlProps {
 
 /**
  * Says which year the figures are for. With a single year to offer that is a plain sentence; the
- * two-option switch appears only when the earlier year's tax rules differ and so are worth
- * comparing.
+ * two-option switch appears only while the earlier year is worth offering too (`offeredYears`).
  */
 export function YearControl({ years, rules, onChange }: YearControlProps) {
   if (years.length < 2) {

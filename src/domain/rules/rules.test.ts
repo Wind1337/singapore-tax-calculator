@@ -1,18 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import {
-  DEFAULT_YEAR,
+  LATEST_YEAR,
   SUPPORTED_YEARS,
   getRules,
   isSupportedYear,
   offeredYears,
   taxRulesDiffer,
+  yearFor,
 } from './index'
 import type { YearRules } from './types'
 
 describe('rules registry', () => {
-  it('supports YA2026 to YA2028, defaulting to 2027', () => {
+  it('supports YA2026 to YA2028, the latest being 2028', () => {
     expect(SUPPORTED_YEARS).toEqual([2026, 2027, 2028])
-    expect(DEFAULT_YEAR).toBe(2027)
+    expect(LATEST_YEAR).toBe(2028)
   })
 
   it('narrows supported years only', () => {
@@ -30,6 +31,11 @@ describe.each(SUPPORTED_YEARS)('YA%i rules', (ya) => {
   it('is labelled with its own year', () => {
     expect(rules.ya).toBe(ya)
     expect(rules.incomeYear).toBe(ya - 1)
+  })
+
+  it('closes for top-ups at the end of the income year, and for filing on 18 April after it', () => {
+    expect(rules.contributionDeadline).toBe(`${ya - 1}-12-31`)
+    expect(rules.filingDeadline).toBe(`${ya}-04-18`)
   })
 
   it('has 13 ascending resident brackets ending open', () => {
@@ -83,10 +89,6 @@ describe('YA2028 specifics', () => {
   it('has the 2027 full retirement sum', () => {
     expect(rules.cpfTopUp.fullRetirementSum).toBe(228200)
   })
-
-  it('uses the 31 Dec 2027 contribution deadline', () => {
-    expect(rules.contributionDeadline).toBe('2027-12-31')
-  })
 })
 
 describe('YA2027 specifics', () => {
@@ -99,10 +101,6 @@ describe('YA2027 specifics', () => {
 
   it('has the 2026 full retirement sum', () => {
     expect(rules.cpfTopUp.fullRetirementSum).toBe(220400)
-  })
-
-  it('uses the 31 Dec 2026 contribution deadline', () => {
-    expect(rules.contributionDeadline).toBe('2026-12-31')
   })
 })
 
@@ -117,10 +115,6 @@ describe('YA2026 specifics', () => {
   it('has the 2025 full retirement sum', () => {
     expect(rules.cpfTopUp.fullRetirementSum).toBe(213000)
   })
-
-  it('uses the 31 Dec 2025 contribution deadline', () => {
-    expect(rules.contributionDeadline).toBe('2025-12-31')
-  })
 })
 
 describe('rules shared by every year', () => {
@@ -129,13 +123,14 @@ describe('rules shared by every year', () => {
     ya: 2026,
     incomeYear: 0,
     contributionDeadline: '',
+    filingDeadline: '',
     rulesCheckedOn: '',
     cpf: { ...r.cpf, owCeilingMonthly: 0, employeeRates: [] },
     cpfTopUp: { ...r.cpfTopUp, fullRetirementSum: 0 },
   })
 
   it.each([2027, 2028] as const)(
-    'YA%i differs from YA2026 only in year, deadline, CPF ceiling and rates, and full retirement sum',
+    'YA%i differs from YA2026 only in year, dates, CPF ceiling and rates, and full retirement sum',
     (ya) => {
       expect(normalise(getRules(ya))).toEqual(normalise(getRules(2026)))
     },
@@ -274,6 +269,7 @@ describe('taxRulesDiffer', () => {
     ['the days that make a tax resident', { ...r, taxResidentMinDays: 200 }],
     ['how long a donation carries forward', { ...r, donationCarryForwardYears: 3 }],
     ['the contribution deadline', { ...r, contributionDeadline: '2099-12-31' }],
+    ['the filing deadline', { ...r, filingDeadline: '2099-04-18' }],
     ['the retirement facts', { ...r, retirementFacts: { ...r.retirementFacts, srsEarlyPenaltyPct: 10 } }],
     ['the year labels', { ...r, ya: 2026, incomeYear: 2025, rulesCheckedOn: '2000-01-01' }],
   ])('ignores %s', (_, changed) => {
@@ -281,13 +277,35 @@ describe('taxRulesDiffer', () => {
   })
 })
 
-describe('offeredYears', () => {
-  it('offers only the default year while the previous year has the same tax rules', () => {
-    expect(offeredYears()).toEqual([DEFAULT_YEAR])
-    expect(offeredYears(2027)).toEqual([2027])
+describe('yearFor', () => {
+  it.each([
+    ['2025-12-31', 2026],
+    ['2026-01-01', 2027],
+    ['2026-12-21', 2027],
+    ['2026-12-31', 2027],
+    ['2027-01-01', 2028],
+    ['2027-12-31', 2028],
+  ])('on %s is the year top-ups made that day count for: YA%i', (today, ya) => {
+    expect(yearFor(today)).toBe(ya)
+  })
+
+  it('stays on the latest year once every deadline has passed', () => {
+    expect(yearFor('2031-06-01')).toBe(LATEST_YEAR)
+  })
+})
+
+describe('offeredYears, while the years have the same tax rules', () => {
+  it('offers the previous year too until it can no longer be filed', () => {
+    expect(offeredYears(2028, '2027-01-01')).toEqual([2027, 2028])
+    expect(offeredYears(2028, '2027-04-18')).toEqual([2027, 2028])
+    expect(offeredYears(2028, '2027-04-19')).toEqual([2028])
+  })
+
+  it('offers only the current year in December, when the previous one was filed long ago', () => {
+    expect(offeredYears(2027, '2026-12-21')).toEqual([2027])
   })
 
   it('offers only the given year when the year before it is not supported', () => {
-    expect(offeredYears(2026)).toEqual([2026])
+    expect(offeredYears(2026, '2025-01-01')).toEqual([2026])
   })
 })
