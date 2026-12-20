@@ -20,7 +20,14 @@ describe('AlreadyPutInSection', () => {
     }
   })
 
-  it('names the Full Retirement Sum of the year being shown', () => {
+  it('explains the Full Retirement Sum room next to the SA balance', () => {
+    render(<SectionHarness Section={AlreadyPutInSection} />)
+    expect(screen.getByLabelText('Special Account (SA) balance')).toHaveAccessibleDescription(
+      'Optional. Top-ups only get tax relief until your SA balance reaches the Full Retirement Sum ($220,400). Enter your current balance to see how much room is left.',
+    )
+  })
+
+  it('names the RA from 55, and the Full Retirement Sum of the year being shown', () => {
     render(
       <SectionHarness
         Section={AlreadyPutInSection}
@@ -29,7 +36,7 @@ describe('AlreadyPutInSection', () => {
       />,
     )
     expect(screen.getByLabelText('Retirement Account (RA) balance')).toHaveAccessibleDescription(
-      /Full Retirement Sum \(\$213,000\)/,
+      /until your RA balance reaches the Full Retirement Sum \(\$213,000\)/,
     )
   })
 })

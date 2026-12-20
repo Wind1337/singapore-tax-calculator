@@ -14,6 +14,31 @@ describe('ChildrenList', () => {
     expect(birthYear).toHaveAttribute('placeholder', 'e.g. 2018')
   })
 
+  it('removes a child', async () => {
+    const user = userEvent.setup()
+    render(<SectionHarness Section={ChildrenList} />)
+    await user.click(screen.getByRole('button', { name: 'Add a child' }))
+    expect(screen.getByRole('group', { name: 'Child 1' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Remove child 1' }))
+    expect(screen.queryByRole('group', { name: 'Child 1' })).not.toBeInTheDocument()
+  })
+
+  it('says which children qualify, and links the help on sharing the relief to its control', async () => {
+    const user = userEvent.setup()
+    render(<SectionHarness Section={ChildrenList} />)
+    await user.click(screen.getByRole('button', { name: 'Add a child' }))
+
+    expect(
+      screen.getByText(
+        'Unmarried, and either under 16 at any time in 2026 or studying full-time, with income of $8,000 or less. A child with a disability qualifies at any age and income.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('radiogroup', { name: 'Your share of the child relief' }),
+    ).toHaveAccessibleDescription(/Choose 50% if you and your spouse split it/)
+  })
+
   it("sets a child's birth year, and clears it back to null", async () => {
     const onUpdate = vi.fn()
     const user = userEvent.setup()

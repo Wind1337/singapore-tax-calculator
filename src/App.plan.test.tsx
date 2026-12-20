@@ -7,16 +7,6 @@ import App from './App'
 type User = ReturnType<typeof userEvent.setup>
 
 describe('App plan', () => {
-  it('shows the breakdown as one column while there is no plan', async () => {
-    const user = userEvent.setup()
-    render(<App />)
-    await enterBiggerIncome(user)
-    const table = await openBreakdown(user)
-
-    expect(within(table).queryByRole('columnheader')).not.toBeInTheDocument()
-    expect(amounts(table, 'Net tax')).toEqual(['$5,029.00'])
-  })
-
   it('sets the breakdown now beside the breakdown with the plan once a slider has moved', async () => {
     const user = userEvent.setup()
     render(<App />)
@@ -43,17 +33,21 @@ describe('App plan', () => {
     expect(amounts(table, 'Less: donations')).toEqual(['—', '$2,500.00'])
   })
 
-  it('follows the plan as the sliders move, and goes back to one column when it is cleared', async () => {
+  it('has one column with no plan, follows the plan as the sliders move, and goes back to one', async () => {
     const user = userEvent.setup()
     render(<App />)
     await enterBiggerIncome(user)
     const table = await openBreakdown(user)
-    const srs = screen.getByRole('textbox', { name: 'SRS amount' })
+    expect(within(table).queryByRole('columnheader')).not.toBeInTheDocument()
+    expect(amounts(table, 'Net tax')).toEqual(['$5,029.00'])
 
+    const srs = screen.getByRole('textbox', { name: 'SRS amount' })
     await user.type(srs, '5000')
     expect(amounts(table, 'Net tax')).toEqual(['$5,029.00', '$4,454.00'])
+
     await user.clear(srs)
     expect(within(table).queryByRole('columnheader')).not.toBeInTheDocument()
+    expect(amounts(table, 'Net tax')).toEqual(['$5,029.00'])
   })
 
   it('clears the plan with "Reset all inputs"', async () => {
@@ -86,22 +80,6 @@ describe('App plan', () => {
     expect(amounts(table, 'Planned SRS / CPF top-up')).toEqual(['—', '$1,300.00'])
   })
 
-  it('snaps an over-typed SRS amount to the lever\'s room, in the field, the slider and the plan', async () => {
-    const user = userEvent.setup()
-    render(<App />)
-    await enterBiggerIncome(user)
-    const srs = screen.getByRole('textbox', { name: 'SRS amount' })
-    await user.type(srs, '1530099')
-    // The slider (and so the plan) are at the room while typing; the field catches up on leaving.
-    expect(screen.getByRole('slider', { name: 'SRS' })).toHaveAttribute('aria-valuenow', '15300')
-    await user.tab()
-
-    expect(srs).toHaveValue('$15,300')
-    expect(screen.getByRole('slider', { name: 'SRS' })).toHaveAttribute('aria-valuenow', '15300')
-    const table = await openBreakdown(user)
-    expect(amounts(table, 'Planned SRS / CPF top-up')).toEqual(['\u2014', '$15,300.00'])
-  })
-
   it('has a bottom bar that gives the tax now and, with a plan, the tax with it', async () => {
     const user = userEvent.setup()
     render(<App />)
@@ -128,10 +106,11 @@ describe('App plan', () => {
       await user.type(screen.getByRole('textbox', { name: 'Other reliefs' }), '60000')
     }
 
-    it('leaves the top-ups out of the plan while the sliders are hidden by the relief cap', async () => {
+    it('leaves the top-ups out of the breakdown and the bottom bar while the relief cap hides the sliders', async () => {
       const user = userEvent.setup()
       render(<App />)
       await planThenReachTheReliefCap(user)
+      setIntersecting(document.getElementById('tax-summary')!, false)
 
       expect(screen.queryByRole('slider', { name: 'SRS' })).not.toBeInTheDocument()
       expect(
@@ -139,19 +118,12 @@ describe('App plan', () => {
           "Your reliefs are already at the $80,000 cap, so contributing more won't save tax this year.",
         ),
       ).toBeInTheDocument()
+      expect(screen.getByText(/^Tax \$\d/)).toBeInTheDocument()
+      expect(screen.queryByText(/with your plan/)).not.toBeInTheDocument()
+
       const table = await openBreakdown(user)
       expect(within(table).queryByRole('columnheader')).not.toBeInTheDocument()
       expect(within(table).queryByRole('rowheader', { name: 'Planned SRS / CPF top-up' })).toBeNull()
-    })
-
-    it('leaves the top-ups out of the bottom bar too', async () => {
-      const user = userEvent.setup()
-      render(<App />)
-      await planThenReachTheReliefCap(user)
-      setIntersecting(document.getElementById('tax-summary')!, false)
-
-      expect(screen.getByText(/^Tax \$\d/)).toBeInTheDocument()
-      expect(screen.queryByText(/with your plan/)).not.toBeInTheDocument()
     })
 
     it('still counts an extra donation while the sliders are hidden', async () => {

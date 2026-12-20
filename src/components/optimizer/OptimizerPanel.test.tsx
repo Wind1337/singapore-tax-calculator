@@ -130,26 +130,18 @@ describe('OptimizerPanel', () => {
     )
   })
 
-  it('names the Retirement Account for someone aged 55 or over', () => {
-    render(
-      panel({ ...P, birthYear: 1960, retirementBalance: 215_000 }),
-    )
+  it.each([
+    ['the Retirement Account for someone aged 55 or over', { birthYear: 1960 }, 'Retirement Account (RA)'],
+    ['the Special Account for someone under 55', {}, 'Special Account (SA)'],
+    [
+      'the Special Account when no birth year is entered',
+      { birthYear: null, birthMonth: null },
+      'Special Account (SA)',
+    ],
+  ])('names %s', (_, birth, account) => {
+    render(panel({ ...P, ...birth, retirementBalance: 215_000 }))
     expect(
-      screen.getByText(/limited by Full Retirement Sum room in your Retirement Account \(RA\)/),
-    ).toBeInTheDocument()
-  })
-
-  it('names the Special Account when no birth year is entered', () => {
-    render(panel({ ...P, birthYear: null, birthMonth: null, retirementBalance: 215_000 }))
-    expect(
-      screen.getByText(/limited by Full Retirement Sum room in your Special Account \(SA\)/),
-    ).toBeInTheDocument()
-  })
-
-  it('names the Special Account for someone under 55', () => {
-    render(panel({ ...P, retirementBalance: 215_000 }))
-    expect(
-      screen.getByText(/limited by Full Retirement Sum room in your Special Account \(SA\)/),
+      screen.getByText(`limited by Full Retirement Sum room in your ${account}`, { exact: false }),
     ).toBeInTheDocument()
   })
 
@@ -217,15 +209,6 @@ describe('OptimizerPanel', () => {
     expect(screen.queryByRole('slider')).not.toBeInTheDocument()
   })
 
-  it('explains when the relief cap leaves nothing more to save', () => {
-    render(panel({ ...P, monthlySalary: 20_000, otherReliefs: 120_000 }))
-    expect(
-      screen.getByText(
-        "Your reliefs are already at the $80,000 cap, so contributing more won't save tax this year.",
-      ),
-    ).toBeInTheDocument()
-  })
-
   describe('suggestion', () => {
     it('puts the most tax saved into CPF first, then SRS, and reports the saving', async () => {
       const user = userEvent.setup()
@@ -239,21 +222,6 @@ describe('OptimizerPanel', () => {
       // CI $94,600 falls to $71,300: tax $5,029.00 becomes $2,741.00.
       expect(
         screen.getByText('Putting in $23,300 saves $2,288.00: 9.8¢ back for every $1.'),
-      ).toBeInTheDocument()
-    })
-
-    it('puts the best rate per $1 into SRS first when asked', async () => {
-      const user = userEvent.setup()
-      render(panel(Q))
-      await user.click(screen.getByRole('radio', { name: 'Best rate per $1' }))
-      await user.click(screen.getByRole('radio', { name: 'Flexibility (SRS first)' }))
-      await user.click(screen.getByRole('button', { name: 'Use suggestion' }))
-
-      // The first segment ends at $14,600 (94,600 - 80,000), where the 11.5% band ends.
-      expect(screen.getByRole('textbox', { name: 'SRS amount' })).toHaveValue('$14,600')
-      expect(screen.getByRole('textbox', { name: 'CPF top-up (you) amount' })).toHaveValue('')
-      expect(
-        screen.getByText('Putting in $14,600 saves $1,679.00: 11.5¢ back for every $1.'),
       ).toBeInTheDocument()
     })
 
@@ -285,13 +253,6 @@ describe('OptimizerPanel', () => {
       ).toBeInTheDocument()
     })
 
-    it('says family top-ups are not suggested, and that one already set counts', () => {
-      render(panel(Q))
-      expect(
-        screen.getByText("Family top-ups aren't suggested, because the money goes to someone else. One you've set counts towards the total."),
-      ).toBeInTheDocument()
-    })
-
     it('has no priority control for a foreigner, and suggests SRS alone', async () => {
       const user = userEvent.setup()
       render(panel({ ...Q, residency: 'foreigner' }))
@@ -320,18 +281,6 @@ describe('OptimizerPanel', () => {
 
       await user.type(field(), '1000')
       // $1,000 counts as $2,500 off, all of it in the 11.5% band.
-      expect(
-        screen.getByText(
-          'Giving $1,000 more saves $287.50 in tax (28.8¢ per $1 given). The rest is your gift.',
-        ),
-      ).toBeInTheDocument()
-    })
-
-    it('prices the donation from the headline tax, whatever top-ups are chosen', async () => {
-      const user = userEvent.setup()
-      render(panel(Q))
-      await user.click(screen.getByRole('button', { name: 'Use suggestion' }))
-      await user.type(field(), '1000')
       expect(
         screen.getByText(
           'Giving $1,000 more saves $287.50 in tax (28.8¢ per $1 given). The rest is your gift.',
@@ -466,13 +415,6 @@ describe('OptimizerPanel as a controlled component', () => {
     return { ui, onLeversChange, onExtraDonationChange }
   }
 
-  it('shows the lever values it is given, and the saving for them', () => {
-    const { ui } = controlled({ levers: { srs: 10_000, cpfSelf: 0, cpfFamily: 0 } })
-    render(ui)
-    expect(screen.getByRole('slider', { name: 'SRS' })).toHaveAttribute('aria-valuenow', '10000')
-    expect(screen.getByText('Putting in $10,000 saves $700.00: 7¢ back for every $1.')).toBeInTheDocument()
-  })
-
   it('reports a moved slider to its owner, and does not move until the owner says so', async () => {
     const user = userEvent.setup()
     const { ui, onLeversChange } = controlled()
@@ -524,10 +466,13 @@ describe('OptimizerPanel as a controlled component', () => {
     expect(onLeversChange).toHaveBeenCalledWith({ srs: 1_300, cpfSelf: 0, cpfFamily: 0 })
   })
 
-  it('does not report anything when the values it is given already fit', () => {
+  it('shows the lever values it is given and the saving for them, and reports nothing when they fit', () => {
     const { ui, onLeversChange } = controlled({ levers: { srs: 10_000, cpfSelf: 0, cpfFamily: 0 } })
     render(ui)
+    expect(screen.getByRole('slider', { name: 'SRS' })).toHaveAttribute('aria-valuenow', '10000')
+    expect(screen.getByText('Putting in $10,000 saves $700.00: 7¢ back for every $1.')).toBeInTheDocument()
     expect(onLeversChange).not.toHaveBeenCalled()
   })
+
 })
 

@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
-import { render, screen } from '@/test/render'
+import { describe, expect, it, vi } from 'vitest'
+import type { TaxProfile } from '@/domain/profile'
+import { render, screen, userEvent } from '@/test/render'
 import { OtherReliefsSection } from './OtherReliefsSection'
 import { SectionHarness } from './test-harness'
 
@@ -16,5 +17,27 @@ describe('OtherReliefsSection', () => {
       expect(input).toHaveValue('')
       expect(input).toHaveAttribute('placeholder', placeholder)
     }
+  })
+
+  it.each<[string, Partial<TaxProfile>]>([
+    ['Other reliefs', { otherReliefs: 2_000 }],
+    ['Donations', { donations: 2_000 }],
+    ['Parenthood Tax Rebate balance', { parenthoodTaxRebateBalance: 2_000 }],
+  ])('puts the amount typed into "%s" in the profile', async (label, patch) => {
+    const onUpdate = vi.fn()
+    const user = userEvent.setup()
+    render(<SectionHarness Section={OtherReliefsSection} onUpdate={onUpdate} />)
+    await user.type(screen.getByRole('textbox', { name: label }), '2000')
+    expect(onUpdate).toHaveBeenLastCalledWith(patch)
+  })
+
+  it('says what belongs under other reliefs, and what does not', () => {
+    render(<SectionHarness Section={OtherReliefsSection} />)
+    expect(
+      screen.getByText(
+        "Reliefs this page doesn't cover, such as Life Insurance Relief or Sibling Relief (Disability). Don't include reliefs already handled above, or SRS and CPF top-ups.",
+      ),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/course fees/i)).not.toBeInTheDocument()
   })
 })
