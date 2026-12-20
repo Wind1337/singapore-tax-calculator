@@ -12,6 +12,7 @@ import { parenthoodRebateAmount, pitRebateAmount } from './rebates'
  * The year's income tax in IRAS's computation order: employment income, less donations (at the
  * donation multiplier) = assessable income; less personal reliefs (capped) = chargeable income;
  * progressive tax on that, less the PIT rebate, less the Parenthood Tax Rebate = net tax (floor 0).
+ * Every amount is in whole cents, so the steps add up as shown.
  *
  * `extraRelief` is voluntary SRS / CPF top-up relief on top of the profile (the optimizer's lever).
  * Pure and cheap: the optimizer calls it once per point on the savings curve.
@@ -29,10 +30,10 @@ export function calculateTax(profile: TaxProfile, rules: YearRules, extraRelief 
     ? (profile.cpfOverride ?? estimateEmployeeCpf(profile, rules.cpf, rules.incomeYear).total)
     : 0
 
-  const donationsDeduction = profile.donations * rules.donationMultiplier
-  const assessableIncome = Math.max(0, employmentIncome - donationsDeduction)
+  const donationsDeduction = roundToCents(profile.donations * rules.donationMultiplier)
+  const assessableIncome = roundToCents(Math.max(0, employmentIncome - donationsDeduction))
   const reliefs = computeReliefs({ profile, rules, employmentIncome, employeeCpf, extraRelief })
-  const chargeableIncome = Math.max(0, assessableIncome - reliefs.total)
+  const chargeableIncome = roundToCents(Math.max(0, assessableIncome - reliefs.total))
 
   const grossTax = taxOnChargeableIncome(chargeableIncome, rules.taxBrackets)
   const pitRebate = pitRebateAmount(grossTax, rules.personalIncomeTaxRebate)

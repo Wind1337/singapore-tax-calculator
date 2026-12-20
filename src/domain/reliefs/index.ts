@@ -1,3 +1,4 @@
+import { roundToCents } from '../money'
 import { ageAtEndOfIncomeYear } from '../profile'
 import type { TaxProfile } from '../profile'
 import type { ReliefId, ReliefLine, ReliefSummary } from '../results'
@@ -36,7 +37,7 @@ export interface ComputeReliefsInput {
 /**
  * Itemises the personal reliefs (zero amounts omitted) and applies the overall relief cap.
  * CPF Relief and CPF cash top-up relief apply to citizens / PRs only; SRS and CPF top-ups made so
- * far count only up to their caps.
+ * far count only up to their caps. Each amount is in whole cents, so the lines add up to the total.
  */
 export function computeReliefs({
   profile,
@@ -79,9 +80,9 @@ export function computeReliefs({
   ]
 
   const lines: ReliefLine[] = amounts
-    .filter(([, amount]) => amount > 0)
-    .map(([id, amount]) => ({ id, label: LABELS[id], amount }))
-  const totalBeforeCap = lines.reduce((sum, line) => sum + line.amount, 0)
+    .map(([id, amount]) => ({ id, label: LABELS[id], amount: roundToCents(amount) }))
+    .filter((line) => line.amount > 0)
+  const totalBeforeCap = roundToCents(lines.reduce((sum, line) => sum + line.amount, 0))
 
   return {
     lines,

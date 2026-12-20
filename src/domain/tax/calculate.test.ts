@@ -89,6 +89,25 @@ describe('calculateTax', () => {
     expect(result.netTax).toBe(4_741.5)
   })
 
+  it('keeps every step in whole cents, so the breakdown adds up', () => {
+    // $1,000.01 x 2.5 = $2,500.025, and 15% of $116,000.50 = $17,400.075: both round up to a cent.
+    const olderChild = { ...child, birthYear: 2018 }
+    const result = calculateTax(
+      profile({
+        annualBonus: 20_000.5,
+        donations: 1_000.01,
+        isWorkingMother: true,
+        children: [olderChild],
+      }),
+      rules,
+    )
+    expect(result.donationsDeduction).toBe(2_500.03)
+    expect(result.assessableIncome).toBe(113_500.47)
+    expect(result.reliefs.lines.find((line) => line.id === 'wmcr')?.amount).toBe(17_400.08)
+    expect(result.reliefs.total).toBe(38_800.08)
+    expect(result.chargeableIncome).toBe(74_700.39)
+  })
+
   describe('Parenthood Tax Rebate', () => {
     it('uses the whole balance when it is below the tax', () => {
       const result = calculateTax(profile({ parenthoodTaxRebateBalance: 3_000 }), rules)

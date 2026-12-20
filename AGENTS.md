@@ -119,8 +119,9 @@ co-author trailers.
    non-resident gets a notice and no breakdown.
 2. `calculateTax(profile, rules, extraRelief = 0)` in `src/domain/tax/calculate.ts` follows IRAS's order: employment
    income, less donations at `rules.donationMultiplier`, gives assessable income. Less capped reliefs (`computeReliefs`) gives
-   chargeable income. Progressive tax, less the PIT rebate, less the Parenthood Tax Rebate, gives net tax. It returns a
-   `TaxBreakdown`, including the plain-language `assumptions`.
+   chargeable income. Progressive tax, less the PIT rebate, less the Parenthood Tax Rebate, gives net tax. Every step is in
+   whole cents, so the breakdown adds up as shown. It returns a `TaxBreakdown`, including the plain-language
+   `assumptions`.
 3. `extraRelief` is the optimizer's lever: voluntary SRS and CPF top-ups, relieved dollar for dollar.
 4. `getLeverCapacity` (`levers.ts`) says how much room each lever has left.
 5. `buildSavingsCurve(profile, rules)` (`savings-curve.ts`) finds every contribution where the slope of net tax can
