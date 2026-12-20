@@ -32,7 +32,7 @@ the same on every pull request and branch push.
 ```
 src/
   domain/          Pure TypeScript (see rules below). Tests sit beside the code.
-    rules/           One file per Year of Assessment (ya2026.ts, ya2027.ts), types.ts, and the registry in index.ts
+    rules/           One file per Year of Assessment (ya2026.ts to ya2028.ts), types.ts, and the registry in index.ts
     tax/             calculate.ts (the full computation), progressive.ts (bands), rebates.ts
     cpf/             Employee CPF estimate
     reliefs/         One module per relief; index.ts sums them and applies the cap

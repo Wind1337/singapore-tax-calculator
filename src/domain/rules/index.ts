@@ -2,15 +2,17 @@ import { deepFreeze } from '../deep-freeze'
 import type { YearOfAssessment, YearRules } from './types'
 import { ya2026 } from './ya2026'
 import { ya2027 } from './ya2027'
+import { ya2028 } from './ya2028'
 
 export type { AgeBandAmount, CpfRateBand, TaxBracket, YearOfAssessment, YearRules } from './types'
 
-export const SUPPORTED_YEARS: readonly YearOfAssessment[] = [2026, 2027]
+export const SUPPORTED_YEARS: readonly YearOfAssessment[] = [2026, 2027, 2028]
 export const DEFAULT_YEAR: YearOfAssessment = 2027
 
 const RULES_BY_YEAR: Record<YearOfAssessment, YearRules> = {
   2026: deepFreeze(ya2026),
   2027: deepFreeze(ya2027),
+  2028: deepFreeze(ya2028),
 }
 
 export function isSupportedYear(n: number): n is YearOfAssessment {

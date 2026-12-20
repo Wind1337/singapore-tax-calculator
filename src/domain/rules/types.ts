@@ -1,4 +1,4 @@
-export type YearOfAssessment = 2026 | 2027
+export type YearOfAssessment = 2026 | 2027 | 2028
 
 /** One band of the resident rate table. `upTo` is the cumulative chargeable-income ceiling of the band; null = open-ended. */
 export interface TaxBracket {

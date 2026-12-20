@@ -82,7 +82,7 @@ Two environment variables are read at build time. Both are optional.
 ```
 src/
   domain/       Pure TypeScript, no React: tax, CPF, reliefs, the optimizer and the yearly rules
-    rules/        One file per Year of Assessment (ya2026.ts, ya2027.ts) and the registry
+    rules/        One file per Year of Assessment (such as ya2028.ts) and the registry
     tax/          Progressive tax, rebates and the full tax calculation
     cpf/          Employee CPF estimate
     reliefs/      One module per relief

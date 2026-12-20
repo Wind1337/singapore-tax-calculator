@@ -10,14 +10,15 @@ import {
 import type { YearRules } from './types'
 
 describe('rules registry', () => {
-  it('supports YA2026 and YA2027, defaulting to 2027', () => {
-    expect(SUPPORTED_YEARS).toEqual([2026, 2027])
+  it('supports YA2026 to YA2028, defaulting to 2027', () => {
+    expect(SUPPORTED_YEARS).toEqual([2026, 2027, 2028])
     expect(DEFAULT_YEAR).toBe(2027)
   })
 
   it('narrows supported years only', () => {
     expect(isSupportedYear(2026)).toBe(true)
     expect(isSupportedYear(2027)).toBe(true)
+    expect(isSupportedYear(2028)).toBe(true)
     expect(isSupportedYear(2025)).toBe(false)
     expect(isSupportedYear(2030)).toBe(false)
   })
@@ -71,6 +72,23 @@ describe.each(SUPPORTED_YEARS)('YA%i rules', (ya) => {
   })
 })
 
+describe('YA2028 specifics', () => {
+  const rules = getRules(2028)
+
+  it('uses the 2027 CPF ceiling and rates', () => {
+    expect(rules.cpf.owCeilingMonthly).toBe(8000)
+    expect(rules.cpf.employeeRates.map((b) => b.rate)).toEqual([0.2, 0.19, 0.13, 0.075, 0.05])
+  })
+
+  it('has the 2027 full retirement sum', () => {
+    expect(rules.cpfTopUp.fullRetirementSum).toBe(228200)
+  })
+
+  it('uses the 31 Dec 2027 contribution deadline', () => {
+    expect(rules.contributionDeadline).toBe('2027-12-31')
+  })
+})
+
 describe('YA2027 specifics', () => {
   const rules = getRules(2027)
 
@@ -105,19 +123,23 @@ describe('YA2026 specifics', () => {
   })
 })
 
-describe('rules shared by both years', () => {
+describe('rules shared by every year', () => {
   const normalise = (r: YearRules): YearRules => ({
     ...r,
     ya: 2026,
     incomeYear: 0,
     contributionDeadline: '',
+    rulesCheckedOn: '',
     cpf: { ...r.cpf, owCeilingMonthly: 0, employeeRates: [] },
     cpfTopUp: { ...r.cpfTopUp, fullRetirementSum: 0 },
   })
 
-  it('differ only in year, deadline, CPF ceiling and rates, and full retirement sum', () => {
-    expect(normalise(getRules(2027))).toEqual(normalise(getRules(2026)))
-  })
+  it.each([2027, 2028] as const)(
+    'YA%i differs from YA2026 only in year, deadline, CPF ceiling and rates, and full retirement sum',
+    (ya) => {
+      expect(normalise(getRules(ya))).toEqual(normalise(getRules(2026)))
+    },
+  )
 
   describe.each(SUPPORTED_YEARS)('YA%i pinned values', (ya) => {
     const rules = getRules(ya)
@@ -194,9 +216,10 @@ describe('rules immutability', () => {
 describe('taxRulesDiffer', () => {
   const r = getRules(2027)
 
-  it('finds no tax difference between YA2026 and YA2027', () => {
+  it('finds no tax difference between the years so far', () => {
     expect(taxRulesDiffer(getRules(2026), getRules(2027))).toBe(false)
     expect(taxRulesDiffer(getRules(2027), getRules(2026))).toBe(false)
+    expect(taxRulesDiffer(getRules(2027), getRules(2028))).toBe(false)
   })
 
   it('treats a year as the same as itself', () => {
