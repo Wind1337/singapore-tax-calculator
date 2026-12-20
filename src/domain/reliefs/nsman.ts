@@ -10,13 +10,13 @@ function selfAmount(nsman: NsmanProfile, rules: YearRules): number {
 }
 
 /**
- * NSman Relief: the self amount by status and activity, plus the wife amount. An NSman who is also
- * a parent of an NSman gets only the higher of the self and parent amounts (IRAS father-and-son rule).
+ * NSman Relief. The parent amount never adds to another one: a parent of an NSman who is an NSman
+ * too, or the wife of one, gets only the higher amount (the father-and-son and the mother examples
+ * on IRAS's NSman Relief page). That page does not cover an NSman who is also the wife of one;
+ * the self and wife amounts are added.
  */
 export function nsmanRelief(nsman: NsmanProfile, rules: YearRules): number {
-  const self = selfAmount(nsman, rules)
-  const parent = nsman.parent ? rules.nsmanRelief.parent : 0
-  const selfAndParent = nsman.status !== 'none' && nsman.parent ? Math.max(self, parent) : self + parent
   const wife = nsman.wife ? rules.nsmanRelief.wife : 0
-  return selfAndParent + wife
+  const parent = nsman.parent ? rules.nsmanRelief.parent : 0
+  return Math.max(selfAmount(nsman, rules) + wife, parent)
 }

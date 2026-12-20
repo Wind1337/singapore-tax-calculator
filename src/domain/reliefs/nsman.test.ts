@@ -38,6 +38,11 @@ describe('nsmanRelief', () => {
     expect(nsmanRelief(ns({ status: 'nsman', activeLastYear: true, parent: true }), rules)).toBe(3_000)
   })
 
+  // IRAS example: a mother whose husband and son are both NSmen gets $750, not $1,500.
+  it('gives one amount, not two, to a wife of an NSman who is also a parent of one', () => {
+    expect(nsmanRelief(ns({ wife: true, parent: true }), rules)).toBe(750)
+  })
+
   it('adds the wife amount to the self amount', () => {
     expect(
       nsmanRelief(ns({ status: 'key-appointment', activeLastYear: true, wife: true }), rules),
