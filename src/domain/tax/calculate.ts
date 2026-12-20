@@ -59,25 +59,45 @@ export function calculateTax(profile: TaxProfile, rules: YearRules, extraRelief 
     netTax,
     effectiveRate: employmentIncome > 0 ? netTax / employmentIncome : 0,
     marginalRate: marginalRate(chargeableIncome, rules.taxBrackets),
-    assumptions: assumptions(profile, rules, cpfIsEstimate, employmentIncome),
+    assumptions: assumptions({ profile, rules, cpfIsEstimate, employmentIncome, donationsDeduction }),
   }
 }
 
 /** Plain-language notes on what the estimate assumes, in a fixed order; only those that apply. */
-function assumptions(
-  profile: TaxProfile,
-  rules: YearRules,
-  cpfIsEstimate: boolean,
-  employmentIncome: number,
-): string[] {
+function assumptions({
+  profile,
+  rules,
+  cpfIsEstimate,
+  employmentIncome,
+  donationsDeduction,
+}: {
+  profile: TaxProfile
+  rules: YearRules
+} & Pick<TaxBreakdown, 'cpfIsEstimate' | 'employmentIncome' | 'donationsDeduction'>): string[] {
   const notes: string[] = []
+  const hasIncome = employmentIncome > 0
+  if (hasIncome) {
+    notes.push(
+      'Only your salary and bonus are counted. Rental, freelance or other taxable income would add to your tax.',
+    )
+  }
+  if (hasIncome && donationsDeduction > employmentIncome) {
+    notes.push(
+      `Your donation deduction is more than your income. The unused part can be carried forward for up to ${rules.donationCarryForwardYears} years, which isn't counted here.`,
+    )
+  }
   if (cpfIsEstimate) {
     notes.push(
       'Employee CPF is estimated from your salary, bonus and age (bonus assumed paid in your last month of work). Enter your actual CPF for an exact figure.',
     )
   }
+  if (cpfIsEstimate && hasIncome) {
+    notes.push(
+      "First- and second-year PRs pay lower CPF rates than we used. If that's you, enter your actual CPF.",
+    )
+  }
   // Age sets the Earned Income Relief band (and the CPF rate), so it matters whenever there is income.
-  if (profile.birthYear === null && employmentIncome > 0) {
+  if (profile.birthYear === null && hasIncome) {
     notes.push('Age not entered: we used the rates for the youngest age group.')
   }
   const months = monthsWorked(profile.monthsEmployed)

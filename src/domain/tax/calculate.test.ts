@@ -26,6 +26,12 @@ const withPitRebate: YearRules = { ...rules, personalIncomeTaxRebate: { rate: 0.
 
 const CPF_ESTIMATE =
   'Employee CPF is estimated from your salary, bonus and age (bonus assumed paid in your last month of work). Enter your actual CPF for an exact figure.'
+const NEW_PR =
+  "First- and second-year PRs pay lower CPF rates than we used. If that's you, enter your actual CPF."
+const SALARY_ONLY =
+  'Only your salary and bonus are counted. Rental, freelance or other taxable income would add to your tax.'
+const UNUSED_DONATIONS =
+  "Your donation deduction is more than your income. The unused part can be carried forward for up to 5 years, which isn't counted here."
 const REDUCED_CPF = 'Reduced CPF rates for wages under $750/month are not modelled.'
 const CHILDREN_SC = 'Children are assumed to be Singapore Citizens (required for WMCR).'
 const CHILD_YEAR_MISSING = "Enter each child's birth year to include their relief."
@@ -278,14 +284,33 @@ describe('calculateTax', () => {
   })
 
   describe('assumptions', () => {
-    it('notes only the CPF estimate for the base profile', () => {
-      expect(calculateTax(P, rules).assumptions).toEqual([CPF_ESTIMATE])
+    it('notes what is counted, and the CPF estimate and whom it does not suit, for the base profile', () => {
+      expect(calculateTax(P, rules).assumptions).toEqual([SALARY_ONLY, CPF_ESTIMATE, NEW_PR])
+    })
+
+    it('notes nothing but the CPF estimate before there is any income', () => {
+      const p = profile({ monthlySalary: 0, annualBonus: 0 })
+      expect(calculateTax(p, rules).assumptions).toEqual([CPF_ESTIMATE])
+    })
+
+    it('says the unused part of a donation deduction larger than the income can be carried forward', () => {
+      // Income is $116,000, which $46,400 of donations uses up exactly at 2.5 times.
+      expect(calculateTax(profile({ donations: 46_400 }), rules).assumptions).not.toContain(UNUSED_DONATIONS)
+      expect(calculateTax(profile({ donations: 46_401 }), rules).assumptions).toContain(UNUSED_DONATIONS)
+    })
+
+    it('takes the years a donation can be carried forward from the rules', () => {
+      const r: YearRules = { ...rules, donationCarryForwardYears: 3 }
+      expect(calculateTax(profile({ donations: 50_000 }), r).assumptions).toContain(
+        UNUSED_DONATIONS.replace('5 years', '3 years'),
+      )
     })
 
     it('notes the age assumption only when there is income and no birth year', () => {
       const noBirth = { birthYear: null, birthMonth: null }
       expect(calculateTax(profile(noBirth), rules).assumptions).toContain(AGE_UNKNOWN)
       expect(calculateTax(profile({ ...noBirth, cpfOverride: 18_000 }), rules).assumptions).toEqual([
+        SALARY_ONLY,
         AGE_UNKNOWN,
       ])
       expect(
@@ -296,46 +321,49 @@ describe('calculateTax', () => {
 
     it('notes the age assumption for a foreigner too, whose Earned Income Relief depends on it', () => {
       const p = profile({ residency: 'foreigner', birthYear: null, birthMonth: null })
-      expect(calculateTax(p, rules).assumptions).toEqual([AGE_UNKNOWN])
+      expect(calculateTax(p, rules).assumptions).toEqual([SALARY_ONLY, AGE_UNKNOWN])
     })
 
     it("asks for the birth year of a child who qualifies but has none, not one who doesn't", () => {
       const noCpf = { cpfOverride: 18_000 }
       const ineligible = { ...child, birthYear: null, eligible: false }
-      expect(calculateTax(profile({ ...noCpf, children: [ineligible] }), rules).assumptions).toEqual([])
+      expect(calculateTax(profile({ ...noCpf, children: [ineligible] }), rules).assumptions).toEqual([SALARY_ONLY])
       expect(
         calculateTax(profile({ ...noCpf, children: [ineligible, { ...ineligible, eligible: true }] }), rules)
           .assumptions,
-      ).toEqual([CHILD_YEAR_MISSING])
+      ).toEqual([SALARY_ONLY, CHILD_YEAR_MISSING])
     })
 
     it("asks for each child's birth year when any child has none", () => {
       const undated = { ...child, birthYear: null }
       const noCpf = { cpfOverride: 18_000 }
       expect(calculateTax(profile({ ...noCpf, children: [undated] }), rules).assumptions).toEqual([
+        SALARY_ONLY,
         CHILD_YEAR_MISSING,
       ])
       expect(calculateTax(profile({ ...noCpf, children: [child, undated] }), rules).assumptions).toEqual([
+        SALARY_ONLY,
         CHILD_YEAR_MISSING,
       ])
-      expect(calculateTax(profile({ ...noCpf, children: [child] }), rules).assumptions).toEqual([])
+      expect(calculateTax(profile({ ...noCpf, children: [child] }), rules).assumptions).toEqual([SALARY_ONLY])
       expect(
         calculateTax(profile({ ...noCpf, isWorkingMother: true, children: [undated] }), rules).assumptions,
-      ).toEqual([CHILDREN_SC, CHILD_YEAR_MISSING])
+      ).toEqual([SALARY_ONLY, CHILDREN_SC, CHILD_YEAR_MISSING])
     })
 
-    it('drops the CPF estimate note when CPF is entered', () => {
-      expect(calculateTax(profile({ cpfOverride: 18_000 }), rules).assumptions).toEqual([])
+    it('drops the CPF estimate notes when CPF is entered', () => {
+      expect(calculateTax(profile({ cpfOverride: 18_000 }), rules).assumptions).toEqual([SALARY_ONLY])
     })
 
-    it('notes nothing for a foreigner on a low salary', () => {
+    it('notes nothing about CPF for a foreigner on a low salary', () => {
       const p = profile({ residency: 'foreigner', monthlySalary: 500 })
-      expect(calculateTax(p, rules).assumptions).toEqual([])
+      expect(calculateTax(p, rules).assumptions).toEqual([SALARY_ONLY])
     })
 
     it('notes a part-year salary', () => {
       const p = profile({ monthsEmployed: 6, cpfOverride: 0 })
       expect(calculateTax(p, rules).assumptions).toEqual([
+        SALARY_ONLY,
         'Salary assumed earned in the first 6 months of the year.',
       ])
     })
@@ -343,13 +371,14 @@ describe('calculateTax', () => {
     it('notes no part-year salary when the months employed are blank or all twelve', () => {
       for (const monthsEmployed of [null, 12]) {
         const p = profile({ monthsEmployed, cpfOverride: 0 })
-        expect(calculateTax(p, rules).assumptions).toEqual([])
+        expect(calculateTax(p, rules).assumptions).toEqual([SALARY_ONLY])
       }
     })
 
     it('notes a single month of salary in the singular', () => {
       const p = profile({ monthsEmployed: 1, cpfOverride: 0 })
       expect(calculateTax(p, rules).assumptions).toEqual([
+        SALARY_ONLY,
         'Salary assumed earned in the first month of the year.',
       ])
     })
@@ -393,9 +422,13 @@ describe('calculateTax', () => {
         monthsEmployed: 3,
         isWorkingMother: true,
         children: [child],
+        donations: 50_000,
       })
       expect(calculateTax(p, rules).assumptions).toEqual([
+        SALARY_ONLY,
+        UNUSED_DONATIONS,
         CPF_ESTIMATE,
+        NEW_PR,
         AGE_UNKNOWN,
         'Salary assumed earned in the first 3 months of the year.',
         REDUCED_CPF,

@@ -43,6 +43,7 @@ counts. Check the figures against IRAS before you act.
 - Light, dark or automatic theme.
 - A Year of Assessment switch that only appears when the two offered years have different tax
   rules. While they are the same, the page just says which year it is calculating.
+- Says what the estimate leaves out, such as income other than salary and bonus.
 
 ## Quick start
 

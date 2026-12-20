@@ -35,6 +35,8 @@ export interface YearRules {
   personalIncomeTaxRebate: { rate: number; cap: number } | null
   reliefCap: number
   donationMultiplier: number
+  /** Years an unused donation deduction can be carried forward (help text: it is not modelled). */
+  donationCarryForwardYears: number
   /** Annual income limit in the spouse / child / parent / caregiver income tests (help text). */
   dependantIncomeLimit: number
   earnedIncomeRelief: AgeBandAmount[]

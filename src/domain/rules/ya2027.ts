@@ -37,6 +37,7 @@ export const ya2027: YearRules = {
   personalIncomeTaxRebate: null,
   reliefCap: 80_000,
   donationMultiplier: 2.5,
+  donationCarryForwardYears: 5,
   dependantIncomeLimit: 8_000,
   earnedIncomeRelief: [
     { minAge: 0, amount: 1_000 },

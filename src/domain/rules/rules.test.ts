@@ -125,6 +125,8 @@ describe('rules shared by both years', () => {
     it('pins caps and relief amounts', () => {
       expect(rules.reliefCap).toBe(80000)
       expect(rules.taxResidentMinDays).toBe(183)
+      expect(rules.donationMultiplier).toBe(2.5)
+      expect(rules.donationCarryForwardYears).toBe(5)
       expect(rules.srs).toEqual({ capCitizenPr: 15300, capForeigner: 35700 })
       expect(rules.cpfTopUp.selfCap).toBe(8000)
       expect(rules.cpfTopUp.familyCap).toBe(8000)
@@ -247,6 +249,7 @@ describe('taxRulesDiffer', () => {
       { ...r, cpfTopUp: { ...r.cpfTopUp, retirementAccountFromAge: 60 } },
     ],
     ['the days that make a tax resident', { ...r, taxResidentMinDays: 200 }],
+    ['how long a donation carries forward', { ...r, donationCarryForwardYears: 3 }],
     ['the contribution deadline', { ...r, contributionDeadline: '2099-12-31' }],
     ['the retirement facts', { ...r, retirementFacts: { ...r.retirementFacts, srsEarlyPenaltyPct: 10 } }],
     ['the year labels', { ...r, ya: 2026, incomeYear: 2025, rulesCheckedOn: '2000-01-01' }],
