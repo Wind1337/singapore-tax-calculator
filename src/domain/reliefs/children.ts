@@ -13,11 +13,12 @@ export interface ChildReliefsInput {
  *
  * Birth order is a stable sort by `birthYear` over all children; ineligible children take a place
  * in the order but get no relief. A child whose birth year is not entered sorts after all the
- * others, so it cannot change their places, and gets no relief. QCR claimed is the child's amount × `qcrSharePct`. WMCR (working
- * mothers only) uses the 1st / 2nd / 3rd-and-later amount: fixed for children born from
- * `fixedForBornFromYear`, otherwise a rate of the mother's earned income. Per child, WMCR is limited
- * so that the full QCR (whoever claims it) plus WMCR stays within `perChildCapWithWmcr`; total WMCR
- * is limited to the mother's earned income.
+ * others, so it cannot change their places, and gets no relief. Nor does one born after the income
+ * year (a birth year entered for one year can be too late for the year before). QCR claimed is the
+ * child's amount × `qcrSharePct`. WMCR (working mothers only) uses the 1st / 2nd / 3rd-and-later
+ * amount: fixed for children born from `fixedForBornFromYear`, otherwise a rate of the mother's
+ * earned income. Per child, WMCR is limited so that the full QCR (whoever claims it) plus WMCR
+ * stays within `perChildCapWithWmcr`; total WMCR is limited to the mother's earned income.
  */
 export function childReliefs(
   { children, isWorkingMother, motherEarnedIncome }: ChildReliefsInput,
@@ -34,7 +35,7 @@ export function childReliefs(
   let qcr = 0
   let wmcr = 0
   byBirthOrder.forEach((child, position) => {
-    if (!child.eligible || child.birthYear === null) return
+    if (!child.eligible || child.birthYear === null || child.birthYear > rules.incomeYear) return
     const fullQcr = child.disabled ? childRelief.disabled : childRelief.qcr
     qcr += (fullQcr * child.qcrSharePct) / 100
 

@@ -35,6 +35,16 @@ describe('childReliefs', () => {
       ).toBe(7_500)
     })
 
+    it('gives nothing for a child born after the income year, and full relief for one born in it', () => {
+      const claim = (birthYear: number) =>
+        childReliefs(
+          { children: [child(birthYear)], isWorkingMother: true, motherEarnedIncome: 100_000 },
+          rules,
+        )
+      expect(claim(rules.incomeYear + 1)).toEqual({ qcr: 0, wmcr: 0 })
+      expect(claim(rules.incomeYear)).toEqual({ qcr: 4_000, wmcr: 8_000 })
+    })
+
     it('gives nothing for an ineligible child', () => {
       expect(
         childReliefs(
