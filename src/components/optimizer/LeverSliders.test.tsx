@@ -108,6 +108,11 @@ describe('LeverSliders', () => {
     })
   })
 
+  it('shows the cents of the room, when it has any', () => {
+    render(<Harness capacity={{ ...full, srs: 12_645.67 }} />)
+    expect(screen.getByText('Up to $12,645.67 more this year.')).toBeInTheDocument()
+  })
+
   it('reports an amount typed into the field, and moves the slider to it', async () => {
     const onChange = vi.fn()
     const user = userEvent.setup()

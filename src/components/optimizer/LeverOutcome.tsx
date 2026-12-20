@@ -1,7 +1,7 @@
 import { Text } from '@mantine/core'
 import { roundToCents } from '@/domain/money'
 import type { TaxBreakdown } from '@/domain/results'
-import { formatCentsPerDollar, formatSGD } from '@/lib/format'
+import { formatCentsPerDollar, formatSGD, formatSGDAuto } from '@/lib/format'
 import classes from './LeverOutcome.module.css'
 
 interface LeverOutcomeProps {
@@ -46,13 +46,13 @@ export function LeverOutcome({
       ) : rebateCovers ? (
         <Text fw={600} c="var(--sg-kept)">
           {rebateKept > 0
-            ? `Putting in ${formatSGD(total)} keeps ${formatSGD(rebateKept)} of Parenthood Tax Rebate for later years.`
-            : `Putting in ${formatSGD(total)} won't keep any more of your Parenthood Tax Rebate.`}
+            ? `Putting in ${formatSGDAuto(total)} keeps ${formatSGD(rebateKept)} of Parenthood Tax Rebate for later years.`
+            : `Putting in ${formatSGDAuto(total)} won't keep any more of your Parenthood Tax Rebate.`}
         </Text>
       ) : (
         <>
           <Text fw={600} c="var(--sg-kept)">
-            {`Putting in ${formatSGD(total)} saves ${formatSGD(saved, { cents: true })}: ${formatCentsPerDollar(saved / total)} back for every $1.`}
+            {`Putting in ${formatSGDAuto(total)} saves ${formatSGD(saved, { cents: true })}: ${formatCentsPerDollar(saved / total)} back for every $1.`}
           </Text>
           <Text>
             {`${withExtraDonation ? 'With your extra donation, your' : 'Your'} tax would be ${formatSGD(withTopUps.netTax, { cents: true })} instead of ${formatSGD(headline.netTax, { cents: true })}.`}

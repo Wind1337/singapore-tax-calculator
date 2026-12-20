@@ -2,7 +2,7 @@ import { Slider, Text } from '@mantine/core'
 import { MoneyInput } from '@/components/form/MoneyInput'
 import type { LeverValues } from '@/domain/optimizer/levers'
 import type { LeverCapacity } from '@/domain/results'
-import { formatSGD } from '@/lib/format'
+import { formatSGDAuto } from '@/lib/format'
 import classes from './LeverSliders.module.css'
 
 export type { LeverValues } from '@/domain/optimizer/levers'
@@ -71,7 +71,7 @@ function LeverRow({ id, name, max, value, help, onChange }: LeverRowProps) {
 /** A slider and an amount field for each lever that still has room; CPF levers vanish at zero. */
 export function LeverSliders({ capacity, value, onChange, retirementLabel }: LeverSlidersProps) {
   const set = (patch: Partial<LeverValues>) => onChange({ ...value, ...patch })
-  const room = (max: number) => `Up to ${formatSGD(max)} more this year.`
+  const room = (max: number) => `Up to ${formatSGDAuto(max)} more this year.`
 
   return (
     <div className={classes.levers}>
@@ -95,7 +95,7 @@ export function LeverSliders({ capacity, value, onChange, retirementLabel }: Lev
           value={value.cpfSelf}
           help={
             capacity.cpfSelfLimitedByFrs
-              ? `Up to ${formatSGD(capacity.cpfSelf)}, limited by Full Retirement Sum room in your ${retirementLabel}.`
+              ? `Up to ${formatSGDAuto(capacity.cpfSelf)}, limited by Full Retirement Sum room in your ${retirementLabel}.`
               : room(capacity.cpfSelf)
           }
           onChange={(cpfSelf) => set({ cpfSelf })}

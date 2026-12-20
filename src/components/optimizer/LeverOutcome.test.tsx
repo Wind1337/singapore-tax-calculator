@@ -53,6 +53,11 @@ describe('LeverOutcome', () => {
     expect(screen.getByText('Your tax would be $3,879.00 instead of $5,029.00.')).toBeInTheDocument()
   })
 
+  it('shows the cents of what is put in, when it has any', () => {
+    outcome(P, 1_000.5)
+    expect(screen.getByText('Putting in $1,000.50 saves $115.06: 11.5¢ back for every $1.')).toBeInTheDocument()
+  })
+
   it('names the extra donation when the tax it is compared with is the headline', () => {
     outcome(P, 23_300, 1_000)
     expect(screen.getByText('Putting in $23,300 saves $2,175.50: 9.3¢ back for every $1.')).toBeInTheDocument()
