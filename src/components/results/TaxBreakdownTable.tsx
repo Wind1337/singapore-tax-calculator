@@ -157,46 +157,48 @@ export function TaxBreakdownTable({ breakdown, planned = null, rules }: TaxBreak
       <Accordion.Item value="breakdown">
         <Accordion.Control>How we got this number</Accordion.Control>
         <Accordion.Panel>
-          <Table
-            className={planned ? `${classes.table} ${classes.sideBySide}` : classes.table}
-            withRowBorders
-            aria-label="How your tax is worked out"
-          >
-            {planned && (
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Td />
-                  <Table.Th scope="col" className={classes.amountHeading}>
-                    Now
-                  </Table.Th>
-                  <Table.Th scope="col" className={classes.amountHeading}>
-                    With your plan
-                  </Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-            )}
-            <Table.Tbody>
-              {rows.map((row) => {
-                const { label, note } = wording(row)
-                // A row that only names a group has no figure on either side.
-                const names = row.now?.amount === undefined && row.plan?.amount === undefined
-                return (
-                  <Table.Tr key={row.key} className={ROW_CLASS[row.kind]}>
-                    <Table.Th scope="row" className={classes.label} colSpan={names ? columns.length + 1 : 1}>
-                      {label}
-                      {note && <span className={classes.note}>{note}</span>}
+          <div className={classes.scroller}>
+            <Table
+              className={planned ? `${classes.table} ${classes.sideBySide}` : classes.table}
+              withRowBorders
+              aria-label="How your tax is worked out"
+            >
+              {planned && (
+                <Table.Thead>
+                  <Table.Tr>
+                    <Table.Td />
+                    <Table.Th scope="col" className={classes.amountHeading}>
+                      Now
                     </Table.Th>
-                    {!names &&
-                      columns.map((column) => (
-                        <Table.Td key={column} className={classes.amount}>
-                          {cell(row[column])}
-                        </Table.Td>
-                      ))}
+                    <Table.Th scope="col" className={classes.amountHeading}>
+                      With your plan
+                    </Table.Th>
                   </Table.Tr>
-                )
-              })}
-            </Table.Tbody>
-          </Table>
+                </Table.Thead>
+              )}
+              <Table.Tbody>
+                {rows.map((row) => {
+                  const { label, note } = wording(row)
+                  // A row that only names a group has no figure on either side.
+                  const names = row.now?.amount === undefined && row.plan?.amount === undefined
+                  return (
+                    <Table.Tr key={row.key} className={ROW_CLASS[row.kind]}>
+                      <Table.Th scope="row" className={classes.label} colSpan={names ? columns.length + 1 : 1}>
+                        {label}
+                        {note && <span className={classes.note}>{note}</span>}
+                      </Table.Th>
+                      {!names &&
+                        columns.map((column) => (
+                          <Table.Td key={column} className={classes.amount}>
+                            {cell(row[column])}
+                          </Table.Td>
+                        ))}
+                    </Table.Tr>
+                  )
+                })}
+              </Table.Tbody>
+            </Table>
+          </div>
 
           {assumptions.length > 0 && (
             <div className={classes.assumptions}>

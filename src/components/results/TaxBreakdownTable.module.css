@@ -1,3 +1,9 @@
+/* Two columns of seven-figure amounts can still be wider than a phone: then the table scrolls in its
+   own box, not the page. */
+.scroller {
+  overflow-x: auto;
+}
+
 .table {
   max-width: 560px;
 }
@@ -19,11 +25,11 @@
   color: var(--sg-platform);
 }
 
-/* The headings over the amount columns sit with the amounts. */
+/* The headings over the amount columns sit with the amounts, and wrap rather than widen them. */
 .amountHeading {
   font-weight: 600;
   text-align: right;
-  white-space: nowrap;
+  vertical-align: bottom;
 }
 
 /* Amounts line up on the right, in tabular figures so the digits stack. */
@@ -58,4 +64,18 @@
 .assumptions {
   max-width: 68ch;
   margin-top: 24px;
+}
+
+/* On the narrowest phones two columns of amounts leave little for the labels, so cut the space
+   between the cells. */
+@media (max-width: 22.49em) {
+  .sideBySide th,
+  .sideBySide td {
+    padding-inline: 4px;
+  }
+
+  .sideBySide .relief .label,
+  .sideBySide .band .label {
+    padding-left: 12px;
+  }
 }
