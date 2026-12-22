@@ -57,7 +57,8 @@ src/
   AppProviders.tsx MantineProvider with the theme; main.tsx mounts it
   privacy.test.ts  Fails if a storage, network or navigation API appears in shipped source
 csp.ts             Vite plugin adding the Content-Security-Policy meta tag to the built page (csp.test.ts checks it)
-scripts/           check-bundle.mjs: the same privacy check on the built dist/ (npm run check:bundle), with its test
+scripts/           check-bundle.mjs: the same privacy check on the built dist/ (npm run check:bundle), with its test;
+                   forbidden.json: the APIs that both privacy checks look for
 vite.config.ts     Vite and Vitest config (the two test projects, `@` alias, VITE_BASE; tests may read a stylesheet with
                    `?raw`)
 docs/              Local only and git-ignored: design.md (design authority), tax-rules.md (research notes)
@@ -106,7 +107,7 @@ WebRTC, workers or `postMessage`. Profile, plan and colour scheme live in React 
 build carries `connect-src 'none'` (see `csp.ts`), which blocks requests but not navigation. So `src/privacy.test.ts`
 fails `npm test` (so CI and the deploy too) if a forbidden API appears in shipped source or `index.html`, and
 `npm run check:bundle` fails if one appears in the built `dist/` (dependencies included; its few allowances are counted
-exactly in `scripts/check-bundle.mjs`) or the CSP tag is missing. Keep the two lists in step. Do not weaken either to make
+exactly in `scripts/check-bundle.mjs`) or the CSP tag is missing. Both read `scripts/forbidden.json`. Do not weaken either to make
 a feature work; change the feature.
 
 **Commits.** Plain conventional-commit messages (`feat(ui): ...`, `fix: ...`, `docs: ...`). No AI attribution lines and no

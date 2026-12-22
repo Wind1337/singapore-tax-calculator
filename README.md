@@ -94,7 +94,8 @@ src/
   lib/          Small helpers for dates, money formatting, the repository URL and the frame check
   theme/        In-memory colour scheme manager
 csp.ts          Vite plugin that adds the Content-Security-Policy to the built page
-scripts/        check-bundle.mjs: the privacy check on the built page (`npm run check:bundle`)
+scripts/        check-bundle.mjs: the privacy check on the built page (`npm run check:bundle`);
+                forbidden.json: the browser features neither privacy check allows
 ```
 
 ## Adding a new Year of Assessment

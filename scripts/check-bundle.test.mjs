@@ -1,9 +1,10 @@
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
-import { ALLOWED, FORBIDDEN, findForbidden, findPolicyProblems } from './check-bundle.mjs'
+import { ALLOWED, findForbidden, findPolicyProblems } from './check-bundle.mjs'
+import FORBIDDEN from './forbidden.json' with { type: 'json' }
 
 const file = (name, text) => ({ name, text })
 
@@ -102,15 +103,6 @@ describe('findForbidden', () => {
       'port.postMessage(null)',
     ].join('')
     expect(findForbidden([file('a.js', text)])).toEqual([])
-  })
-})
-
-describe('the two forbidden lists', () => {
-  it('are the same in the source guard and in the build check', () => {
-    const guard = readFileSync(path.join(import.meta.dirname, '..', 'src', 'privacy.test.ts'), 'utf8')
-    const list = /const FORBIDDEN = \[([\s\S]*?)\n\]/.exec(guard)?.[1] ?? ''
-    const tokens = [...list.matchAll(/'([^']+)'/g)].map((match) => match[1])
-    expect(tokens).toEqual(FORBIDDEN)
   })
 })
 

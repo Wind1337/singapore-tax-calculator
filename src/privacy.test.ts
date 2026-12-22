@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import FORBIDDEN from '../scripts/forbidden.json'
 
 /**
  * Everything the page ships, as text, keyed by path from this folder (`./App.tsx`): the source
@@ -25,38 +26,8 @@ const shipped = {
  * scheme and the plan are held in memory. This keeps the code honest: none of the common ways of
  * keeping data, sending it, or navigating away with it is written anywhere in what ships.
  *
- * `scripts/check-bundle.mjs` carries the same list for the built page (Node cannot import this
- * file). Keep the two in step.
+ * The list is `scripts/forbidden.json`, which `scripts/check-bundle.mjs` reads too, for the built page.
  */
-const FORBIDDEN = [
-  'localStorage',
-  'sessionStorage',
-  'indexedDB',
-  'document.cookie',
-  'caches.',
-  'serviceWorker',
-  'sendBeacon',
-  'fetch(',
-  'XMLHttpRequest',
-  'WebSocket',
-  'EventSource',
-  'window.open',
-  'open(',
-  'location.href',
-  'location.assign',
-  'location.replace',
-  'document.location',
-  'window.location',
-  'top.location',
-  'location',
-  'document.domain',
-  'RTCPeerConnection',
-  'WebTransport',
-  'navigator.share',
-  'Worker(',
-  'importScripts',
-  'postMessage',
-]
 
 describe('privacy guard', () => {
   const names = Object.keys(shipped)

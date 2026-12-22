@@ -6,40 +6,8 @@
 import { readdirSync, readFileSync, realpathSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-
-/**
- * Keep in step with FORBIDDEN in `src/privacy.test.ts`: that file runs in Vite and this one in
- * Node, so the list cannot be shared. See that file for why each entry is here.
- */
-export const FORBIDDEN = [
-  'localStorage',
-  'sessionStorage',
-  'indexedDB',
-  'document.cookie',
-  'caches.',
-  'serviceWorker',
-  'sendBeacon',
-  'fetch(',
-  'XMLHttpRequest',
-  'WebSocket',
-  'EventSource',
-  'window.open',
-  'open(',
-  'location.href',
-  'location.assign',
-  'location.replace',
-  'document.location',
-  'window.location',
-  'top.location',
-  'location',
-  'document.domain',
-  'RTCPeerConnection',
-  'WebTransport',
-  'navigator.share',
-  'Worker(',
-  'importScripts',
-  'postMessage',
-]
+// `src/privacy.test.ts` says why each entry is in the list.
+import FORBIDDEN from './forbidden.json' with { type: 'json' }
 
 /**
  * Exactly how many times each forbidden token appears in the whole of `dist/`, measured on the
