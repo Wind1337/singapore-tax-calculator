@@ -108,7 +108,6 @@ export function ChildrenList({ profile, update, rules }: FormSectionProps) {
               placeholder="e.g. 2018"
               value={child.birthYear}
               onChange={(birthYear) => setChild(index, { birthYear })}
-              onClear={() => setChild(index, { birthYear: null })}
               min={EARLIEST_CHILD_BIRTH_YEAR}
               max={rules.incomeYear}
             />

@@ -72,7 +72,6 @@ export function IncomeSection({ profile, update, rules }: FormSectionProps) {
         placeholder={String(MONTHS_IN_YEAR)}
         value={profile.monthsEmployed}
         onChange={setMonthsEmployed}
-        onClear={() => setMonthsEmployed(null)}
         min={1}
         max={MONTHS_IN_YEAR}
       />

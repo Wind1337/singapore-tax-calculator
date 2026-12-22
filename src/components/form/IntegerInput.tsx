@@ -6,12 +6,8 @@ export interface IntegerInputProps {
   label: string
   /** Null shows an empty field. */
   value: number | null
-  onChange: (value: number) => void
-  /**
-   * Called when the field is emptied. Leave it out for a field that must always hold a number:
-   * an emptied field then keeps the last good value.
-   */
-  onClear?: () => void
+  /** Null when the field is emptied. */
+  onChange: (value: number | null) => void
   min: number
   max: number
   help?: string
@@ -30,7 +26,6 @@ export function IntegerInput({
   label,
   value,
   onChange,
-  onClear,
   min,
   max,
   help,
@@ -41,9 +36,7 @@ export function IntegerInput({
   const before = useRef(value)
 
   const goBack = () => {
-    if (value === before.current) return
-    if (before.current === null) onClear?.()
-    else onChange(before.current)
+    if (value !== before.current) onChange(before.current)
   }
   const inRange = (raw: number | string): raw is number =>
     typeof raw === 'number' && Number.isInteger(raw) && raw >= min && raw <= max
@@ -58,7 +51,7 @@ export function IntegerInput({
       onChange={(raw) => {
         setDraft(raw)
         if (raw === '') {
-          onClear?.()
+          onChange(null)
         } else if (inRange(raw)) {
           onChange(raw)
         } else if (Number(raw) > max) {

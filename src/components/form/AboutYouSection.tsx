@@ -59,7 +59,6 @@ export function AboutYouSection({ profile, update, rules }: FormSectionProps) {
           placeholder="e.g. 1990"
           value={profile.birthYear}
           onChange={(birthYear) => update({ birthYear })}
-          onClear={() => update({ birthYear: null })}
           min={EARLIEST_BIRTH_YEAR}
           max={rules.incomeYear}
         />
