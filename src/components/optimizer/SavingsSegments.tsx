@@ -1,6 +1,6 @@
 import { taxSavedAt } from '@/domain/optimizer/savings-curve'
 import type { SavingsCurve } from '@/domain/results'
-import { formatCentsPerDollar, formatSGD } from '@/lib/format'
+import { formatCentsPerDollar, formatSGDAuto } from '@/lib/format'
 import classes from './SavingsSegments.module.css'
 
 /**
@@ -22,7 +22,7 @@ export function SavingsSegments({ curve }: { curve: SavingsCurve }) {
         if (segment.savingPerDollar === 0) {
           return (
             <li key={segment.from}>
-              {`Above ${formatSGD(segment.from)}, additional contributions won't save any more tax this year.`}
+              {`Above ${formatSGDAuto(segment.from)}, additional contributions won't save any more tax this year.`}
             </li>
           )
         }
@@ -30,7 +30,7 @@ export function SavingsSegments({ curve }: { curve: SavingsCurve }) {
         const which = index === 0 ? 'first' : 'next'
         return (
           <li key={segment.from}>
-            {`The ${which} ${formatSGD(segment.to - segment.from)} saves ${formatCentsPerDollar(segment.savingPerDollar)} per $1 (${formatSGD(saved)}).`}
+            {`The ${which} ${formatSGDAuto(segment.to - segment.from)} saves ${formatCentsPerDollar(segment.savingPerDollar)} per $1 (${formatSGDAuto(saved)}).`}
           </li>
         )
       })}
