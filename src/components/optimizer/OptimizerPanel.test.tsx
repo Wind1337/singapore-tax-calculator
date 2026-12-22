@@ -178,6 +178,7 @@ describe('OptimizerPanel', () => {
     expect(screen.queryByText(/Your tax is already/)).not.toBeInTheDocument()
     // A flat chart of $0 saved would say nothing, so there is none.
     expect(container.querySelector('svg')).toBeNull()
+    expect(screen.queryByText('How your savings break down')).not.toBeInTheDocument()
 
     expect(
       screen.getByText(

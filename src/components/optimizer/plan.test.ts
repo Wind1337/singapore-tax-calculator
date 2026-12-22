@@ -117,6 +117,15 @@ describe('planBasis', () => {
     expect(say(Q)).toBeNull()
   })
 
+  it('says the tax is already $0, also with a rebate that has no tax to cover', () => {
+    const none = { ...Q, monthlySalary: 2_000, annualBonus: 0 }
+    const already = "Your tax is already $0, so extra contributions won't save you any tax this year."
+    expect(say(none)).toBe(already)
+    expect(say({ ...none, parenthoodTaxRebateBalance: 1_000 })).toBe(already)
+    // Nor does an extra donation get the credit for it.
+    expect(say(none, 1_000)).toBe(already)
+  })
+
   it('names the relief cap when the reliefs are at it', () => {
     expect(say({ ...Q, otherReliefs: 60_000 })).toBe(
       "You've already reached the $80,000 personal relief cap, so extra contributions won't reduce your tax this year.",
