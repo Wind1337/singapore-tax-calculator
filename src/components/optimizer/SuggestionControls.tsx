@@ -83,9 +83,11 @@ export function SuggestionControls({
         >
           Use suggestion
         </Button>
-        <Text size="sm" c="dimmed">
-          Family top-ups aren't suggested, because the money goes to someone else. One you've set counts towards the total.
-        </Text>
+        {capacity.cpfFamily > 0 && (
+          <Text size="sm" c="dimmed">
+            Family top-ups aren't suggested, because the money goes to someone else. One you've set counts towards the total.
+          </Text>
+        )}
       </div>
     </div>
   )

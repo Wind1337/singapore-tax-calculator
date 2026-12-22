@@ -61,7 +61,7 @@ function App() {
           </div>
         </header>
 
-        {inScope && <DeadlineBanner rules={rules} today={today} />}
+        {inScope && <DeadlineBanner rules={rules} residency={profile.residency} today={today} />}
 
         <main>
           <Grid gap={{ base: 'xl', lg: 64 }}>

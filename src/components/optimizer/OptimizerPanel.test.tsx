@@ -121,6 +121,14 @@ describe('OptimizerPanel', () => {
     expect(screen.getAllByText(/saves .* per \$1/).length).toBeGreaterThan(0)
   })
 
+  it('does not mention CPF anywhere to a foreigner', () => {
+    const { container } = render(panel({ ...P, residency: 'foreigner' }))
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Reduce it with SRS contributions' }),
+    ).toBeInTheDocument()
+    expect(container).not.toHaveTextContent('CPF')
+  })
+
   it('hides the CPF levers for a foreigner, who has a larger SRS cap', () => {
     render(panel({ ...P, residency: 'foreigner' }))
     expect(screen.queryByRole('slider', { name: /CPF/ })).not.toBeInTheDocument()

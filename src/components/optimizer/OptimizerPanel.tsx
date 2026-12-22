@@ -76,7 +76,9 @@ export function OptimizerPanel({
   return (
     <section id={SAVINGS_SECTION_ID} aria-labelledby={SAVINGS_HEADING_ID} className={classes.panel}>
       <Title order={2} id={SAVINGS_HEADING_ID} tabIndex={-1} mb="md">
-        Reduce it with SRS or CPF top-ups
+        {profile.residency === 'foreigner'
+          ? 'Reduce it with SRS contributions'
+          : 'Reduce it with SRS or CPF top-ups'}
       </Title>
 
       <div className={classes.body}>
