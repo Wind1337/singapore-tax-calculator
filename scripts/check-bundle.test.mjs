@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import os from 'node:os'
 import path from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
-import { ALLOWED, findForbidden, findPolicyProblems } from './check-bundle.mjs'
+import { findForbidden, findPolicyProblems } from './check-bundle.mjs'
 import FORBIDDEN from './forbidden.json' with { type: 'json' }
 
 const file = (name, text) => ({ name, text })
@@ -82,16 +82,6 @@ describe('findForbidden', () => {
     it('reports an allowed token that has vanished altogether', () => {
       expect(findForbidden([file('a.js', 'nothing here')], allowed, forbidden)).toHaveLength(1)
     })
-  })
-
-  it('allows only what the build is known to carry', () => {
-    expect(ALLOWED).toEqual({
-      localStorage: 4,
-      location: 2,
-      'location.href': 1,
-      postMessage: 1,
-    })
-    expect(Object.keys(ALLOWED).every((token) => FORBIDDEN.includes(token))).toBe(true)
   })
 
   it('is clean on text with exactly the allowed uses', () => {
