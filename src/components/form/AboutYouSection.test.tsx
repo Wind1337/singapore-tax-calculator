@@ -68,4 +68,13 @@ describe('AboutYouSection', () => {
     await user.click(screen.getByText('July', { selector: '[role="option"] *' }))
     expect(onUpdate).toHaveBeenLastCalledWith({ birthMonth: null })
   })
+
+  it('makes a citizen or PR a tax resident again, whatever was answered as a foreigner', async () => {
+    const onUpdate = vi.fn()
+    const user = userEvent.setup()
+    const initial = { residency: 'foreigner' as const, isTaxResident: false }
+    render(<SectionHarness Section={AboutYouSection} initial={initial} onUpdate={onUpdate} />)
+    await user.click(screen.getByRole('radio', { name: 'Citizen or PR' }))
+    expect(onUpdate).toHaveBeenLastCalledWith({ residency: 'citizen-pr', isTaxResident: true })
+  })
 })

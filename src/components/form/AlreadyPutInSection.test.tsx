@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import type { TaxProfile } from '@/domain/profile'
 import { getRules } from '@/domain/rules'
-import { render, screen } from '@/test/render'
+import { render, screen, userEvent } from '@/test/render'
 import { AlreadyPutInSection } from './AlreadyPutInSection'
 import { SectionHarness } from './test-harness'
 
@@ -52,5 +53,18 @@ describe('AlreadyPutInSection', () => {
     expect(screen.getByLabelText('Retirement Account (RA) balance')).toHaveAccessibleDescription(
       'Optional. Tax relief stops once your RA reaches the Full Retirement Sum ($213,000). Enter your current balance to check your remaining room.',
     )
+  })
+
+  it.each<[string, Partial<TaxProfile>]>([
+    ['SRS contributions', { srsSoFar: 2_000 }],
+    ['CPF top-up for yourself', { cpfTopUpSelfSoFar: 2_000 }],
+    ['CPF top-up for family', { cpfTopUpFamilySoFar: 2_000 }],
+    ['Special Account (SA) balance', { retirementBalance: 2_000 }],
+  ])('puts the amount typed into "%s" in the profile', async (label, patch) => {
+    const onUpdate = vi.fn()
+    const user = userEvent.setup()
+    render(<SectionHarness Section={AlreadyPutInSection} onUpdate={onUpdate} />)
+    await user.type(screen.getByRole('textbox', { name: label }), '2000')
+    expect(onUpdate).toHaveBeenLastCalledWith(patch)
   })
 })

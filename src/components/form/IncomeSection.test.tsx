@@ -228,4 +228,11 @@ describe('IncomeSection', () => {
       "Only your own employee CPF contribution for the year (from your payslips, not your employer's share). Leave blank to use the estimate.",
     )
   })
+
+  it('puts the CPF typed in the profile, in place of the estimate', async () => {
+    const user = userEvent.setup()
+    const onUpdate = renderSection()
+    await user.type(screen.getByLabelText('Actual employee CPF (optional)'), '2000')
+    expect(onUpdate).toHaveBeenLastCalledWith({ cpfOverride: 2_000 })
+  })
 })

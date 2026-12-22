@@ -1,7 +1,17 @@
-import { describe, expect, it } from 'vitest'
-import { render, screen, userEvent } from '@/test/render'
+import { describe, expect, it, vi } from 'vitest'
+import type { Parent } from '@/domain/profile'
+import { render, screen, userEvent, within } from '@/test/render'
 import { ParentsList } from './ParentsList'
 import { SectionHarness } from './test-harness'
+
+const first: Parent = { livingTogether: false, disabled: false, sharePct: 100 }
+const second: Parent = { livingTogether: false, disabled: false, sharePct: 0 }
+
+function renderTwo() {
+  const onUpdate = vi.fn()
+  render(<SectionHarness Section={ParentsList} initial={{ parents: [first, second] }} onUpdate={onUpdate} />)
+  return onUpdate
+}
 
 describe('ParentsList', () => {
   it('states the age, support and disability conditions', () => {
@@ -22,5 +32,23 @@ describe('ParentsList', () => {
     await user.click(add)
     expect(screen.getByRole('group', { name: 'Parent 2' })).toBeInTheDocument()
     expect(add).toBeDisabled()
+  })
+
+  it.each<[string, string, Partial<Parent>]>([
+    ['switch', 'Lives with you', { livingTogether: true }],
+    ['switch', 'Has a disability', { disabled: true }],
+    ['radio', '50%', { sharePct: 50 }],
+  ])('puts the %s "%s" in the profile of that parent only', async (role, name, patch) => {
+    const user = userEvent.setup()
+    const onUpdate = renderTwo()
+    await user.click(within(screen.getByRole('group', { name: 'Parent 2' })).getByRole(role, { name }))
+    expect(onUpdate).toHaveBeenLastCalledWith({ parents: [first, { ...second, ...patch }] })
+  })
+
+  it('removes the parent whose button is pressed', async () => {
+    const user = userEvent.setup()
+    const onUpdate = renderTwo()
+    await user.click(screen.getByRole('button', { name: 'Remove parent 2' }))
+    expect(onUpdate).toHaveBeenLastCalledWith({ parents: [first] })
   })
 })

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { render, screen, userEvent } from '@/test/render'
 import { FamilySection } from './FamilySection'
 import { SectionHarness } from './test-harness'
@@ -28,5 +28,16 @@ describe('FamilySection', () => {
     const parents = screen.getByRole('heading', { level: 3, name: 'Parents and grandparents' })
     expect(children.compareDocumentPosition(grandparent) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(grandparent.compareDocumentPosition(parents) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('puts each spouse switch in the profile', async () => {
+    const onUpdate = vi.fn()
+    const user = userEvent.setup()
+    render(<SectionHarness Section={FamilySection} onUpdate={onUpdate} />)
+    await user.click(screen.getByRole('switch', { name: /^Claim spouse relief/ }))
+    expect(onUpdate).toHaveBeenLastCalledWith({ spouse: { claim: true, disabled: false } })
+
+    await user.click(screen.getByRole('switch', { name: 'Spouse has a disability' }))
+    expect(onUpdate).toHaveBeenLastCalledWith({ spouse: { claim: true, disabled: true } })
   })
 })
