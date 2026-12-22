@@ -59,6 +59,7 @@ describe('LeverOutcome', () => {
     expect(
       screen.getByText('Your estimated tax drops from $5,029.00 to $3,879.00.'),
     ).toBeInTheDocument()
+    expect(screen.queryByText(/Parenthood Tax Rebate/)).not.toBeInTheDocument()
   })
 
   it('shows the cents of what is put in, when it has any', () => {

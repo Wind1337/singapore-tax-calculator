@@ -126,6 +126,12 @@ describe('planBasis', () => {
     expect(say(none, 1_000)).toBe(already)
   })
 
+  it('names only the SRS limit to a foreigner', () => {
+    expect(say({ ...Q, residency: 'foreigner', srsSoFar: rules.srs.capForeigner })).toBe(
+      "You've already reached your SRS contribution limit for this year.",
+    )
+  })
+
   it('names the relief cap when the reliefs are at it', () => {
     expect(say({ ...Q, otherReliefs: 60_000 })).toBe(
       "You've already reached the $80,000 personal relief cap, so extra contributions won't reduce your tax this year.",
@@ -167,7 +173,9 @@ describe('planBasis', () => {
   })
 
   it('says the extra donation clears the tax when it does', () => {
-    expect(say(Q, 100_000)).toBe('Your extra donation already brings your tax down to $0.')
+    const cleared = 'Your extra donation already brings your tax down to $0.'
+    expect(say(Q, 100_000)).toBe(cleared)
+    expect(say({ ...Q, parenthoodTaxRebateBalance: 5_000 }, 100_000)).toBe(cleared)
   })
 
   it('does not say so while a rebate still has tax to cover, since the top-ups keep rebate', () => {
