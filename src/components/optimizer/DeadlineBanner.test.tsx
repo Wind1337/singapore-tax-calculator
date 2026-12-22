@@ -10,7 +10,7 @@ describe('DeadlineBanner', () => {
     render(<DeadlineBanner rules={getRules(2027)} today={TODAY} />)
     expect(
       screen.getByText(
-        '19 days left: SRS contributions and CPF top-ups made by 31 Dec 2026 count for YA2027. Banks may set an earlier SRS cut-off.',
+        '19 days left: SRS contributions and CPF top-ups made by 31 Dec 2026 count for YA2027. Banks may set an earlier SRS cut-off, and your CPF top-up must reach CPF by then.',
       ),
     ).toBeInTheDocument()
   })
@@ -24,7 +24,7 @@ describe('DeadlineBanner', () => {
     render(<DeadlineBanner rules={getRules(2027)} today="2026-12-31" />)
     expect(
       screen.getByText(
-        'Last day: SRS contributions and CPF top-ups made by 31 Dec 2026 count for YA2027. Banks may set an earlier SRS cut-off.',
+        'Last day: SRS contributions and CPF top-ups made by 31 Dec 2026 count for YA2027. Banks may set an earlier SRS cut-off, and your CPF top-up must reach CPF by then.',
       ),
     ).toBeInTheDocument()
   })

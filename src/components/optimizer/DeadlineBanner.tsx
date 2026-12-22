@@ -18,7 +18,7 @@ export function DeadlineBanner({ rules, today }: DeadlineBannerProps) {
     text = `The ${date} deadline for YA${rules.ya} has passed. The savings below are a what-if.`
   } else {
     const lead = days === 0 ? 'Last day' : `${days} ${days === 1 ? 'day' : 'days'} left`
-    text = `${lead}: SRS contributions and CPF top-ups made by ${date} count for YA${rules.ya}. Banks may set an earlier SRS cut-off.`
+    text = `${lead}: SRS contributions and CPF top-ups made by ${date} count for YA${rules.ya}. Banks may set an earlier SRS cut-off, and your CPF top-up must reach CPF by then.`
   }
 
   return (
