@@ -20,13 +20,13 @@ interface TaxBarProps {
  */
 export function TaxBar({ breakdown, planned }: TaxBarProps) {
   const reduceMotion = useReducedMotion()
-  // Without a way to tell, the bar is always there. With one, the summary is taken to be in view
-  // until the browser says otherwise, so the bar does not flash up on a page that starts at it.
-  const [summaryInView, setSummaryInView] = useState(() => typeof IntersectionObserver !== 'undefined')
+  // The summary is taken to be in view until the browser says otherwise, so the bar does not flash up
+  // on a page that starts at it.
+  const [summaryInView, setSummaryInView] = useState(true)
 
   useEffect(() => {
     const summary = document.getElementById(TAX_SUMMARY_ID)
-    if (!summary || typeof IntersectionObserver === 'undefined') return
+    if (!summary) return
     const observer = new IntersectionObserver((entries) => {
       // The last entry is the latest report.
       setSummaryInView(entries[entries.length - 1].isIntersecting)

@@ -35,7 +35,6 @@ function readAloud(node: Node): string {
 
 afterEach(() => {
   vi.restoreAllMocks()
-  vi.unstubAllGlobals()
   document.body.innerHTML = ''
 })
 
@@ -107,13 +106,6 @@ describe('TaxBar', () => {
     expect(observerCount(summary)).toBe(1)
     unmount()
     expect(observerCount(summary)).toBe(0)
-  })
-
-  it('is always shown where the browser cannot tell whether the summary is in view', () => {
-    addSummary()
-    vi.stubGlobal('IntersectionObserver', undefined)
-    render(<TaxBar breakdown={now} planned={null} />)
-    expect(screen.getByText('Tax $5,029')).toBeInTheDocument()
   })
 
   it('scrolls to the savings section, and moves focus to its heading, when "See savings" is pressed', async () => {
