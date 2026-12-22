@@ -200,6 +200,16 @@ describe('LeverSliders', () => {
     expect(screen.getByText('You have reached the SRS limit for this year.')).toBeInTheDocument()
   })
 
+  it('says why your own CPF slider is gone, and that MediSave still counts, at the Full Retirement Sum', () => {
+    render(<Harness capacity={{ ...full, cpfSelf: 0, cpfSelfLimitedByFrs: true, total: 23_300 }} />)
+    expect(screen.queryByRole('slider', { name: 'CPF top-up (you)' })).not.toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Your Special Account (SA) has reached the Full Retirement Sum, so a top-up there gets no tax relief. A cash top-up to your own MediSave still can, up to the Basic Healthcare Sum. That saving is not worked out here.',
+      ),
+    ).toBeInTheDocument()
+  })
+
   it('explains when the Full Retirement Sum limits your own top-up', () => {
     render(
       <Harness

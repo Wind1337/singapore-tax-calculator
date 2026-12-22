@@ -97,3 +97,12 @@ export function isInScope(p: TaxProfile): boolean {
 export function ageAtEndOfIncomeYear(p: TaxProfile, rules: YearRules): number | null {
   return p.birthYear === null ? null : rules.incomeYear - p.birthYear
 }
+
+/**
+ * Whether Special Account money has moved to the Retirement Account by the end of the income year.
+ * An unknown age is taken as the youngest group, which is under the Retirement Account age.
+ */
+export function hasRetirementAccount(p: TaxProfile, rules: YearRules): boolean {
+  const age = ageAtEndOfIncomeYear(p, rules)
+  return age !== null && age >= rules.cpfTopUp.retirementAccountFromAge
+}

@@ -69,6 +69,13 @@ describe('TradeOffPanel', () => {
     expect(table.textContent).toContain('top-ups after 55 go to your Retirement Account')
   })
 
+  it('does not stop your own CPF relief at the Full Retirement Sum: MediSave shares the limit', async () => {
+    const table = await open()
+    expect(table.textContent).toContain(
+      '$8,000 for yourself, across your Special, Retirement and MediSave Accounts, and $8,000 for family. Relief stops once your Special or Retirement Account reaches the Full Retirement Sum ($220,400), or your MediSave reaches the Basic Healthcare Sum.',
+    )
+  })
+
   it('uses the other year when the rules change', async () => {
     const table = await open(2026)
     expect(table.textContent).toContain('$213,000')

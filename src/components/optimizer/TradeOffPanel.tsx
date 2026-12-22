@@ -32,7 +32,7 @@ function tradeOffRows(rules: YearRules): Row[] {
     {
       label: 'Yearly limit',
       srs: `${formatSGD(srs.capCitizenPr)} for citizens and PRs, ${formatSGD(srs.capForeigner)} for foreigners.`,
-      cpf: `${formatSGD(cpfTopUp.selfCap)} for yourself and ${formatSGD(cpfTopUp.familyCap)} for family. Your own top-up gets relief only until your Special or Retirement Account reaches the Full Retirement Sum (${formatSGD(cpfTopUp.fullRetirementSum)}).`,
+      cpf: `${formatSGD(cpfTopUp.selfCap)} for yourself, across your Special, Retirement and MediSave Accounts, and ${formatSGD(cpfTopUp.familyCap)} for family. Relief stops once your Special or Retirement Account reaches the Full Retirement Sum (${formatSGD(cpfTopUp.fullRetirementSum)}), or your MediSave reaches the Basic Healthcare Sum.`,
     },
     {
       label: 'What it earns',

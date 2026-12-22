@@ -1,4 +1,4 @@
-import { ageAtEndOfIncomeYear } from '@/domain/profile'
+import { hasRetirementAccount } from '@/domain/profile'
 import { formatSGD } from '@/lib/format'
 import { FormSection } from './FormSection'
 import { MoneyInput } from './MoneyInput'
@@ -7,9 +7,7 @@ import type { FormSectionProps } from './types'
 
 export function AlreadyPutInSection({ profile, update, rules }: FormSectionProps) {
   const isCitizenPr = profile.residency === 'citizen-pr'
-  // An unknown age is taken as the youngest group, which is under the Retirement Account age.
-  const age = ageAtEndOfIncomeYear(profile, rules)
-  const hasRetirementAccount = age !== null && age >= rules.cpfTopUp.retirementAccountFromAge
+  const hasRa = hasRetirementAccount(profile, rules)
 
   return (
     <FormSection id="already-put-in" title="Already put in this year">
@@ -26,7 +24,7 @@ export function AlreadyPutInSection({ profile, update, rules }: FormSectionProps
           <MoneyInput
             id="cpf-top-up-self"
             label="CPF top-up for yourself"
-            help="Cash top-ups to your own CPF account."
+            help="Cash top-ups to your own Special, Retirement or MediSave Account."
             placeholder="e.g. 2,000"
             value={profile.cpfTopUpSelfSoFar}
             onChange={(cpfTopUpSelfSoFar) => update({ cpfTopUpSelfSoFar })}
@@ -41,12 +39,8 @@ export function AlreadyPutInSection({ profile, update, rules }: FormSectionProps
           />
           <OptionalMoneyInput
             id="retirement-balance"
-            label={
-              hasRetirementAccount
-                ? 'Retirement Account (RA) balance'
-                : 'Special Account (SA) balance'
-            }
-            help={`Optional. Top-ups only get tax relief until your ${hasRetirementAccount ? 'RA' : 'SA'} balance reaches the Full Retirement Sum (${formatSGD(rules.cpfTopUp.fullRetirementSum)}). Enter your current balance to see how much room is left.`}
+            label={hasRa ? 'Retirement Account (RA) balance' : 'Special Account (SA) balance'}
+            help={`Optional. Top-ups only get tax relief until your ${hasRa ? 'RA' : 'SA'} balance reaches the Full Retirement Sum (${formatSGD(rules.cpfTopUp.fullRetirementSum)}). Enter your current balance to see how much room is left.`}
             placeholder="e.g. 80,000"
             value={profile.retirementBalance}
             onChange={(retirementBalance) => update({ retirementBalance })}

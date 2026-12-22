@@ -2,7 +2,6 @@ import { useEffect, useMemo } from 'react'
 import { Text, Title } from '@mantine/core'
 import type { LeverValues } from '@/domain/optimizer/levers'
 import { roundToCents } from '@/domain/money'
-import { ageAtEndOfIncomeYear } from '@/domain/profile'
 import type { TaxProfile } from '@/domain/profile'
 import type { TaxBreakdown } from '@/domain/results'
 import type { YearRules } from '@/domain/rules'
@@ -15,6 +14,7 @@ import { SavingsSegments } from './SavingsSegments'
 import { SuggestionControls } from './SuggestionControls'
 import { SAVINGS_HEADING_ID, SAVINGS_SECTION_ID } from './anchors'
 import { clampLevers, sameLevers, totalOf } from './lever-values'
+import { retirementAccountName } from './retirement-account'
 import { planBasis } from './plan'
 import classes from './OptimizerPanel.module.css'
 
@@ -68,13 +68,6 @@ export function OptimizerPanel({
   // top-ups, final tax) then add up to the headline.
   const donationSaved = extraDonation > 0 ? roundToCents(breakdown.netTax - baseline.netTax) : 0
 
-  // An unknown age is taken as the youngest group, which is under the Retirement Account age.
-  const age = ageAtEndOfIncomeYear(profile, rules)
-  const retirementLabel =
-    age === null || age < rules.cpfTopUp.retirementAccountFromAge
-      ? 'Special Account (SA)'
-      : 'Retirement Account (RA)'
-
   // The rebate already covers the tax: there are no savings to chart, only rebate to keep.
   const rebateCovers = baseline.netTax === 0
   // A suggestion needs tax to save and room in the person's own levers to put it in.
@@ -113,7 +106,7 @@ export function OptimizerPanel({
                 capacity={capacity}
                 value={levers}
                 onChange={onLeversChange}
-                retirementLabel={retirementLabel}
+                retirementLabel={retirementAccountName(profile, rules)}
               />
               <LeverOutcome
                 total={total}

@@ -8,6 +8,7 @@ import { calculateTax } from '@/domain/tax/calculate'
 import type { Plan } from '@/hooks/use-plan'
 import { formatSGD } from '@/lib/format'
 import { clampLevers, totalOf } from './lever-values'
+import { accountFullNote, retirementAccountName } from './retirement-account'
 
 /** The profile with the donations the person is weighing up on top of those they entered. */
 export function withExtraDonation(profile: TaxProfile, extraDonation: number): TaxProfile {
@@ -25,6 +26,7 @@ function nothingToSave(
   headline: TaxBreakdown,
   baseline: TaxBreakdown,
   extraDonation: number,
+  capacity: LeverCapacity,
   curve: SavingsCurve,
 ): string | null {
   // The extra donation is what takes the tax to $0: say so, rather than blame the reliefs. While a
@@ -38,6 +40,9 @@ function nothingToSave(
     return DONATION_CLEARS_TAX
   }
   if (curve.maxContribution === 0) {
+    if (capacity.cpfSelfLimitedByFrs) {
+      return `No contribution room left here this year. ${accountFullNote(retirementAccountName(profile, rules))}`
+    }
     return profile.residency === 'citizen-pr'
       ? "No contribution room left this year: you've reached the SRS and CPF top-up limits."
       : "No contribution room left this year: you've reached the SRS limit."
@@ -92,7 +97,7 @@ export function planBasis(
     baseline,
     capacity,
     curve,
-    nothingToSave: nothingToSave(withDonation, rules, headline, baseline, extraDonation, curve),
+    nothingToSave: nothingToSave(withDonation, rules, headline, baseline, extraDonation, capacity, curve),
   }
 }
 

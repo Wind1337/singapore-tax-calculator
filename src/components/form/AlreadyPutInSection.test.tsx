@@ -20,6 +20,13 @@ describe('AlreadyPutInSection', () => {
     }
   })
 
+  it('says which of your own CPF accounts count, MediSave included', () => {
+    render(<SectionHarness Section={AlreadyPutInSection} />)
+    expect(screen.getByLabelText('CPF top-up for yourself')).toHaveAccessibleDescription(
+      'Cash top-ups to your own Special, Retirement or MediSave Account.',
+    )
+  })
+
   it('explains the Full Retirement Sum room next to the SA balance', () => {
     render(<SectionHarness Section={AlreadyPutInSection} />)
     expect(screen.getByLabelText('Special Account (SA) balance')).toHaveAccessibleDescription(

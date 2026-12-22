@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LATEST_YEAR, getRules } from './rules'
-import { defaultProfile, isInScope, ageAtEndOfIncomeYear } from './profile'
+import { ageAtEndOfIncomeYear, defaultProfile, hasRetirementAccount, isInScope } from './profile'
 
 describe('defaultProfile', () => {
   it('starts blank: no salary, no bonus and no birth date', () => {
@@ -54,5 +54,16 @@ describe('ageAtEndOfIncomeYear', () => {
     expect(
       ageAtEndOfIncomeYear({ ...defaultProfile, birthYear: null, birthMonth: 6 }, getRules(2027)),
     ).toBeNull()
+  })
+})
+
+describe('hasRetirementAccount', () => {
+  // YA2027 is for income of 2026, so someone born in 1971 turns 55 in it.
+  it.each([
+    [1971, true],
+    [1972, false],
+    [null, false],
+  ])('for someone born in %s is %s', (birthYear, expected) => {
+    expect(hasRetirementAccount({ ...defaultProfile, birthYear }, getRules(2027))).toBe(expected)
   })
 })

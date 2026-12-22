@@ -4,6 +4,7 @@ import type { LeverValues } from '@/domain/optimizer/levers'
 import type { LeverCapacity } from '@/domain/results'
 import { formatSGDAuto } from '@/lib/format'
 import classes from './LeverSliders.module.css'
+import { accountFullNote } from './retirement-account'
 
 export type { LeverValues } from '@/domain/optimizer/levers'
 
@@ -68,7 +69,10 @@ function LeverRow({ id, name, max, value, help, onChange }: LeverRowProps) {
   )
 }
 
-/** A slider and an amount field for each lever that still has room; CPF levers vanish at zero. */
+/**
+ * A slider and an amount field for each lever that still has room. CPF levers vanish at zero, with a
+ * note when it is the Full Retirement Sum that leaves no room, as MediSave top-ups still count then.
+ */
 export function LeverSliders({ capacity, value, onChange, retirementLabel }: LeverSlidersProps) {
   const set = (patch: Partial<LeverValues>) => onChange({ ...value, ...patch })
   const room = (max: number) => `Up to ${formatSGDAuto(max)} more this year.`
@@ -100,6 +104,11 @@ export function LeverSliders({ capacity, value, onChange, retirementLabel }: Lev
           }
           onChange={(cpfSelf) => set({ cpfSelf })}
         />
+      )}
+      {capacity.cpfSelf === 0 && capacity.cpfSelfLimitedByFrs && (
+        <Text c="dimmed" maw="68ch">
+          {accountFullNote(retirementLabel)}
+        </Text>
       )}
       {capacity.cpfFamily > 0 && (
         <LeverRow

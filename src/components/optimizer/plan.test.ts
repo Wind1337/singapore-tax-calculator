@@ -135,6 +135,19 @@ describe('planBasis', () => {
     )
   })
 
+  it('points to MediSave, not a limit, when it is the Full Retirement Sum that leaves no room', () => {
+    const saFull = {
+      ...Q,
+      srsSoFar: rules.srs.capCitizenPr,
+      cpfTopUpFamilySoFar: rules.cpfTopUp.familyCap,
+      retirementBalance: rules.cpfTopUp.fullRetirementSum,
+    }
+    expect(say(saFull)).toBe(
+      'No contribution room left here this year. Your Special Account (SA) has reached the Full Retirement Sum, so a top-up there gets no tax relief. A cash top-up to your own MediSave still can, up to the Basic Healthcare Sum. That saving is not worked out here.',
+    )
+    expect(say({ ...saFull, birthYear: 1965 })).toMatch(/Your Retirement Account \(RA\) has reached/)
+  })
+
   it('says the extra donation clears the tax when it does', () => {
     expect(say(Q, 100_000)).toBe("With your extra donation, there's no tax left to reduce.")
   })
