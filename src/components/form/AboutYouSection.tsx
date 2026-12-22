@@ -1,23 +1,11 @@
 import { Select, SimpleGrid, Switch } from '@mantine/core'
+import { MONTHS } from '@/lib/dates'
 import { FormSection } from './FormSection'
 import { IntegerInput } from './IntegerInput'
 import { SegmentedField } from './SegmentedField'
 import type { FormSectionProps } from './types'
 
-const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-].map((label, index) => ({ value: String(index + 1), label }))
+const MONTH_OPTIONS = MONTHS.map((label, index) => ({ value: String(index + 1), label }))
 
 const EARLIEST_BIRTH_YEAR = 1900
 
@@ -66,7 +54,7 @@ export function AboutYouSection({ profile, update, rules }: FormSectionProps) {
           id="birth-month"
           label="Birth month"
           placeholder="Month"
-          data={MONTHS}
+          data={MONTH_OPTIONS}
           value={profile.birthMonth === null ? null : String(profile.birthMonth)}
           onChange={(month) => update({ birthMonth: month === null ? null : Number(month) })}
           // The clear button is hidden from keyboards and screen readers, so choosing the chosen

@@ -17,15 +17,7 @@ export function daysUntil(isoDate: string, today: string): number {
   return (Date.parse(isoDate) - Date.parse(today)) / MS_PER_DAY
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-
-/** An ISO date `YYYY-MM-DD` as people write it here: `2026-12-31` → `31 Dec 2026`. */
-export function formatDate(isoDate: string): string {
-  const [year, month, day] = isoDate.split('-').map(Number)
-  return `${day} ${MONTHS[month - 1]} ${year}`
-}
-
-const MONTHS_IN_FULL = [
+export const MONTHS = [
   'January',
   'February',
   'March',
@@ -40,10 +32,16 @@ const MONTHS_IN_FULL = [
   'December',
 ]
 
+/** An ISO date `YYYY-MM-DD` as people write it here: `2026-12-31` → `31 Dec 2026`. */
+export function formatDate(isoDate: string): string {
+  const [year, month, day] = isoDate.split('-').map(Number)
+  return `${day} ${MONTHS[month - 1].slice(0, 3)} ${year}`
+}
+
 /** An ISO date as month and year: `2022-07-01` → `July 2022`. */
 export function formatMonthYear(isoDate: string): string {
   const [year, month] = isoDate.split('-').map(Number)
-  return `${MONTHS_IN_FULL[month - 1]} ${year}`
+  return `${MONTHS[month - 1]} ${year}`
 }
 
 /** The calendar day before an ISO date: `2026-07-01` → `2026-06-30`. */
