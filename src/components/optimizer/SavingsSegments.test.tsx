@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { defaultProfile } from '@/domain/profile'
 import { buildSavingsCurve } from '@/domain/optimizer/savings-curve'
 import { withCI } from '@/domain/optimizer/test-helpers'
 import { getRules } from '@/domain/rules'
@@ -33,16 +32,5 @@ describe('SavingsSegments', () => {
     // $30,008 is $8 above the edge of the 3.5% band.
     render(<SavingsSegments curve={buildSavingsCurve(withCI(30_008), rules)} />)
     expect(items()[0]).toBe('The first $8 saves 3.5¢ per $1 ($0.28).')
-  })
-
-  it('says there is no room when every lever is used up', () => {
-    const full = {
-      ...defaultProfile,
-      srsSoFar: rules.srs.capCitizenPr,
-      cpfTopUpSelfSoFar: rules.cpfTopUp.selfCap,
-      cpfTopUpFamilySoFar: rules.cpfTopUp.familyCap,
-    }
-    render(<SavingsSegments curve={buildSavingsCurve(full, rules)} />)
-    expect(items()).toEqual(['No contribution room left this year.'])
   })
 })

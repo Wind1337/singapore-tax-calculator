@@ -5,17 +5,9 @@ import classes from './SavingsSegments.module.css'
 
 /**
  * What each part of the contribution saves, in words. This list is the text alternative to the
- * chart, so it carries everything the chart's labels do.
+ * chart, so it carries everything the chart's labels do. Only shown while there is something to save.
  */
 export function SavingsSegments({ curve }: { curve: SavingsCurve }) {
-  if (curve.maxContribution === 0) {
-    return (
-      <ul className={classes.list}>
-        <li>No contribution room left this year.</li>
-      </ul>
-    )
-  }
-
   return (
     <ul className={classes.list}>
       {curve.segments.map((segment, index) => {
