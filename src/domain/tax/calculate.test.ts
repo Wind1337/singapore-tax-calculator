@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { withCI } from '../optimizer/test-helpers'
 import { defaultProfile } from '../profile'
 import type { TaxProfile } from '../profile'
 import { getRules } from '../rules'
@@ -241,6 +242,13 @@ describe('calculateTax', () => {
       )
       expect(result.employeeCpf).toBe(1_166 * 12)
     })
+  })
+
+  it('counts a PIT rebate that shrinks with the tax in the marginal rate, until the rebate is capped', () => {
+    // $28,000 is in the 2% band. The 60% rebate is under its $200 cap, so only 40% of a saving is kept.
+    expect(calculateTax(withCI(28_000), withPitRebate).marginalRate).toBeCloseTo(0.008, 10)
+    // $94,600 is in the 11.5% band, with the rebate at its cap.
+    expect(calculateTax(P, withPitRebate).marginalRate).toBe(0.115)
   })
 
   describe('zero income', () => {

@@ -49,6 +49,11 @@ export function calculateTax(profile: TaxProfile, rules: YearRules, extraRelief 
   )
   const netTax = roundToCents(Math.max(0, taxAfterPit - parenthoodRebateUsed))
 
+  // While the PIT rebate is proportional it shrinks with gross tax, so only (1 - rate) of each
+  // dollar of gross tax saved reaches net tax.
+  const pit = rules.personalIncomeTaxRebate
+  const keptAfterPit = pit !== null && pit.rate * grossTax < pit.cap ? 1 - pit.rate : 1
+
   return {
     ya: rules.ya,
     employmentIncome,
@@ -63,7 +68,7 @@ export function calculateTax(profile: TaxProfile, rules: YearRules, extraRelief 
     parenthoodRebateUsed,
     netTax,
     effectiveRate: employmentIncome > 0 ? netTax / employmentIncome : 0,
-    marginalRate: marginalRate(chargeableIncome, rules.taxBrackets),
+    marginalRate: marginalRate(chargeableIncome, rules.taxBrackets) * keptAfterPit,
     assumptions: assumptions({
       profile,
       rules,

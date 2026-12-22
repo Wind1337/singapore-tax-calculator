@@ -139,11 +139,7 @@ function savingPerDollarAt(
   const at = calculateTax(profile, rules, m)
   // No chargeable income left.
   if (at.chargeableIncome <= 0) return 0
-  // While the PIT rebate is proportional it shrinks with gross tax, so only (1 - rate) of each
-  // dollar of gross tax saved reaches net tax.
-  const pit = rules.personalIncomeTaxRebate
-  const keptAfterPit = pit !== null && pit.rate * at.grossTax < pit.cap ? 1 - pit.rate : 1
-  return roundSlope(at.marginalRate * keptAfterPit)
+  return roundSlope(at.marginalRate)
 }
 
 /**

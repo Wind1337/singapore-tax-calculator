@@ -42,6 +42,7 @@ export interface TaxBreakdown {
   parenthoodRebateUsed: number
   netTax: number
   effectiveRate: number
+  /** Tax saved by one more dollar of relief, before the relief cap and the Parenthood Tax Rebate are considered. */
   marginalRate: number
   assumptions: string[]
 }
