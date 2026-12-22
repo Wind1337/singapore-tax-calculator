@@ -110,6 +110,11 @@ describe('TaxBreakdownTable', () => {
     expect(within(table).getByText('capped at $80,000')).toBeInTheDocument()
   })
 
+  it('has no Parenthood Tax Rebate row when none is used', async () => {
+    const { table } = await open()
+    expect(within(table).queryByRole('rowheader', { name: 'Parenthood Tax Rebate' })).not.toBeInTheDocument()
+  })
+
   it('shows the Parenthood Tax Rebate used and lists the assumptions', async () => {
     const { breakdown } = await open({ ...P, parenthoodTaxRebateBalance: 500 })
     expect(screen.getByRole('rowheader', { name: 'Parenthood Tax Rebate' })).toBeInTheDocument()
