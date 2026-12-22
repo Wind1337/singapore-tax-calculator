@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { LeverValues } from '@/domain/optimizer/levers'
 import type { LeverCapacity } from '@/domain/results'
 import { getRules } from '@/domain/rules'
 import { fireEvent, render, screen, userEvent, waitFor } from '@/test/render'
 import { LeverSliders } from './LeverSliders'
-import type { LeverValues } from './LeverSliders'
 
 const full: LeverCapacity = {
   srs: 15_300,

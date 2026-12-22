@@ -8,8 +8,6 @@ import { formatSGDAuto } from '@/lib/format'
 import classes from './LeverSliders.module.css'
 import { accountFullNote } from './retirement-account'
 
-export type { LeverValues } from '@/domain/optimizer/levers'
-
 /** The slider's step, in SGD, unless there is less room than that. */
 const STEP = 100
 
