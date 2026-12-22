@@ -11,7 +11,7 @@ export function OtherReliefsSection({ profile, update, rules }: FormSectionProps
       <MoneyInput
         id="other-reliefs-amount"
         label="Other reliefs"
-        help={`Reliefs this page doesn't cover, such as Life Insurance Relief or Sibling Relief (Disability). Don't include reliefs already handled above, or SRS and CPF top-ups. If you have a disability, your Earned Income Relief is higher: add ${formatSGD(disabilityExtra(ageAtEndOfIncomeYear(profile, rules), rules))} here.`}
+        help={`Any reliefs not listed above, such as Life Insurance Relief or Sibling Relief (Disability). Don't include SRS or CPF top-ups. If you have a disability, add your extra ${formatSGD(disabilityExtra(ageAtEndOfIncomeYear(profile, rules), rules))} Earned Income Relief here.`}
         placeholder="e.g. 2,000"
         value={profile.otherReliefs}
         onChange={(otherReliefs) => update({ otherReliefs })}
@@ -19,7 +19,7 @@ export function OtherReliefsSection({ profile, update, rules }: FormSectionProps
       <MoneyInput
         id="donations"
         label="Donations"
-        help={`Cash gifts to approved charities in ${rules.incomeYear}. ${rules.donationMultiplier}× tax deduction.`}
+        help={`Cash donations to approved charities (IPCs) in ${rules.incomeYear} qualify for a ${rules.donationMultiplier}× tax deduction.`}
         placeholder="e.g. 500"
         value={profile.donations}
         onChange={(donations) => update({ donations })}
@@ -27,7 +27,7 @@ export function OtherReliefsSection({ profile, update, rules }: FormSectionProps
       <MoneyInput
         id="parenthood-rebate"
         label="Parenthood Tax Rebate balance"
-        help="What is left of your rebate for children born or adopted. It comes off your tax after other rebates."
+        help="Your remaining Parenthood Tax Rebate balance. It's deducted from your tax payable after any other rebates."
         placeholder="e.g. 5,000"
         value={profile.parenthoodTaxRebateBalance}
         onChange={(parenthoodTaxRebateBalance) => update({ parenthoodTaxRebateBalance })}

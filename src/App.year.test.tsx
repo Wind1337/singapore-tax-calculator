@@ -12,7 +12,7 @@ describe('App year of assessment', () => {
     setToday('2026-12-31')
     render(<App />)
     expect(screen.getByText('For YA2027 (income earned in 2026)')).toBeInTheDocument()
-    expect(screen.getByText(/^Last day: .* count for YA2027/)).toBeInTheDocument()
+    expect(screen.getByText(/^Last day to .* for YA2027/)).toBeInTheDocument()
   })
 
   it('offers only the new year once the previous one can no longer be filed', () => {
@@ -29,11 +29,13 @@ describe('App year of assessment', () => {
       const user = userEvent.setup()
       render(<App />)
       expect(screen.getByRole('radio', { name: 'YA2028' })).toBeChecked()
-      expect(screen.getByText(/^364 days left: .* count for YA2028/)).toBeInTheDocument()
+      expect(screen.getByText(/^364 days left to .* for YA2028/)).toBeInTheDocument()
 
       await user.click(screen.getByRole('radio', { name: 'YA2027' }))
       expect(
-        screen.getByText('The 31 Dec 2026 deadline for YA2027 has passed. The savings below are a what-if.'),
+        screen.getByText(
+          'The 31 Dec 2026 deadline for YA2027 has passed. The savings below only show what you could have saved.',
+        ),
       ).toBeInTheDocument()
     })
 

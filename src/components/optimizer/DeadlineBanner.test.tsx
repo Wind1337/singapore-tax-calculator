@@ -10,30 +10,30 @@ describe('DeadlineBanner', () => {
     render(<DeadlineBanner rules={getRules(2027)} residency="citizen-pr" today={TODAY} />)
     expect(
       screen.getByText(
-        '19 days left: SRS contributions and CPF top-ups made by 31 Dec 2026 count for YA2027. Banks may set an earlier SRS cut-off, and your CPF top-up must reach CPF by then.',
+        '19 days left to make SRS contributions or CPF top-ups for YA2027 (by 31 Dec 2026). Banks may set earlier SRS cut-offs, and CPF must receive your top-up by the deadline.',
       ),
     ).toBeInTheDocument()
   })
 
   it('says "1 day left" on the last full day', () => {
     render(<DeadlineBanner rules={getRules(2027)} residency="citizen-pr" today="2026-12-30" />)
-    expect(screen.getByText(/^1 day left: /)).toBeInTheDocument()
+    expect(screen.getByText(/^1 day left to /)).toBeInTheDocument()
   })
 
   it('says "Last day" on the deadline itself', () => {
     render(<DeadlineBanner rules={getRules(2027)} residency="citizen-pr" today="2026-12-31" />)
     expect(
       screen.getByText(
-        'Last day: SRS contributions and CPF top-ups made by 31 Dec 2026 count for YA2027. Banks may set an earlier SRS cut-off, and your CPF top-up must reach CPF by then.',
+        'Last day to make SRS contributions or CPF top-ups for YA2027 (by 31 Dec 2026). Banks may set earlier SRS cut-offs, and CPF must receive your top-up by the deadline.',
       ),
     ).toBeInTheDocument()
   })
 
-  it('calls the savings a what-if once the deadline has passed', () => {
+  it('explains that the savings are illustrative once the deadline has passed', () => {
     render(<DeadlineBanner rules={getRules(2026)} residency="citizen-pr" today={TODAY} />)
     expect(
       screen.getByText(
-        'The 31 Dec 2025 deadline for YA2026 has passed. The savings below are a what-if.',
+        'The 31 Dec 2025 deadline for YA2026 has passed. The savings below only show what you could have saved.',
       ),
     ).toBeInTheDocument()
     expect(screen.getByText(/has passed/)).toBeInTheDocument()
@@ -43,7 +43,7 @@ describe('DeadlineBanner', () => {
     render(<DeadlineBanner rules={getRules(2027)} residency="foreigner" today={TODAY} />)
     expect(
       screen.getByText(
-        '19 days left: SRS contributions made by 31 Dec 2026 count for YA2027. Banks may set an earlier cut-off.',
+        '19 days left to contribute to SRS for YA2027 (by 31 Dec 2026). Banks may set earlier cut-off dates.',
       ),
     ).toBeInTheDocument()
   })

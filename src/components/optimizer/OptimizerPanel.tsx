@@ -32,7 +32,7 @@ interface OptimizerPanelProps {
 }
 
 const REBATE_COVERS_TAX =
-  "Your Parenthood Tax Rebate covers this year's tax. Contributing won't lower this year's bill, but it keeps more of the rebate for later years."
+  "Your Parenthood Tax Rebate already covers this year's tax. Contributing won't change this year's bill, but it leaves more of your rebate to carry forward."
 
 export function OptimizerPanel({
   profile,
@@ -77,8 +77,8 @@ export function OptimizerPanel({
     <section id={SAVINGS_SECTION_ID} aria-labelledby={SAVINGS_HEADING_ID} className={classes.panel}>
       <Title order={2} id={SAVINGS_HEADING_ID} tabIndex={-1} mb="md">
         {profile.residency === 'foreigner'
-          ? 'Reduce it with SRS contributions'
-          : 'Reduce it with SRS or CPF top-ups'}
+          ? 'Reduce your tax with SRS contributions'
+          : 'Reduce your tax with SRS or CPF top-ups'}
       </Title>
 
       <div className={classes.body}>
@@ -133,7 +133,7 @@ export function OptimizerPanel({
         {!nothing && !rebateCovers && (
           <div>
             <Title order={3} mb="sm">
-              What each part saves
+              How your savings break down
             </Title>
             <SavingsSegments curve={curve} />
           </div>

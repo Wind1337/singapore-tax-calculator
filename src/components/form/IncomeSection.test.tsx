@@ -21,13 +21,13 @@ describe('IncomeSection', () => {
     const user = userEvent.setup()
     renderSection()
     const cpf = screen.getByLabelText('Actual employee CPF (optional)')
-    expect(cpf).toHaveAttribute('placeholder', "We'll estimate it from your salary")
+    expect(cpf).toHaveAttribute('placeholder', 'Estimated from your salary')
 
     await user.type(screen.getByLabelText('Monthly salary'), '1000')
-    expect(cpf).toHaveAttribute('placeholder', '$2,400, our estimate')
+    expect(cpf).toHaveAttribute('placeholder', 'Estimated: $2,400')
 
     await user.clear(screen.getByLabelText('Monthly salary'))
-    expect(cpf).toHaveAttribute('placeholder', "We'll estimate it from your salary")
+    expect(cpf).toHaveAttribute('placeholder', 'Estimated from your salary')
   })
 
   it('shows the CPF estimate as the placeholder of the optional CPF field, live', async () => {
@@ -35,12 +35,12 @@ describe('IncomeSection', () => {
     renderSection({ monthlySalary: 8_000, annualBonus: 20_000 })
     const cpf = screen.getByLabelText('Actual employee CPF (optional)')
     expect(cpf).toHaveValue('')
-    expect(cpf).toHaveAttribute('placeholder', '$20,400, our estimate')
+    expect(cpf).toHaveAttribute('placeholder', 'Estimated: $20,400')
 
     await user.clear(screen.getByLabelText('Monthly salary'))
     await user.type(screen.getByLabelText('Monthly salary'), '1000')
     // 20% of 12 x $1,000, plus 20% of the $20,000 bonus.
-    expect(cpf).toHaveAttribute('placeholder', '$6,400, our estimate')
+    expect(cpf).toHaveAttribute('placeholder', 'Estimated: $6,400')
   })
 
   it('estimates with the youngest age group until a birth year is entered', () => {
@@ -48,7 +48,7 @@ describe('IncomeSection', () => {
     // 20% of 12 x $5,000, capped by the monthly wage ceiling.
     expect(screen.getByLabelText('Actual employee CPF (optional)')).toHaveAttribute(
       'placeholder',
-      '$12,000, our estimate',
+      'Estimated: $12,000',
     )
   })
 
@@ -57,7 +57,7 @@ describe('IncomeSection', () => {
     // Over 75 all of 2026: the lower employee rate.
     expect(screen.getByLabelText('Actual employee CPF (optional)')).toHaveAttribute(
       'placeholder',
-      '$3,000, our estimate',
+      'Estimated: $3,000',
     )
   })
 
@@ -68,7 +68,7 @@ describe('IncomeSection', () => {
     expect(screen.getByRole('radio', { name: 'per month' })).toBeChecked()
     expect(screen.getByRole('radio', { name: 'per year' })).not.toBeChecked()
     expect(screen.getByLabelText('Monthly salary')).toHaveAccessibleDescription(
-      'Before CPF is taken out. Leave out bonuses.',
+      'Gross monthly salary before CPF, excluding bonuses.',
     )
   })
 
@@ -81,7 +81,7 @@ describe('IncomeSection', () => {
     expect(annual).toHaveValue('$96,000')
     expect(annual).toHaveAttribute('placeholder', 'e.g. 72,000')
     expect(annual).toHaveAccessibleDescription(
-      'Your total salary for 2026, before CPF. Leave out bonuses.',
+      'Total gross salary for 2026 before CPF, excluding bonuses.',
     )
     expect(screen.queryByLabelText('Monthly salary')).not.toBeInTheDocument()
   })
@@ -104,7 +104,7 @@ describe('IncomeSection', () => {
     expect(months).toHaveValue('')
     expect(months).toHaveAttribute('placeholder', '12')
     expect(months).toHaveAccessibleDescription(
-      'How many months you worked in 2026. Leave empty if you worked the whole year.',
+      'Number of months worked in 2026. Leave blank if you worked the full year.',
     )
 
     const user = userEvent.setup()
@@ -225,7 +225,7 @@ describe('IncomeSection', () => {
   it("asks for the person's own share of CPF, not their employer's", () => {
     render(<SectionHarness Section={IncomeSection} />)
     expect(screen.getByLabelText('Actual employee CPF (optional)')).toHaveAccessibleDescription(
-      "Your own share for the year, from your payslips, not your employer's. Leave blank and we'll estimate it.",
+      "Only your own employee CPF contribution for the year (from your payslips, not your employer's share). Leave blank to use the estimate.",
     )
   })
 })

@@ -21,7 +21,7 @@ describe('TaxSummary', () => {
     expect(screen.getByText('$5,029.00')).toBeInTheDocument()
     expect(
       screen.getByText(
-        "in tax for YA2027. That's 4.3% of your income; each extra $1 of relief now saves 11.5¢.",
+        'in tax for YA2027 (4.3% of your income). Every extra $1 of tax relief saves you 11.5¢.',
       ),
     ).toBeInTheDocument()
   })
@@ -47,7 +47,7 @@ describe('TaxSummary', () => {
     expect(
       screen.getByText("in tax for YA2027. Your Parenthood Tax Rebate covers this year's tax."),
     ).toBeInTheDocument()
-    expect(screen.queryByText(/each extra \$1 of relief/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Every extra \$1 of tax relief/)).not.toBeInTheDocument()
   })
 
   it('keeps the usual sentence when a Parenthood Tax Rebate only covers part of the tax', () => {
@@ -63,29 +63,27 @@ describe('TaxSummary', () => {
 
     expect(
       screen.getByText(
-        `in tax for YA2027. That's 1.8% of your income; your reliefs are already at the ${formatSGD(rules.reliefCap)} cap.`,
+        `in tax for YA2027 (1.8% of your income). You've already reached the ${formatSGD(rules.reliefCap)} relief cap.`,
       ),
     ).toBeInTheDocument()
-    expect(screen.queryByText(/each extra \$1 of relief/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Every extra \$1 of tax relief/)).not.toBeInTheDocument()
   })
 
   it('keeps the usual sentence while the reliefs are under the cap', () => {
     renderSummary({ monthlySalary: 10_000, annualBonus: 30_000, otherReliefs: 10_000 })
 
-    expect(screen.getByText(/each extra \$1 of relief now saves/)).toBeInTheDocument()
-    expect(screen.queryByText(/already at the/)).not.toBeInTheDocument()
+    expect(screen.getByText(/Every extra \$1 of tax relief saves you/)).toBeInTheDocument()
+    expect(screen.queryByText(/already reached the/)).not.toBeInTheDocument()
   })
 
-  it('says the taxable income is in the 0% band when the tax before rebates is $0, whatever brought it there', () => {
+  it('says the chargeable income is in the 0% band when the tax before rebates is $0, whatever brought it there', () => {
     // $18,000 was under the band's top before any relief.
     renderSummary({ monthlySalary: 1_500 })
 
     expect(screen.getByText('$0.00')).toBeInTheDocument()
     expect(
-      screen.getByText(
-        'in tax for YA2027. Your taxable income is $20,000 or less.',
-      ),
+      screen.getByText('in tax for YA2027. Your chargeable income is $20,000 or less.'),
     ).toBeInTheDocument()
-    expect(screen.queryByText(/each extra \$1 of relief/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Every extra \$1 of tax relief/)).not.toBeInTheDocument()
   })
 })

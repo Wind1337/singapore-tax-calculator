@@ -50,7 +50,7 @@ export function IncomeSection({ profile, update, rules }: FormSectionProps) {
         <MoneyInput
           id="monthly-salary"
           label="Monthly salary"
-          help="Before CPF is taken out. Leave out bonuses."
+          help="Gross monthly salary before CPF, excluding bonuses."
           placeholder="e.g. 6,000"
           value={profile.monthlySalary}
           onChange={(monthlySalary) => update({ monthlySalary })}
@@ -59,7 +59,7 @@ export function IncomeSection({ profile, update, rules }: FormSectionProps) {
         <MoneyInput
           id="annual-salary"
           label="Annual salary"
-          help={`Your total salary for ${rules.incomeYear}, before CPF. Leave out bonuses.`}
+          help={`Total gross salary for ${rules.incomeYear} before CPF, excluding bonuses.`}
           placeholder="e.g. 72,000"
           value={annualSalary}
           onChange={(annual) => update({ monthlySalary: annual / months })}
@@ -68,7 +68,7 @@ export function IncomeSection({ profile, update, rules }: FormSectionProps) {
       <IntegerInput
         id="months-employed"
         label="Months employed"
-        help={`How many months you worked in ${rules.incomeYear}. Leave empty if you worked the whole year.`}
+        help={`Number of months worked in ${rules.incomeYear}. Leave blank if you worked the full year.`}
         placeholder={String(MONTHS_IN_YEAR)}
         value={profile.monthsEmployed}
         onChange={setMonthsEmployed}
@@ -79,7 +79,7 @@ export function IncomeSection({ profile, update, rules }: FormSectionProps) {
       <MoneyInput
         id="annual-bonus"
         label="Annual bonus"
-        help="Total bonuses and other extra pay for the year."
+        help="Total AWS, performance bonuses and other variable pay for the year."
         placeholder="e.g. 12,000"
         value={profile.annualBonus}
         onChange={(annualBonus) => update({ annualBonus })}
@@ -88,9 +88,9 @@ export function IncomeSection({ profile, update, rules }: FormSectionProps) {
         <OptionalMoneyInput
           id="employee-cpf"
           label="Actual employee CPF (optional)"
-          help="Your own share for the year, from your payslips, not your employer's. Leave blank and we'll estimate it."
+          help="Only your own employee CPF contribution for the year (from your payslips, not your employer's share). Leave blank to use the estimate."
           placeholder={
-            cpfEstimate > 0 ? `${formatSGD(cpfEstimate)}, our estimate` : "We'll estimate it from your salary"
+            cpfEstimate > 0 ? `Estimated: ${formatSGD(cpfEstimate)}` : 'Estimated from your salary'
           }
           value={profile.cpfOverride}
           onChange={(cpfOverride) => update({ cpfOverride })}

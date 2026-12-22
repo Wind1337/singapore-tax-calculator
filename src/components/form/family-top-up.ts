@@ -6,5 +6,5 @@ import { formatSGD } from '@/lib/format'
  * before the top-up.
  */
 export function familyTopUpRule(rules: YearRules): string {
-  return `your or your spouse's parents or grandparents, your spouse, or your siblings. A spouse or sibling must have had income of ${formatSGD(rules.dependantIncomeLimit)} or less in ${rules.incomeYear - 1}, unless they have a disability.`
+  return `parents, parents-in-law, grandparents, grandparents-in-law, spouse or siblings. For a spouse or sibling, their ${rules.incomeYear - 1} income must be ${formatSGD(rules.dependantIncomeLimit)} or less (unless they have a disability).`
 }

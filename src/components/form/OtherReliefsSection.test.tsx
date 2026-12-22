@@ -35,7 +35,7 @@ describe('OtherReliefsSection', () => {
     render(<SectionHarness Section={OtherReliefsSection} />)
     expect(
       screen.getByText(
-        "Reliefs this page doesn't cover, such as Life Insurance Relief or Sibling Relief (Disability). Don't include reliefs already handled above, or SRS and CPF top-ups. If you have a disability, your Earned Income Relief is higher: add $3,000 here.",
+        "Any reliefs not listed above, such as Life Insurance Relief or Sibling Relief (Disability). Don't include SRS or CPF top-ups. If you have a disability, add your extra $3,000 Earned Income Relief here.",
       ),
     ).toBeInTheDocument()
     expect(screen.queryByText(/course fees/i)).not.toBeInTheDocument()
@@ -44,7 +44,7 @@ describe('OtherReliefsSection', () => {
   it('goes by age for the extra Earned Income Relief of someone with a disability', () => {
     render(<SectionHarness Section={OtherReliefsSection} initial={{ birthYear: 1970 }} />)
     expect(screen.getByRole('textbox', { name: 'Other reliefs' })).toHaveAccessibleDescription(
-      /is higher: add \$4,000 here\.$/,
+      /add your extra \$4,000 Earned Income Relief here\.$/,
     )
   })
 })

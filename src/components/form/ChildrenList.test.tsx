@@ -31,7 +31,7 @@ describe('ChildrenList', () => {
 
     expect(
       screen.getByText(
-        'Unmarried, and either under 16 at any time in 2026 or studying full-time, with income of $8,000 or less. A child with a disability qualifies at any age and income.',
+        'Unmarried, with income of $8,000 or less, and either under 16 at any point in 2026 or studying full-time. Children with a disability qualify regardless of age or income.',
       ),
     ).toBeInTheDocument()
     expect(

@@ -48,12 +48,12 @@ describe('OptimizerPanel', () => {
   it('has a heading, and starts with every slider at $0', () => {
     render(panel(P))
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Reduce it with SRS or CPF top-ups' }),
+      screen.getByRole('heading', { level: 2, name: 'Reduce your tax with SRS or CPF top-ups' }),
     ).toBeInTheDocument()
     for (const name of ['SRS', 'CPF top-up (you)', 'CPF top-up (family)']) {
       expect(screen.getByRole('slider', { name })).toHaveAttribute('aria-valuenow', '0')
     }
-    expect(screen.getByText("Move a slider to see how much tax you'd save.")).toBeInTheDocument()
+    expect(screen.getByText('Adjust the sliders to see how much tax you can save.')).toBeInTheDocument()
   })
 
   it('reports the saving for the chosen amount, in cents and as cents back per dollar', async () => {
@@ -61,8 +61,12 @@ describe('OptimizerPanel', () => {
     render(panel(P))
     await user.type(screen.getByRole('textbox', { name: 'SRS amount' }), '10000')
 
-    expect(screen.getByText('Putting in $10,000 saves $700.00: 7¢ back for every $1.')).toBeInTheDocument()
-    expect(screen.getByText('Your tax would be $1,348.00 instead of $2,048.00.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Contributing $10,000 saves you $700.00 in tax (7¢ back per $1).'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('Your estimated tax drops from $2,048.00 to $1,348.00.'),
+    ).toBeInTheDocument()
   })
 
   it('adds up the three levers', async () => {
@@ -71,7 +75,7 @@ describe('OptimizerPanel', () => {
     await user.type(screen.getByRole('textbox', { name: 'SRS amount' }), '5000')
     await user.type(screen.getByRole('textbox', { name: 'CPF top-up (you) amount' }), '3000')
     await user.type(screen.getByRole('textbox', { name: 'CPF top-up (family) amount' }), '2000')
-    expect(screen.getByText(/^Putting in \$10,000 saves /)).toBeInTheDocument()
+    expect(screen.getByText(/^Contributing \$10,000 saves you /)).toBeInTheDocument()
   })
 
   it('takes a slider to the end with the keyboard', async () => {
@@ -104,7 +108,7 @@ describe('OptimizerPanel', () => {
     await user.type(screen.getByRole('textbox', { name: 'CPF top-up (you) amount' }), '8000')
 
     expect(
-      screen.getByText('This keeps $517 of Parenthood Tax Rebate for later years.'),
+      screen.getByText('This also leaves $517 more of your Parenthood Tax Rebate for future years.'),
     ).toBeInTheDocument()
   })
 
@@ -124,7 +128,7 @@ describe('OptimizerPanel', () => {
   it('does not mention CPF anywhere to a foreigner', () => {
     const { container } = render(panel({ ...P, residency: 'foreigner' }))
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Reduce it with SRS contributions' }),
+      screen.getByRole('heading', { level: 2, name: 'Reduce your tax with SRS contributions' }),
     ).toBeInTheDocument()
     expect(container).not.toHaveTextContent('CPF')
   })
@@ -149,7 +153,7 @@ describe('OptimizerPanel', () => {
   ])('names %s', (_, birth, account) => {
     render(panel({ ...P, ...birth, retirementBalance: 215_000 }))
     expect(
-      screen.getByText(`limited by Full Retirement Sum room in your ${account}`, { exact: false }),
+      screen.getByText(`before your ${account} hits the Full Retirement Sum`, { exact: false }),
     ).toBeInTheDocument()
   })
 
@@ -157,7 +161,7 @@ describe('OptimizerPanel', () => {
     render(panel({ ...P, monthlySalary: 2_000, annualBonus: 0 }))
     expect(
       screen.getByText(
-        "Your tax is already $0, so contributing more won't save tax this year.",
+        "Your tax is already $0, so extra contributions won't save you any tax this year.",
       ),
     ).toBeInTheDocument()
     expect(screen.queryByRole('slider')).not.toBeInTheDocument()
@@ -168,26 +172,32 @@ describe('OptimizerPanel', () => {
     const { container } = render(panel({ ...P, parenthoodTaxRebateBalance: 5_000 }))
     expect(
       screen.getByText(
-        "Your Parenthood Tax Rebate covers this year's tax. Contributing won't lower this year's bill, but it keeps more of the rebate for later years.",
+        "Your Parenthood Tax Rebate already covers this year's tax. Contributing won't change this year's bill, but it leaves more of your rebate to carry forward.",
       ),
     ).toBeInTheDocument()
     expect(screen.queryByText(/Your tax is already/)).not.toBeInTheDocument()
     // A flat chart of $0 saved would say nothing, so there is none.
     expect(container.querySelector('svg')).toBeNull()
 
-    expect(screen.getByText("Move a slider to see how much of the rebate you'd keep.")).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Adjust the sliders to see how much of your Parenthood Tax Rebate you can carry forward.',
+      ),
+    ).toBeInTheDocument()
     await user.type(screen.getByRole('textbox', { name: 'SRS amount' }), '10000')
     expect(
-      screen.getByText('Putting in $10,000 keeps $700 of Parenthood Tax Rebate for later years.'),
+      screen.getByText(
+        'Contributing $10,000 leaves $700 more of your Parenthood Tax Rebate for future years.',
+      ),
     ).toBeInTheDocument()
-    expect(screen.queryByText(/saves \$/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/saves you \$/)).not.toBeInTheDocument()
   })
 
   it('still says the tax is already $0 when there was no tax for a rebate to cover', () => {
     render(panel({ ...P, monthlySalary: 2_000, annualBonus: 0, parenthoodTaxRebateBalance: 1_000 }))
     expect(
       screen.getByText(
-        "Your tax is already $0, so contributing more won't save tax this year.",
+        "Your tax is already $0, so extra contributions won't save you any tax this year.",
       ),
     ).toBeInTheDocument()
     expect(screen.queryByRole('slider')).not.toBeInTheDocument()
@@ -196,7 +206,7 @@ describe('OptimizerPanel', () => {
   it('does not mention CPF for a foreigner who has used the whole SRS limit', () => {
     render(panel({ ...P, residency: 'foreigner', srsSoFar: rules.srs.capForeigner }))
     expect(
-      screen.getByText("No contribution room left this year: you've reached the SRS limit."),
+      screen.getByText("You've already reached your SRS contribution limit for this year."),
     ).toBeInTheDocument()
   })
 
@@ -211,7 +221,7 @@ describe('OptimizerPanel', () => {
     )
     expect(
       screen.getByText(
-        "No contribution room left this year: you've reached the SRS and CPF top-up limits.",
+        "You've already reached your SRS and CPF top-up limits for this year.",
       ),
     ).toBeInTheDocument()
     expect(screen.queryByRole('slider')).not.toBeInTheDocument()
@@ -229,7 +239,7 @@ describe('OptimizerPanel', () => {
       expect(screen.getByRole('slider', { name: 'SRS' })).toHaveAttribute('aria-valuenow', '15300')
       // CI $94,600 falls to $71,300: tax $5,029.00 becomes $2,741.00.
       expect(
-        screen.getByText('Putting in $23,300 saves $2,288.00: 9.8¢ back for every $1.'),
+        screen.getByText('Contributing $23,300 saves you $2,288.00 in tax (9.8¢ back per $1).'),
       ).toBeInTheDocument()
     })
 
@@ -257,7 +267,7 @@ describe('OptimizerPanel', () => {
       expect(screen.getByRole('textbox', { name: 'SRS amount' })).toHaveValue('$1,600')
       // 3,000 + 8,000 + 1,600 = 12,600: $291.00 saved, and not a dollar past it.
       expect(
-        screen.getByText('Putting in $12,600 saves $291.00: 2.3¢ back for every $1.'),
+        screen.getByText('Contributing $12,600 saves you $291.00 in tax (2.3¢ back per $1).'),
       ).toBeInTheDocument()
     })
 
@@ -281,17 +291,17 @@ describe('OptimizerPanel', () => {
   describe('donations', () => {
     const field = () => screen.getByRole('textbox', { name: 'Extra donations this year' })
 
-    it('says what an extra donation saves, and that the rest is a gift', async () => {
+    it('says what an extra donation saves and the net cost', async () => {
       const user = userEvent.setup()
       render(panel(Q))
-      expect(screen.getByRole('heading', { level: 3, name: 'Or give to charity' })).toBeInTheDocument()
-      expect(screen.queryByText(/^Giving /)).not.toBeInTheDocument()
+      expect(screen.getByRole('heading', { level: 3, name: 'Or donate to charity' })).toBeInTheDocument()
+      expect(screen.queryByText(/^Donating /)).not.toBeInTheDocument()
 
       await user.type(field(), '1000')
       // $1,000 counts as $2,500 off, all of it in the 11.5% band.
       expect(
         screen.getByText(
-          'Giving $1,000 more saves $287.50 in tax (28.8¢ per $1 given). The rest is your gift.',
+          'Donating $1,000 more saves you $287.50 in tax (28.8¢ per $1), with a net cost of $712.50.',
         ),
       ).toBeInTheDocument()
     })
@@ -305,14 +315,16 @@ describe('OptimizerPanel', () => {
       // then take it to $2,566.00 (saves $2,175.50). 287.50 + 2,175.50 = 5,029.00 - 2,566.00.
       expect(
         screen.getByText(
-          'Giving $1,000 more saves $287.50 in tax (28.8¢ per $1 given). The rest is your gift.',
+          'Donating $1,000 more saves you $287.50 in tax (28.8¢ per $1), with a net cost of $712.50.',
         ),
       ).toBeInTheDocument()
       expect(
-        screen.getByText('Putting in $23,300 saves $2,175.50: 9.3¢ back for every $1.'),
+        screen.getByText('Contributing $23,300 saves you $2,175.50 in tax (9.3¢ back per $1).'),
       ).toBeInTheDocument()
       expect(
-        screen.getByText('With your extra donation, your tax would be $2,566.00 instead of $5,029.00.'),
+        screen.getByText(
+          'Including your extra donation, your estimated tax drops from $5,029.00 to $2,566.00.',
+        ),
       ).toBeInTheDocument()
     })
 
@@ -324,10 +336,12 @@ describe('OptimizerPanel', () => {
       // Chargeable income $92,100 falls to $82,100: tax $4,741.50 becomes $3,591.50, which is
       // $1,437.50 under the $5,029.00 headline (287.50 + 1,150.00).
       expect(
-        screen.getByText('Putting in $10,000 saves $1,150.00: 11.5¢ back for every $1.'),
+        screen.getByText('Contributing $10,000 saves you $1,150.00 in tax (11.5¢ back per $1).'),
       ).toBeInTheDocument()
       expect(
-        screen.getByText('With your extra donation, your tax would be $3,591.50 instead of $5,029.00.'),
+        screen.getByText(
+          'Including your extra donation, your estimated tax drops from $5,029.00 to $3,591.50.',
+        ),
       ).toBeInTheDocument()
     })
 
@@ -348,7 +362,7 @@ describe('OptimizerPanel', () => {
       )
       await user.type(field(), '1000')
       // Chargeable income is $63,300 after $31,300 already put in, in the 7% band: 2,500 x 7%.
-      expect(screen.getByText(/^Giving \$1,000 more saves \$175\.00 in tax/)).toBeInTheDocument()
+      expect(screen.getByText(/^Donating \$1,000 more saves you \$175\.00 in tax/)).toBeInTheDocument()
     })
 
     it('says there is no tax left to reduce when the extra donation brings the tax to $0, and keeps the field', async () => {
@@ -357,11 +371,11 @@ describe('OptimizerPanel', () => {
       await user.type(field(), '100000')
       expect(field()).toHaveValue('$100,000')
       expect(
-        screen.getByText("With your extra donation, there's no tax left to reduce."),
+        screen.getByText('Your extra donation already brings your tax down to $0.'),
       ).toBeInTheDocument()
       expect(screen.queryByText(/Your tax is already/)).not.toBeInTheDocument()
       expect(screen.queryByRole('slider')).not.toBeInTheDocument()
-      expect(screen.getByText(/^Giving \$100,000 more saves \$5,029\.00 in tax/)).toBeInTheDocument()
+      expect(screen.getByText(/^Donating \$100,000 more saves you \$5,029\.00 in tax/)).toBeInTheDocument()
     })
 
     it('says so instead of the rebate copy when the donation clears the tax and a rebate was due', async () => {
@@ -369,9 +383,9 @@ describe('OptimizerPanel', () => {
       render(panel({ ...Q, parenthoodTaxRebateBalance: 5_000 }))
       await user.type(field(), '100000')
       expect(
-        screen.getByText("With your extra donation, there's no tax left to reduce."),
+        screen.getByText('Your extra donation already brings your tax down to $0.'),
       ).toBeInTheDocument()
-      expect(screen.queryByText(/Parenthood Tax Rebate covers/)).not.toBeInTheDocument()
+      expect(screen.queryByText(/Parenthood Tax Rebate already covers/)).not.toBeInTheDocument()
     })
 
     it('keeps the sliders and the rebate copy when the donation takes the tax to $0 but the rebate is still used', async () => {
@@ -382,14 +396,16 @@ describe('OptimizerPanel', () => {
       await user.type(field(), '200')
       expect(
         screen.getByText(
-          "Your Parenthood Tax Rebate covers this year's tax. Contributing won't lower this year's bill, but it keeps more of the rebate for later years.",
+          "Your Parenthood Tax Rebate already covers this year's tax. Contributing won't change this year's bill, but it leaves more of your rebate to carry forward.",
         ),
       ).toBeInTheDocument()
-      expect(screen.queryByText(/no tax left to reduce/)).not.toBeInTheDocument()
+      expect(screen.queryByText(/already brings your tax down to \$0/)).not.toBeInTheDocument()
 
       await user.type(screen.getByRole('textbox', { name: 'SRS amount' }), '10000')
       expect(
-        screen.getByText(/^Putting in \$10,000 keeps \$.* of Parenthood Tax Rebate for later years\.$/),
+        screen.getByText(
+          /^Contributing \$10,000 leaves \$.* more of your Parenthood Tax Rebate for future years\.$/,
+        ),
       ).toBeInTheDocument()
     })
 
@@ -399,7 +415,7 @@ describe('OptimizerPanel', () => {
       await user.type(field(), '100000')
       await user.clear(field())
       expect(screen.getByRole('slider', { name: 'SRS' })).toBeInTheDocument()
-      expect(screen.queryByText(/no tax left to reduce/)).not.toBeInTheDocument()
+      expect(screen.queryByText(/already brings your tax down to \$0/)).not.toBeInTheDocument()
     })
   })
 })
@@ -478,7 +494,9 @@ describe('OptimizerPanel as a controlled component', () => {
     const { ui, onLeversChange } = controlled({ levers: { srs: 10_000, cpfSelf: 0, cpfFamily: 0 } })
     render(ui)
     expect(screen.getByRole('slider', { name: 'SRS' })).toHaveAttribute('aria-valuenow', '10000')
-    expect(screen.getByText('Putting in $10,000 saves $700.00: 7¢ back for every $1.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Contributing $10,000 saves you $700.00 in tax (7¢ back per $1).'),
+    ).toBeInTheDocument()
     expect(onLeversChange).not.toHaveBeenCalled()
   })
 

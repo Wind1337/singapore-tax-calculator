@@ -40,25 +40,25 @@ export function LeverOutcome({
       {total === 0 ? (
         <Text>
           {rebateCovers
-            ? "Move a slider to see how much of the rebate you'd keep."
-            : "Move a slider to see how much tax you'd save."}
+            ? 'Adjust the sliders to see how much of your Parenthood Tax Rebate you can carry forward.'
+            : 'Adjust the sliders to see how much tax you can save.'}
         </Text>
       ) : rebateCovers ? (
         <Text fw={600} c="var(--sg-kept)">
           {rebateKept > 0
-            ? `Putting in ${formatSGDAuto(total)} keeps ${formatSGD(rebateKept)} of Parenthood Tax Rebate for later years.`
-            : `Putting in ${formatSGDAuto(total)} won't keep any more of your Parenthood Tax Rebate.`}
+            ? `Contributing ${formatSGDAuto(total)} leaves ${formatSGD(rebateKept)} more of your Parenthood Tax Rebate for future years.`
+            : `Contributing ${formatSGDAuto(total)} won't carry forward any more of your Parenthood Tax Rebate.`}
         </Text>
       ) : (
         <>
           <Text fw={600} c="var(--sg-kept)">
-            {`Putting in ${formatSGDAuto(total)} saves ${formatSGD(saved, { cents: true })}: ${formatCentsPerDollar(saved / total)} back for every $1.`}
+            {`Contributing ${formatSGDAuto(total)} saves you ${formatSGD(saved, { cents: true })} in tax (${formatCentsPerDollar(saved / total)} back per $1).`}
           </Text>
           <Text>
-            {`${withExtraDonation ? 'With your extra donation, your' : 'Your'} tax would be ${formatSGD(withTopUps.netTax, { cents: true })} instead of ${formatSGD(headline.netTax, { cents: true })}.`}
+            {`${withExtraDonation ? 'Including your extra donation, your' : 'Your'} estimated tax drops from ${formatSGD(headline.netTax, { cents: true })} to ${formatSGD(withTopUps.netTax, { cents: true })}.`}
           </Text>
           {rebateKept > 0 && (
-            <Text>{`This keeps ${formatSGD(rebateKept)} of Parenthood Tax Rebate for later years.`}</Text>
+            <Text>{`This also leaves ${formatSGD(rebateKept)} more of your Parenthood Tax Rebate for future years.`}</Text>
           )}
         </>
       )}

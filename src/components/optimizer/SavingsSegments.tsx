@@ -22,7 +22,7 @@ export function SavingsSegments({ curve }: { curve: SavingsCurve }) {
         if (segment.savingPerDollar === 0) {
           return (
             <li key={segment.from}>
-              {`Beyond ${formatSGD(segment.from)}, extra contributions save no tax this year.`}
+              {`Above ${formatSGD(segment.from)}, additional contributions won't save any more tax this year.`}
             </li>
           )
         }
@@ -30,7 +30,7 @@ export function SavingsSegments({ curve }: { curve: SavingsCurve }) {
         const which = index === 0 ? 'first' : 'next'
         return (
           <li key={segment.from}>
-            {`The ${which} ${formatSGD(segment.to - segment.from)} saves ${formatCentsPerDollar(segment.savingPerDollar)} per $1 (${formatSGD(saved)})`}
+            {`The ${which} ${formatSGD(segment.to - segment.from)} saves ${formatCentsPerDollar(segment.savingPerDollar)} per $1 (${formatSGD(saved)}).`}
           </li>
         )
       })}

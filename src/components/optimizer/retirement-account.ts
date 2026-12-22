@@ -13,5 +13,5 @@ export function retirementAccountName(profile: TaxProfile, rules: YearRules): st
  * page says so rather than claim there is nothing left to do.
  */
 export function accountFullNote(accountName: string): string {
-  return `Your ${accountName} has reached the Full Retirement Sum, so a top-up there gets no tax relief. A cash top-up to your own MediSave still can, up to the Basic Healthcare Sum. That saving is not worked out here.`
+  return `Your ${accountName} has reached the Full Retirement Sum, so topping it up won't qualify for tax relief. You can still get relief from cash top-ups to your own MediSave up to the Basic Healthcare Sum, though MediSave room isn't calculated here.`
 }

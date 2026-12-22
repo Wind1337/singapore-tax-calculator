@@ -31,20 +31,20 @@ export function NsmanFields({ profile, update, rules }: FormSectionProps) {
       {nsman.status !== 'none' && (
         <Switch
           id="nsman-active"
-          label={`I did NS activities (e.g. in-camp training) between 1 Apr ${rules.incomeYear} and 31 Mar ${rules.ya}`}
+          label={`Completed NS activities (e.g. in-camp training) between 1 Apr ${rules.incomeYear} and 31 Mar ${rules.ya}`}
           checked={nsman.activeLastYear}
           onChange={(event) => setNsman({ activeLastYear: event.currentTarget.checked })}
         />
       )}
       <Switch
         id="nsman-wife"
-        label="I'm the wife of an NSman"
+        label="Wife of an NSman"
         checked={nsman.wife}
         onChange={(event) => setNsman({ wife: event.currentTarget.checked })}
       />
       <Switch
         id="nsman-parent"
-        label="I'm the parent of an NSman"
+        label="Parent of an NSman"
         checked={nsman.parent}
         onChange={(event) => setNsman({ parent: event.currentTarget.checked })}
       />

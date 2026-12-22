@@ -25,19 +25,20 @@ function profile(overrides: Partial<TaxProfile> = {}): TaxProfile {
 const withPitRebate: YearRules = { ...rules, personalIncomeTaxRebate: { rate: 0.6, cap: 200 } }
 
 const CPF_ESTIMATE =
-  'Employee CPF is estimated from your salary, bonus and age (bonus assumed paid in your last month of work). Enter your actual CPF for an exact figure.'
+  'Employee CPF is estimated from your salary, bonus and age, assuming your bonus is paid in your last month of work. Enter your actual CPF if you have it.'
 const NEW_PR =
-  "First- and second-year PRs pay lower CPF rates than we used. If that's you, enter your actual CPF."
+  'First- and second-year PRs pay lower CPF rates than estimated here. If that applies to you, enter your actual CPF above.'
 const SALARY_ONLY =
-  'Only your salary and bonus are counted. Rental, freelance or other taxable income would add to your tax.'
+  "Only employment income (salary and bonus) is counted. Rental, freelance or other taxable income isn't included."
 const UNUSED_DONATIONS =
-  "Your donation deduction is more than your income. The unused part can be carried forward for up to 5 years, which isn't counted here."
-const REDUCED_CPF = 'Reduced CPF rates for wages under $750/month are not modelled.'
-const CHILDREN_SC = 'Children are assumed to be Singapore Citizens (required for WMCR).'
+  "Your donation deduction exceeds your income. You can carry the unused portion forward for up to 5 years, though that isn't tracked here."
+const REDUCED_CPF = "Lower CPF rates for monthly wages below $750 aren't included in this estimate."
+const CHILDREN_SC =
+  "Assumes your children are Singapore citizens, which is required for Working Mother's Child Relief."
 const CHILD_YEAR_MISSING = "Enter each child's birth year to include their relief."
-const AGE_UNKNOWN = 'Age not entered: we used the rates for the youngest age group.'
+const AGE_UNKNOWN = "No birth year entered, so the youngest age group's rates are used."
 const CPF_TOO_HIGH =
-  "The CPF you entered is more than an employee can pay on this income, so we counted $20,400. Enter your own share only, not your employer's."
+  "The CPF amount entered exceeds the maximum employee contribution for this income, so it's capped at $20,400. Enter only your own share, not your employer's."
 const child = { birthYear: 2020, eligible: true, disabled: false, qcrSharePct: 0 }
 
 /** Every number reachable from `value`, keyed by its path. */
@@ -311,7 +312,7 @@ describe('calculateTax', () => {
 
     it("says first when the year's rates and reliefs are carried over from the year before", () => {
       const carriedOver =
-        "YA2028's tax rates, reliefs and top-up caps aren't published yet, so we used YA2027's. Budget 2027 may change them."
+        "Tax rates, reliefs and top-up caps for YA2028 haven't been announced yet, so YA2027 figures are used for now. Budget 2027 may change them."
       expect(calculateTax(P, getRules(2028)).assumptions).toEqual([carriedOver, SALARY_ONLY, CPF_ESTIMATE, NEW_PR])
       expect(calculateTax(profile({ monthlySalary: 0, annualBonus: 0 }), getRules(2028)).assumptions).toEqual([
         CPF_ESTIMATE,
@@ -389,7 +390,7 @@ describe('calculateTax', () => {
       const p = profile({ monthsEmployed: 6, cpfOverride: 0 })
       expect(calculateTax(p, rules).assumptions).toEqual([
         SALARY_ONLY,
-        'Salary assumed earned in the first 6 months of the year.',
+        'Assumes your salary was earned in the first 6 months of the year.',
       ])
     })
 
@@ -404,7 +405,7 @@ describe('calculateTax', () => {
       const p = profile({ monthsEmployed: 1, cpfOverride: 0 })
       expect(calculateTax(p, rules).assumptions).toEqual([
         SALARY_ONLY,
-        'Salary assumed earned in the first month of the year.',
+        'Assumes your salary was earned in the first month of the year.',
       ])
     })
 
@@ -426,7 +427,7 @@ describe('calculateTax', () => {
     it('takes the reduced-rate wage threshold from the rules, formatted en-SG', () => {
       const r: YearRules = { ...rules, cpf: { ...rules.cpf, reducedRatesBelowMonthlyWage: 1_000 } }
       expect(calculateTax(profile({ monthlySalary: 900 }), r).assumptions).toContain(
-        'Reduced CPF rates for wages under $1,000/month are not modelled.',
+        "Lower CPF rates for monthly wages below $1,000 aren't included in this estimate.",
       )
     })
 
@@ -455,7 +456,7 @@ describe('calculateTax', () => {
         CPF_ESTIMATE,
         NEW_PR,
         AGE_UNKNOWN,
-        'Salary assumed earned in the first 3 months of the year.',
+        'Assumes your salary was earned in the first 3 months of the year.',
         REDUCED_CPF,
         CHILDREN_SC,
       ])

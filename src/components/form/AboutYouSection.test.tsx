@@ -19,13 +19,13 @@ describe('AboutYouSection', () => {
     const initial = { residency: 'foreigner' as const }
     const { unmount } = render(<SectionHarness Section={AboutYouSection} initial={initial} />)
     expect(
-      screen.getByText('You are if you live or work in Singapore for 183 days or more in the year.'),
+      screen.getByText('Applies if you stayed or worked in Singapore for at least 183 days in 2026.'),
     ).toBeInTheDocument()
     unmount()
 
     const rules = { ...getRules(2027), taxResidentMinDays: 200 }
     render(<SectionHarness Section={AboutYouSection} initial={initial} rules={rules} />)
-    expect(screen.getByText(/for 200 days or more/)).toBeInTheDocument()
+    expect(screen.getByText(/at least 200 days in 2026/)).toBeInTheDocument()
   })
 
   it('sets the birth year, and clears it back to null', async () => {

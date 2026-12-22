@@ -78,7 +78,7 @@ function LeverRow({ id, name, max, value, help, onChange }: LeverRowProps) {
  */
 export function LeverSliders({ capacity, value, onChange, retirementLabel, rules }: LeverSlidersProps) {
   const set = (patch: Partial<LeverValues>) => onChange({ ...value, ...patch })
-  const room = (max: number) => `Up to ${formatSGDAuto(max)} more this year.`
+  const room = (max: number) => `Up to ${formatSGDAuto(max)} remaining this year.`
 
   return (
     <div className={classes.levers}>
@@ -92,7 +92,7 @@ export function LeverSliders({ capacity, value, onChange, retirementLabel, rules
           onChange={(srs) => set({ srs })}
         />
       ) : (
-        <Text c="dimmed">You have reached the SRS limit for this year.</Text>
+        <Text c="dimmed">You've reached this year's SRS contribution limit.</Text>
       )}
       {capacity.cpfSelf > 0 && (
         <LeverRow
@@ -102,7 +102,7 @@ export function LeverSliders({ capacity, value, onChange, retirementLabel, rules
           value={value.cpfSelf}
           help={
             capacity.cpfSelfLimitedByFrs
-              ? `Up to ${formatSGDAuto(capacity.cpfSelf)}, limited by Full Retirement Sum room in your ${retirementLabel}.`
+              ? `Up to ${formatSGDAuto(capacity.cpfSelf)} remaining before your ${retirementLabel} hits the Full Retirement Sum.`
               : room(capacity.cpfSelf)
           }
           onChange={(cpfSelf) => set({ cpfSelf })}
@@ -124,7 +124,7 @@ export function LeverSliders({ capacity, value, onChange, retirementLabel, rules
             onChange={(cpfFamily) => set({ cpfFamily })}
           />
           <Text size="sm" c="dimmed" maw="68ch" mt={4}>
-            {`Only for ${familyTopUpRule(rules)}`}
+            {`Applies to ${familyTopUpRule(rules)}`}
           </Text>
         </div>
       )}

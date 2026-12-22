@@ -24,7 +24,7 @@ export function FamilySection(props: FormSectionProps) {
         {spouse.claim && (
           <Switch
             id="spouse-disabled"
-            label="My spouse has a disability"
+            label="Spouse has a disability"
             checked={spouse.disabled}
             onChange={(event) =>
               update({ spouse: { ...spouse, disabled: event.currentTarget.checked } })

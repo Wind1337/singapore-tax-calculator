@@ -1,5 +1,6 @@
 import { Text, Title } from '@mantine/core'
 import { MoneyInput } from '@/components/form/MoneyInput'
+import { roundToCents } from '@/domain/money'
 import { formatCentsPerDollar, formatSGD, formatSGDAuto } from '@/lib/format'
 import classes from './DonationLever.module.css'
 
@@ -13,9 +14,10 @@ interface DonationLeverProps {
 
 /** An "extra donations" field and, once there is an extra, what it saves in tax. */
 export function DonationLever({ extra, onChange, saved }: DonationLeverProps) {
+  const netCost = Math.max(0, roundToCents(extra - saved))
   return (
     <div className={classes.donation}>
-      <Title order={3}>Or give to charity</Title>
+      <Title order={3}>Or donate to charity</Title>
       <div className={classes.field}>
         <MoneyInput
           id="extra-donation"
@@ -28,7 +30,7 @@ export function DonationLever({ extra, onChange, saved }: DonationLeverProps) {
       <div aria-live="polite">
         {extra > 0 && (
           <Text>
-            {`Giving ${formatSGDAuto(extra)} more saves ${formatSGD(saved, { cents: true })} in tax (${formatCentsPerDollar(saved / extra)} per $1 given). The rest is your gift.`}
+            {`Donating ${formatSGDAuto(extra)} more saves you ${formatSGD(saved, { cents: true })} in tax (${formatCentsPerDollar(saved / extra)} per $1), with a net cost of ${formatSGD(netCost, { cents: true })}.`}
           </Text>
         )}
       </div>

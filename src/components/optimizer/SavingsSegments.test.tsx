@@ -16,8 +16,8 @@ describe('SavingsSegments', () => {
   it('lists what each part of the contribution saves, ending with the no-saving tail', () => {
     render(<SavingsSegments curve={buildSavingsCurve(withCI(30_000), rules)} />)
     expect(items()).toEqual([
-      'The first $10,000 saves 2¢ per $1 ($200)',
-      'Beyond $10,000, extra contributions save no tax this year.',
+      'The first $10,000 saves 2¢ per $1 ($200).',
+      "Above $10,000, additional contributions won't save any more tax this year.",
     ])
   })
 
@@ -25,8 +25,8 @@ describe('SavingsSegments', () => {
     // Chargeable income of 130,000 sits in the 15% band; the first 10,000 reaches the 11.5% band.
     render(<SavingsSegments curve={buildSavingsCurve(withCI(130_000), rules)} />)
     const [first, second] = items()
-    expect(first).toMatch(/^The first \$10,000 saves 15¢ per \$1 \(\$1,500\)$/)
-    expect(second).toMatch(/^The next \$21,300 saves 11\.5¢ per \$1 \(\$2,450\)$/)
+    expect(first).toMatch(/^The first \$10,000 saves 15¢ per \$1 \(\$1,500\)\.$/)
+    expect(second).toMatch(/^The next \$21,300 saves 11\.5¢ per \$1 \(\$2,450\)\.$/)
   })
 
   it('says there is no room when every lever is used up', () => {

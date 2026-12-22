@@ -40,11 +40,13 @@ describe('SuggestionControls', () => {
     expect(screen.getByRole('heading', { level: 3, name: 'Suggest an amount' })).toBeInTheDocument()
     expect(
       screen.getByText(
-        'Most tax saved puts in as much as still lowers your tax. Best rate per $1 stops when the saving per $1 starts to drop.',
+        'Most tax saved lowers your tax as much as possible. Best rate per $1 stops as soon as your saving per $1 drops.',
       ),
     ).toBeInTheDocument()
     expect(
-      screen.getByText("Family top-ups aren't suggested, because the money goes to someone else. One you've set counts towards the total."),
+      screen.getByText(
+        "Family CPF top-ups aren't included in suggestions since the money goes to someone else. Any family top-up you set below is factored into the total.",
+      ),
     ).toBeInTheDocument()
   })
 

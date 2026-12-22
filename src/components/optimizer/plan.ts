@@ -17,9 +17,9 @@ export function withExtraDonation(profile: TaxProfile, extraDonation: number): T
     : profile
 }
 
-const DONATION_CLEARS_TAX = "With your extra donation, there's no tax left to reduce."
+const DONATION_CLEARS_TAX = 'Your extra donation already brings your tax down to $0.'
 
-/** Why there is nothing to optimise, in the words the design gives, or null when there is. */
+/** Why there is nothing to optimise, or null when there is. */
 function nothingToSave(
   profile: TaxProfile,
   rules: YearRules,
@@ -41,24 +41,24 @@ function nothingToSave(
   }
   if (curve.maxContribution === 0) {
     if (capacity.cpfSelfLimitedByFrs) {
-      return `No contribution room left here this year. ${accountFullNote(retirementAccountName(profile, rules))}`
+      return `No remaining contribution room in the accounts calculated here. ${accountFullNote(retirementAccountName(profile, rules))}`
     }
     return profile.residency === 'citizen-pr'
-      ? "No contribution room left this year: you've reached the SRS and CPF top-up limits."
-      : "No contribution room left this year: you've reached the SRS limit."
+      ? "You've already reached your SRS and CPF top-up limits for this year."
+      : "You've already reached your SRS contribution limit for this year."
   }
   if (baseline.netTax === 0) {
     if (baseline.parenthoodRebateUsed === 0) {
-      return "Your tax is already $0, so contributing more won't save tax this year."
+      return "Your tax is already $0, so extra contributions won't save you any tax this year."
     }
     // With a rebate covering the tax there is still rebate to keep, while more relief can count.
     return capacity.reliefCapHeadroom > 0
       ? null
-      : `Your Parenthood Tax Rebate covers this year's tax, and your reliefs are already at the ${formatSGD(rules.reliefCap)} cap, so contributing more won't keep any more of the rebate.`
+      : `Your Parenthood Tax Rebate covers this year's tax, and you've already reached the ${formatSGD(rules.reliefCap)} relief cap, so extra contributions won't leave any more of your rebate to carry forward.`
   }
   const maxSaved = Math.max(...curve.points.map((point) => point.taxSaved))
   if (maxSaved === 0) {
-    return `Your reliefs are already at the ${formatSGD(rules.reliefCap)} cap, so contributing more won't save tax this year.`
+    return `You've already reached the ${formatSGD(rules.reliefCap)} personal relief cap, so extra contributions won't reduce your tax this year.`
   }
   return null
 }

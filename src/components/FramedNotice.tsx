@@ -11,9 +11,9 @@ export function FramedNotice() {
   return (
     <div className={classes.notice}>
       <Text maw="68ch">
-        This page only runs on its own, not inside another site.{' '}
+        For your security, this calculator can't run embedded in another site.{' '}
         <Anchor href={document.URL} target="_blank" rel="noreferrer">
-          Open it in a new tab
+          Open in a new tab
         </Anchor>
       </Text>
     </div>

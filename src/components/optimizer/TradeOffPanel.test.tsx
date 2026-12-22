@@ -21,10 +21,10 @@ describe('TradeOffPanel', () => {
     expect(within(table).getByRole('columnheader', { name: 'SRS' })).toBeInTheDocument()
     expect(within(table).getByRole('columnheader', { name: 'CPF top-up' })).toBeInTheDocument()
     for (const row of [
-      'Yearly limit',
-      'What it earns',
-      'Taking the money out',
-      'Tax when you take it out',
+      'Annual limit',
+      'Interest and returns',
+      'Withdrawals',
+      'Tax on withdrawals',
       'Who can use it',
     ]) {
       expect(within(table).getByRole('rowheader', { name: row })).toBeInTheDocument()
@@ -49,7 +49,7 @@ describe('TradeOffPanel', () => {
   it('says the SRS retirement age depends on when you first contributed, from the rules schedule', async () => {
     const table = await open()
     expect(table.textContent).toContain(
-      'That age is fixed by your first contribution: 62 if before July 2022, 63 until June 2026, 64 from July 2026.',
+      'Your retirement age is locked in when you make your first contribution (62 before July 2022, 63 up to June 2026, 64 from July 2026).',
     )
     expect(table.textContent).toContain('before your SRS retirement age')
     expect(table.textContent).not.toMatch(/before age \d+/)
@@ -57,7 +57,7 @@ describe('TradeOffPanel', () => {
 
   it('does not make the 50% concession depend on spreading withdrawals', async () => {
     const table = await open()
-    expect(table.textContent).toContain('From that age only 50% of each withdrawal is taxed.')
+    expect(table.textContent).toContain('From your SRS retirement age, only 50% of each withdrawal is taxable.')
     expect(table.textContent).toContain('over up to 10 years')
     expect(table.textContent).not.toContain('if you spread')
   })
@@ -65,14 +65,14 @@ describe('TradeOffPanel', () => {
   it('does not say CPF top-ups are only for your own retirement, and covers top-ups after 55', async () => {
     const table = await open()
     expect(screen.queryByText(/for your own retirement/)).not.toBeInTheDocument()
-    expect(screen.getByText(/Top-ups can't be undone/)).toBeInTheDocument()
-    expect(table.textContent).toContain('top-ups after 55 go to your Retirement Account')
+    expect(screen.getByText(/Cash top-ups are irreversible/)).toBeInTheDocument()
+    expect(table.textContent).toContain('top-ups from 55 go to your Retirement Account')
   })
 
   it('does not stop your own CPF relief at the Full Retirement Sum: MediSave shares the limit', async () => {
     const table = await open()
     expect(table.textContent).toContain(
-      '$8,000 for yourself, across your Special, Retirement and MediSave Accounts, and $8,000 for family. Relief stops once your Special or Retirement Account reaches the Full Retirement Sum ($220,400), or your MediSave reaches the Basic Healthcare Sum.',
+      '$8,000 for yourself (across your Special, Retirement and MediSave Accounts) and $8,000 for family. Tax relief stops once your Special or Retirement Account reaches the Full Retirement Sum ($220,400), or your MediSave reaches the Basic Healthcare Sum.',
     )
   })
 

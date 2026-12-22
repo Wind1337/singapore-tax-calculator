@@ -28,8 +28,8 @@ export async function enterBiggerIncome(user: User) {
 
 /** Opens the breakdown, and hands back its table. */
 export async function openBreakdown(user: User) {
-  await user.click(screen.getByRole('button', { name: 'How we got this number' }))
-  return screen.getByRole('table', { name: 'How your tax is worked out' })
+  await user.click(screen.getByRole('button', { name: 'How your tax is calculated' }))
+  return screen.getByRole('table', { name: 'Tax calculation breakdown' })
 }
 
 /**

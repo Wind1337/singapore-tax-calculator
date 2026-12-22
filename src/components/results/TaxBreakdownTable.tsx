@@ -155,13 +155,13 @@ export function TaxBreakdownTable({ breakdown, planned = null, rules }: TaxBreak
   return (
     <Accordion order={2} keepMounted={false} transitionDuration={0} classNames={accordion}>
       <Accordion.Item value="breakdown">
-        <Accordion.Control>How we got this number</Accordion.Control>
+        <Accordion.Control>How your tax is calculated</Accordion.Control>
         <Accordion.Panel>
           <div className={classes.scroller}>
             <Table
               className={planned ? `${classes.table} ${classes.sideBySide}` : classes.table}
               withRowBorders
-              aria-label="How your tax is worked out"
+              aria-label="Tax calculation breakdown"
             >
               {planned && (
                 <Table.Thead>

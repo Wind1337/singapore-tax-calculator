@@ -6,10 +6,10 @@ import { Footer } from './Footer'
 describe('Footer', () => {
   afterEach(() => vi.unstubAllEnvs())
 
-  it('says this is an estimate and that nothing is sent anywhere or saved', () => {
+  it('says this is an estimate and that nothing is saved or sent anywhere', () => {
     render(<Footer rules={getRules(2027)} />)
     expect(screen.getByText(/estimate, not tax advice/i)).toBeInTheDocument()
-    expect(screen.getByText(/Nothing you type is sent anywhere or saved\./)).toBeInTheDocument()
+    expect(screen.getByText(/Nothing you enter is saved or sent anywhere\./)).toBeInTheDocument()
     expect(screen.queryByText(/stay in this browser/i)).not.toBeInTheDocument()
   })
 
@@ -26,19 +26,21 @@ describe('Footer', () => {
     const { unmount } = render(<Footer rules={getRules(2028)} />)
     expect(
       screen.getByText(
-        "Rules last checked 21 Dec 2026. YA2028's tax rates, reliefs and top-up caps aren't published yet, so we used YA2027's. Budget 2027 may change them.",
+        "Rules last checked 21 Dec 2026. Tax rates, reliefs and top-up caps for YA2028 haven't been announced yet, so YA2027 figures are used for now. Budget 2027 may change them.",
       ),
     ).toBeInTheDocument()
     unmount()
 
     render(<Footer rules={getRules(2027)} />)
-    expect(screen.queryByText(/aren't published yet/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/haven't been announced yet/)).not.toBeInTheDocument()
   })
 
   it('points to where the sources are listed, in plain text', () => {
     render(<Footer rules={getRules(2027)} />)
     expect(
-      screen.getByText("Sources: listed at the top of each file in src/domain/rules/ in this project's repository."),
+      screen.getByText(
+        "Rule sources are listed at the top of each file under src/domain/rules/ in this project's repository.",
+      ),
     ).toBeInTheDocument()
   })
 
@@ -50,7 +52,7 @@ describe('Footer', () => {
       'https://github.com/example/sg-tax',
     )
     expect(screen.getByRole('contentinfo')).toHaveTextContent(
-      "Sources: listed at the top of each file in src/domain/rules/ in this project's repository.",
+      "Rule sources are listed at the top of each file under src/domain/rules/ in this project's repository.",
     )
   })
 

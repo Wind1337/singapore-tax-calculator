@@ -46,7 +46,7 @@ export function AboutYouSection({ profile, update, rules }: FormSectionProps) {
         <Switch
           id="tax-resident"
           label="Are you a tax resident?"
-          description={`You are if you live or work in Singapore for ${rules.taxResidentMinDays} days or more in the year.`}
+          description={`Applies if you stayed or worked in Singapore for at least ${rules.taxResidentMinDays} days in ${rules.incomeYear}.`}
           checked={profile.isTaxResident}
           onChange={(event) => update({ isTaxResident: event.currentTarget.checked })}
         />

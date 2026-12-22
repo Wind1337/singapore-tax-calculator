@@ -275,7 +275,7 @@ export function axisLayout(s: ChartScale): AxisLayout {
   }))
   return {
     yTitle: at('Tax saved', 'start', plot.left, 16),
-    xTitle: at('Total you put in', 'end', plot.right, s.height - 6),
+    xTitle: at('Contribution', 'end', plot.right, s.height - 6),
     yTicks,
     xTicks,
   }

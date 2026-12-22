@@ -112,7 +112,7 @@ describe('LeverSliders', () => {
 
   it('shows the cents of the room, when it has any', () => {
     render(<Harness capacity={{ ...full, srs: 12_645.67 }} />)
-    expect(screen.getByText('Up to $12,645.67 more this year.')).toBeInTheDocument()
+    expect(screen.getByText('Up to $12,645.67 remaining this year.')).toBeInTheDocument()
   })
 
   it('reports an amount typed into the field, and moves the slider to it', async () => {
@@ -199,15 +199,15 @@ describe('LeverSliders', () => {
   it('says when the SRS limit has been reached', () => {
     render(<Harness capacity={{ ...full, srs: 0, total: 16_000 }} />)
     expect(screen.queryByRole('slider', { name: 'SRS' })).not.toBeInTheDocument()
-    expect(screen.getByText('You have reached the SRS limit for this year.')).toBeInTheDocument()
+    expect(screen.getByText("You've reached this year's SRS contribution limit.")).toBeInTheDocument()
   })
 
   it('says whose CPF counts as family in a line of its own, not in the narrow column with the room', () => {
     render(<Harness />)
-    expect(screen.getAllByText('Up to $8,000 more this year.')).toHaveLength(2)
+    expect(screen.getAllByText('Up to $8,000 remaining this year.')).toHaveLength(2)
     expect(
       screen.getByText(
-        "Only for your or your spouse's parents or grandparents, your spouse, or your siblings. A spouse or sibling must have had income of $8,000 or less in 2025, unless they have a disability.",
+        'Applies to parents, parents-in-law, grandparents, grandparents-in-law, spouse or siblings. For a spouse or sibling, their 2025 income must be $8,000 or less (unless they have a disability).',
       ),
     ).toBeInTheDocument()
   })
@@ -217,7 +217,7 @@ describe('LeverSliders', () => {
     expect(screen.queryByRole('slider', { name: 'CPF top-up (you)' })).not.toBeInTheDocument()
     expect(
       screen.getByText(
-        'Your Special Account (SA) has reached the Full Retirement Sum, so a top-up there gets no tax relief. A cash top-up to your own MediSave still can, up to the Basic Healthcare Sum. That saving is not worked out here.',
+        "Your Special Account (SA) has reached the Full Retirement Sum, so topping it up won't qualify for tax relief. You can still get relief from cash top-ups to your own MediSave up to the Basic Healthcare Sum, though MediSave room isn't calculated here.",
       ),
     ).toBeInTheDocument()
   })
@@ -231,7 +231,7 @@ describe('LeverSliders', () => {
     )
     expect(
       screen.getByText(
-        'Up to $3,000, limited by Full Retirement Sum room in your Retirement Account (RA).',
+        'Up to $3,000 remaining before your Retirement Account (RA) hits the Full Retirement Sum.',
       ),
     ).toBeInTheDocument()
   })

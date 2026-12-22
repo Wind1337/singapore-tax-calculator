@@ -119,7 +119,7 @@ describe('planBasis', () => {
 
   it('names the relief cap when the reliefs are at it', () => {
     expect(say({ ...Q, otherReliefs: 60_000 })).toBe(
-      "Your reliefs are already at the $80,000 cap, so contributing more won't save tax this year.",
+      "You've already reached the $80,000 personal relief cap, so extra contributions won't reduce your tax this year.",
     )
   })
 
@@ -127,7 +127,7 @@ describe('planBasis', () => {
     // $116,000 less the $80,000 cap is taxed $410, which the rebate covers; no top-up can lower it.
     const rebateAtCap = { ...Q, otherReliefs: 60_000, parenthoodTaxRebateBalance: 10_000 }
     expect(say(rebateAtCap)).toBe(
-      "Your Parenthood Tax Rebate covers this year's tax, and your reliefs are already at the $80,000 cap, so contributing more won't keep any more of the rebate.",
+      "Your Parenthood Tax Rebate covers this year's tax, and you've already reached the $80,000 relief cap, so extra contributions won't leave any more of your rebate to carry forward.",
     )
     expect(say({ ...rebateAtCap, otherReliefs: 50_000 })).toBeNull()
   })
@@ -140,7 +140,7 @@ describe('planBasis', () => {
       cpfTopUpFamilySoFar: rules.cpfTopUp.familyCap,
     }
     expect(say(full)).toBe(
-      "No contribution room left this year: you've reached the SRS and CPF top-up limits.",
+      "You've already reached your SRS and CPF top-up limits for this year.",
     )
   })
 
@@ -152,13 +152,13 @@ describe('planBasis', () => {
       retirementBalance: rules.cpfTopUp.fullRetirementSum,
     }
     expect(say(saFull)).toBe(
-      'No contribution room left here this year. Your Special Account (SA) has reached the Full Retirement Sum, so a top-up there gets no tax relief. A cash top-up to your own MediSave still can, up to the Basic Healthcare Sum. That saving is not worked out here.',
+      "No remaining contribution room in the accounts calculated here. Your Special Account (SA) has reached the Full Retirement Sum, so topping it up won't qualify for tax relief. You can still get relief from cash top-ups to your own MediSave up to the Basic Healthcare Sum, though MediSave room isn't calculated here.",
     )
     expect(say({ ...saFull, birthYear: 1965 })).toMatch(/Your Retirement Account \(RA\) has reached/)
   })
 
   it('says the extra donation clears the tax when it does', () => {
-    expect(say(Q, 100_000)).toBe("With your extra donation, there's no tax left to reduce.")
+    expect(say(Q, 100_000)).toBe('Your extra donation already brings your tax down to $0.')
   })
 
   it('does not say so while a rebate still has tax to cover, since the top-ups keep rebate', () => {

@@ -22,14 +22,14 @@ async function open(profile = P) {
   const user = userEvent.setup()
   const breakdown = calculateTax(profile, rules)
   render(<TaxBreakdownTable breakdown={breakdown} rules={rules} />)
-  await user.click(screen.getByRole('button', { name: 'How we got this number' }))
+  await user.click(screen.getByRole('button', { name: 'How your tax is calculated' }))
   return { breakdown, table: screen.getByRole('table') }
 }
 
 describe('TaxBreakdownTable', () => {
   it('starts closed', () => {
     render(<TaxBreakdownTable breakdown={calculateTax(P, rules)} rules={rules} />)
-    expect(screen.getByRole('button', { name: 'How we got this number' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'How your tax is calculated' })).toHaveAttribute(
       'aria-expanded',
       'false',
     )
@@ -129,7 +129,7 @@ describe('TaxBreakdownTable beside a plan', () => {
     const now = calculateTax(profile, rules)
     const plan = calculateTax(planned, rules, extraRelief)
     render(<TaxBreakdownTable breakdown={now} planned={plan} rules={rules} />)
-    await user.click(screen.getByRole('button', { name: 'How we got this number' }))
+    await user.click(screen.getByRole('button', { name: 'How your tax is calculated' }))
     const table = screen.getByRole('table')
     return { now, plan, table }
   }
@@ -145,7 +145,7 @@ describe('TaxBreakdownTable beside a plan', () => {
   it('has one amount column when the plan is null', async () => {
     const user = userEvent.setup()
     render(<TaxBreakdownTable breakdown={calculateTax(Q, rules)} planned={null} rules={rules} />)
-    await user.click(screen.getByRole('button', { name: 'How we got this number' }))
+    await user.click(screen.getByRole('button', { name: 'How your tax is calculated' }))
     expect(within(screen.getByRole('table')).queryAllByRole('columnheader')).toHaveLength(0)
   })
 
@@ -194,7 +194,7 @@ describe('TaxBreakdownTable beside a plan', () => {
     const user = userEvent.setup()
     const low = calculateTax({ ...Q, monthlySalary: 2_000, annualBonus: 0 }, rules)
     render(<TaxBreakdownTable breakdown={low} planned={calculateTax(Q, rules)} rules={rules} />)
-    await user.click(screen.getByRole('button', { name: 'How we got this number' }))
+    await user.click(screen.getByRole('button', { name: 'How your tax is calculated' }))
     const table = screen.getByRole('table')
     expect(amounts(table, 'Next $10,000 at 2%')).toEqual(['—', '$200.00'])
     // The first band is on both sides, but holds $18,200 of income on one and $20,000 on the other.

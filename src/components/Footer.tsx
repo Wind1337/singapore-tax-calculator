@@ -14,18 +14,18 @@ export function Footer({ rules }: { rules: YearRules }) {
     <footer className={classes.footer}>
       <Stack gap="xs" maw="68ch">
         <Text size="sm" c="dimmed">
-          This is an estimate, not tax advice. Nothing you type is sent anywhere or saved. Check your
-          figures against{' '}
+          This is an estimate, not tax advice. Nothing you enter is saved or sent anywhere. Check
+          your figures against{' '}
           <Anchor href={IRAS_RATES_URL} target="_blank" rel="noreferrer">
             IRAS's individual income tax rates
-          </Anchor>{' '}
-          before you act.
+          </Anchor>
+          .
         </Text>
         <Text size="sm" c="dimmed">
           {[`Rules last checked ${formatDate(rules.rulesCheckedOn)}.`, carriedOverNote(rules)].filter(Boolean).join(' ')}
         </Text>
         <Text size="sm" c="dimmed">
-          Sources: listed at the top of each file in src/domain/rules/ in{' '}
+          Rule sources are listed at the top of each file under src/domain/rules/ in{' '}
           {url ? (
             <Anchor href={url} target="_blank" rel="noreferrer">
               this project's repository

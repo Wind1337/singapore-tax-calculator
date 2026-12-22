@@ -7,21 +7,21 @@ import classes from './TaxSummary.module.css'
 
 /** What follows the tax figure: why it is $0 when it is, otherwise the rates. */
 function explanation(breakdown: TaxBreakdown): string {
-  const ya = `in tax for YA${breakdown.ya}.`
+  const ya = `in tax for YA${breakdown.ya}`
   if (breakdown.netTax === 0 && breakdown.parenthoodRebateUsed > 0) {
-    return `${ya} Your Parenthood Tax Rebate covers this year's tax.`
+    return `${ya}. Your Parenthood Tax Rebate covers this year's tax.`
   }
   const rules = getRules(breakdown.ya)
   const zeroBandTop = rules.taxBrackets.find((band) => band.rate === 0)?.upTo
   if (breakdown.grossTax === 0 && zeroBandTop != null) {
-    return `${ya} Your taxable income is ${formatSGD(zeroBandTop)} or less.`
+    return `${ya}. Your chargeable income is ${formatSGD(zeroBandTop)} or less.`
   }
-  const share = `${ya} That's ${formatPercent(breakdown.effectiveRate)} of your income;`
+  const share = `${ya} (${formatPercent(breakdown.effectiveRate)} of your income).`
   // At the cap another dollar of relief saves nothing, whatever the rate on the next dollar of income.
   if (breakdown.reliefs.total >= rules.reliefCap) {
-    return `${share} your reliefs are already at the ${formatSGD(rules.reliefCap)} cap.`
+    return `${share} You've already reached the ${formatSGD(rules.reliefCap)} relief cap.`
   }
-  return `${share} each extra $1 of relief now saves ${formatCentsPerDollar(breakdown.marginalRate)}.`
+  return `${share} Every extra $1 of tax relief saves you ${formatCentsPerDollar(breakdown.marginalRate)}.`
 }
 
 /** The tax as a sentence, not a dashboard tile. */

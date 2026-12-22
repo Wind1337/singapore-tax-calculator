@@ -43,8 +43,8 @@ export function ChildrenList({ profile, update, rules }: FormSectionProps) {
       <Title order={3}>Children</Title>
       <Switch
         id="working-mother"
-        label="I'm a working mother"
-        description="Adds Working Mother's Child Relief for each child. We assume your children are Singapore citizens."
+        label="Working mother"
+        description="Includes Working Mother's Child Relief for each child (assumes they are Singapore citizens)."
         checked={profile.isWorkingMother}
         onChange={(event) => {
           const isWorkingMother = event.currentTarget.checked
@@ -60,8 +60,8 @@ export function ChildrenList({ profile, update, rules }: FormSectionProps) {
       {profile.isWorkingMother && (
         <Switch
           id="grandparent-caregiver"
-          label="A grandparent looks after my child"
-          description={`Your child is ${rules.grandparentCaregiverChildMaxAge} or under, and a parent or grandparent of you or your husband looks after them without working (or earning ${formatSGD(rules.dependantIncomeLimit)} or less).`}
+          label="Grandparent looks after your child"
+          description={`Applies if your child is ${rules.grandparentCaregiverChildMaxAge} or under and cared for by a parent, parent-in-law, grandparent or grandparent-in-law who isn't working (or earns ${formatSGD(rules.dependantIncomeLimit)} or less).`}
           checked={profile.grandparentCaregiver}
           onChange={(event) => update({ grandparentCaregiver: event.currentTarget.checked })}
         />
@@ -108,7 +108,7 @@ export function ChildrenList({ profile, update, rules }: FormSectionProps) {
             <Switch
               id={`${id}-eligible`}
               label="Qualifies for relief this year"
-              description={`Unmarried, and either under ${rules.childRelief.qualifyingUnderAge} at any time in ${rules.incomeYear} or studying full-time, with income of ${formatSGD(rules.dependantIncomeLimit)} or less. A child with a disability qualifies at any age and income.`}
+              description={`Unmarried, with income of ${formatSGD(rules.dependantIncomeLimit)} or less, and either under ${rules.childRelief.qualifyingUnderAge} at any point in ${rules.incomeYear} or studying full-time. Children with a disability qualify regardless of age or income.`}
               checked={child.eligible}
               onChange={(event) => setChild(index, { eligible: event.currentTarget.checked })}
             />

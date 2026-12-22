@@ -27,7 +27,7 @@ export function ParentsList({ profile, update, rules }: FormSectionProps) {
     <Stack gap="md">
       <Title order={3}>Parents and grandparents</Title>
       <Text c="dimmed" size="sm">
-        {`Parents, grandparents and in-laws living in Singapore, aged ${rules.parentRelief.minAge} or older with income of ${formatSGD(rules.dependantIncomeLimit)} or less in ${rules.incomeYear}. If they have a disability, age and income don't matter. If they don't live with you, you must have spent at least ${formatSGD(rules.parentRelief.minSupportIfNotLivingTogether)} supporting them. You can claim for up to ${maxParents}.`}
+        {`For parents, grandparents, parents-in-law or grandparents-in-law living in Singapore, aged ${rules.parentRelief.minAge} or older with income of ${formatSGD(rules.dependantIncomeLimit)} or less in ${rules.incomeYear}. The age and income limits don't apply if they have a disability. If they don't live with you, you must have spent at least ${formatSGD(rules.parentRelief.minSupportIfNotLivingTogether)} supporting them. You can claim up to ${maxParents} dependants.`}
       </Text>
 
       {parents.map((parent, index) => {

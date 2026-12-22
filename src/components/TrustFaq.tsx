@@ -2,7 +2,7 @@ import { Accordion, Anchor, Stack, Text } from '@mantine/core'
 import { repoUrl } from '@/lib/repo-url'
 import accordion from '@/components/accordion.module.css'
 
-/** Answers "can I trust this with my numbers?" in four short paragraphs. */
+/** Answers "can I trust this with my numbers?" in three short paragraphs. */
 export function TrustFaq() {
   const url = repoUrl()
   return (
@@ -13,9 +13,9 @@ export function TrustFaq() {
           <Stack gap="sm" maw="68ch">
             <Text>I built this for my own tax planning and shared it in case it helps you too.</Text>
             <Text>
-              Nothing you type leaves this page or is saved. There's no server, no account and no
-              analytics, and the page's security policy stops it from loading anything except its own
-              files. Close the tab and your numbers are gone.
+              Nothing you enter is saved or sent anywhere. All calculations happen while the tab is
+              open, and everything clears when you close or refresh the page. There's no server or
+              tracking, and the page's security policy blocks outside connections.
             </Text>
             <Text>
               {url ? (
@@ -25,9 +25,8 @@ export function TrustFaq() {
               ) : (
                 'The source code'
               )}{' '}
-              is public, so you can check all of this yourself.
+              is public if you'd like to check how it works yourself.
             </Text>
-            <Text>If you'd still rather not, that's fine. A spreadsheet works too.</Text>
           </Stack>
         </Accordion.Panel>
       </Accordion.Item>

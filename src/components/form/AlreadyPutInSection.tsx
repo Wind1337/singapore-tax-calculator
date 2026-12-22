@@ -11,11 +11,11 @@ export function AlreadyPutInSection({ profile, update, rules }: FormSectionProps
   const hasRa = hasRetirementAccount(profile, rules)
 
   return (
-    <FormSection id="already-put-in" title="Already put in this year">
+    <FormSection id="already-put-in" title="Already contributed this year">
       <MoneyInput
         id="srs-so-far"
         label="SRS contributions"
-        help={`Paid into your SRS account in ${rules.incomeYear}.`}
+        help={`Amount already contributed to your SRS account in ${rules.incomeYear}.`}
         placeholder="e.g. 5,000"
         value={profile.srsSoFar}
         onChange={(srsSoFar) => update({ srsSoFar })}
@@ -41,7 +41,7 @@ export function AlreadyPutInSection({ profile, update, rules }: FormSectionProps
           <OptionalMoneyInput
             id="retirement-balance"
             label={hasRa ? 'Retirement Account (RA) balance' : 'Special Account (SA) balance'}
-            help={`Optional. Top-ups only get tax relief until your ${hasRa ? 'RA' : 'SA'} balance reaches the Full Retirement Sum (${formatSGD(rules.cpfTopUp.fullRetirementSum)}). Enter your current balance${hasRa ? '' : ', plus any SA money invested through CPFIS,'} to see how much room is left.`}
+            help={`Optional. Tax relief stops once your ${hasRa ? 'RA' : 'SA'} reaches the Full Retirement Sum (${formatSGD(rules.cpfTopUp.fullRetirementSum)}). Enter your current balance${hasRa ? '' : ', including any SA funds invested under CPFIS,'} to check your remaining room.`}
             placeholder="e.g. 80,000"
             value={profile.retirementBalance}
             onChange={(retirementBalance) => update({ retirementBalance })}

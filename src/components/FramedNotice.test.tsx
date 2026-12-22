@@ -3,16 +3,16 @@ import { render, screen } from '@/test/render'
 import { FramedNotice } from './FramedNotice'
 
 describe('FramedNotice', () => {
-  it('says the page only runs on its own', () => {
+  it('says the calculator cannot run embedded in another site', () => {
     render(<FramedNotice />)
     expect(
-      screen.getByText('This page only runs on its own, not inside another site.'),
+      screen.getByText("For your security, this calculator can't run embedded in another site."),
     ).toBeInTheDocument()
   })
 
   it('links to this page in a new tab, without sending a referrer', () => {
     render(<FramedNotice />)
-    const link = screen.getByRole('link', { name: 'Open it in a new tab' })
+    const link = screen.getByRole('link', { name: 'Open in a new tab' })
     expect(link).toHaveAttribute('href', document.URL)
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', expect.stringContaining('noreferrer'))

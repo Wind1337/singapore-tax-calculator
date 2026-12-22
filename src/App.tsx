@@ -116,8 +116,8 @@ function App() {
                   classNames={{ root: classes.notice, message: classes.noticeMessage }}
                 >
                   <Text>
-                    This calculator is only for Singapore tax residents. Non-residents can't claim
-                    personal reliefs, so there's nothing to optimise.
+                    This calculator is only for Singapore tax residents. Non-residents aren't
+                    eligible for personal reliefs, so there are no tax savings to calculate.
                   </Text>
                 </Alert>
               )}

@@ -7,16 +7,16 @@ import classes from './TradeOffPanel.module.css'
 
 type RetirementAgeSchedule = YearRules['retirementFacts']['srsRetirementAgeSchedule']
 
-/** "That age is fixed by your first contribution: 62 if before July 2022, 63 until June 2026, ..." */
+/** "Your retirement age is locked in when you make your first contribution (62 before July 2022, 63 up to June 2026, ...)." */
 function srsAgeSentence(schedule: RetirementAgeSchedule): string {
   const parts = schedule.map(({ age }, index) => {
     const next = schedule[index + 1]?.firstContributionFrom
     const from = schedule[index].firstContributionFrom
-    if (next && !from) return `${age} if before ${formatMonthYear(next)}`
-    if (next) return `${age} until ${formatMonthYear(previousDay(next))}`
+    if (next && !from) return `${age} before ${formatMonthYear(next)}`
+    if (next) return `${age} up to ${formatMonthYear(previousDay(next))}`
     return from ? `${age} from ${formatMonthYear(from)}` : `${age}`
   })
-  return `That age is fixed by your first contribution: ${parts.join(', ')}.`
+  return `Your retirement age is locked in when you make your first contribution (${parts.join(', ')}).`
 }
 
 interface Row {
@@ -30,24 +30,24 @@ function tradeOffRows(rules: YearRules): Row[] {
   const { srs, cpfTopUp, retirementFacts: facts } = rules
   return [
     {
-      label: 'Yearly limit',
-      srs: `${formatSGD(srs.capCitizenPr)} for citizens and PRs, ${formatSGD(srs.capForeigner)} for foreigners.`,
-      cpf: `${formatSGD(cpfTopUp.selfCap)} for yourself, across your Special, Retirement and MediSave Accounts, and ${formatSGD(cpfTopUp.familyCap)} for family. Relief stops once your Special or Retirement Account reaches the Full Retirement Sum (${formatSGD(cpfTopUp.fullRetirementSum)}), or your MediSave reaches the Basic Healthcare Sum.`,
+      label: 'Annual limit',
+      srs: `${formatSGD(srs.capCitizenPr)} for citizens and PRs; ${formatSGD(srs.capForeigner)} for foreigners.`,
+      cpf: `${formatSGD(cpfTopUp.selfCap)} for yourself (across your Special, Retirement and MediSave Accounts) and ${formatSGD(cpfTopUp.familyCap)} for family. Tax relief stops once your Special or Retirement Account reaches the Full Retirement Sum (${formatSGD(cpfTopUp.fullRetirementSum)}), or your MediSave reaches the Basic Healthcare Sum.`,
     },
     {
-      label: 'What it earns',
-      srs: 'Cash in an SRS account earns little interest. You choose how to invest it, so the return is up to you and can go down.',
-      cpf: `Interest of at least ${facts.cpfInterestFloorPct}% a year on Special and Retirement Account savings until ${formatDate(facts.cpfInterestFloorUntil)}, plus extra interest on the first part of your combined balances.`,
+      label: 'Interest and returns',
+      srs: "Idle cash in an SRS account earns minimal interest. You'll need to invest it yourself, and returns aren't guaranteed.",
+      cpf: `At least ${facts.cpfInterestFloorPct}% a year on Special and Retirement Account savings until ${formatDate(facts.cpfInterestFloorUntil)}, plus extra interest on the first tier of your combined CPF balances.`,
     },
     {
-      label: 'Taking the money out',
-      srs: `Any time, but before your SRS retirement age the whole withdrawal is taxed and a ${facts.srsEarlyPenaltyPct}% penalty applies. ${srsAgeSentence(facts.srsRetirementAgeSchedule)}`,
-      cpf: `Locked in. It stays in your Special Account until age ${cpfTopUp.retirementAccountFromAge} (top-ups after ${cpfTopUp.retirementAccountFromAge} go to your Retirement Account), then pays out as monthly income from your payout age.`,
+      label: 'Withdrawals',
+      srs: `Any time, though withdrawing before your SRS retirement age means the full amount is taxed plus a ${facts.srsEarlyPenaltyPct}% penalty. ${srsAgeSentence(facts.srsRetirementAgeSchedule)}`,
+      cpf: `Cannot be withdrawn in cash. Funds stay in your Special Account until age ${cpfTopUp.retirementAccountFromAge} (top-ups from ${cpfTopUp.retirementAccountFromAge} go to your Retirement Account) and later pay out as monthly retirement income.`,
     },
     {
-      label: 'Tax when you take it out',
-      srs: `From that age only ${facts.srsTaxablePct}% of each withdrawal is taxed. Spreading withdrawals over up to ${facts.srsWithdrawalYears} years keeps each year's tax low: about ${formatSGD(facts.srsTaxFreeWithdrawalPerYear)} a year costs roughly no tax if you have no other income.`,
-      cpf: 'None.',
+      label: 'Tax on withdrawals',
+      srs: `From your SRS retirement age, only ${facts.srsTaxablePct}% of each withdrawal is taxable. You can spread withdrawals over up to ${facts.srsWithdrawalYears} years. With no other taxable income, withdrawing up to ${formatSGD(facts.srsTaxFreeWithdrawalPerYear)} a year means you pay no tax.`,
+      cpf: 'Tax-free.',
     },
     {
       label: 'Who can use it',
@@ -64,8 +64,8 @@ export function TradeOffPanel({ rules }: { rules: YearRules }) {
         <Accordion.Control>SRS or CPF top-up?</Accordion.Control>
         <Accordion.Panel>
           <Text maw="68ch" mb="md">
-            Both lower your tax by the same amount for each dollar. They differ in what happens to
-            the money afterwards.
+            Both give you the same dollar-for-dollar tax relief. The main difference is what happens
+            to your money once it's in.
           </Text>
           <Table className={classes.table} layout="fixed" verticalSpacing="sm" withRowBorders>
             <Table.Thead>
@@ -90,8 +90,8 @@ export function TradeOffPanel({ rules }: { rules: YearRules }) {
             </Table.Tbody>
           </Table>
           <Text size="sm" c="dimmed" maw="68ch" mt="md">
-            Top-ups can't be undone. A top-up that earns a government match (MRSS or MMSS) gets no
-            tax relief.
+            Cash top-ups are irreversible. Any top-up that receives a government matching grant
+            (MRSS or MMSS) doesn't qualify for tax relief.
           </Text>
         </Accordion.Panel>
       </Accordion.Item>

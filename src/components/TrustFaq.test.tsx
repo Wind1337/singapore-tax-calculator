@@ -4,9 +4,8 @@ import { TrustFaq } from './TrustFaq'
 
 const PARAGRAPHS = [
   'I built this for my own tax planning and shared it in case it helps you too.',
-  "Nothing you type leaves this page or is saved. There's no server, no account and no analytics, and the page's security policy stops it from loading anything except its own files. Close the tab and your numbers are gone.",
-  'The source code is public, so you can check all of this yourself.',
-  "If you'd still rather not, that's fine. A spreadsheet works too.",
+  "Nothing you enter is saved or sent anywhere. All calculations happen while the tab is open, and everything clears when you close or refresh the page. There's no server or tracking, and the page's security policy blocks outside connections.",
+  "The source code is public if you'd like to check how it works yourself.",
 ]
 
 async function open() {

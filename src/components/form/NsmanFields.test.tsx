@@ -14,7 +14,7 @@ describe('NsmanFields', () => {
 
     expect(
       screen.getByRole('switch', {
-        name: 'I did NS activities (e.g. in-camp training) between 1 Apr 2026 and 31 Mar 2027',
+        name: 'Completed NS activities (e.g. in-camp training) between 1 Apr 2026 and 31 Mar 2027',
       }),
     ).toBeInTheDocument()
   })

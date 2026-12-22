@@ -96,46 +96,48 @@ function assumptions({
   if (hasIncome && carriedOver !== null) notes.push(carriedOver)
   if (hasIncome) {
     notes.push(
-      'Only your salary and bonus are counted. Rental, freelance or other taxable income would add to your tax.',
+      "Only employment income (salary and bonus) is counted. Rental, freelance or other taxable income isn't included.",
     )
   }
   if (hasIncome && donationsDeduction > employmentIncome) {
     notes.push(
-      `Your donation deduction is more than your income. The unused part can be carried forward for up to ${rules.donationCarryForwardYears} years, which isn't counted here.`,
+      `Your donation deduction exceeds your income. You can carry the unused portion forward for up to ${rules.donationCarryForwardYears} years, though that isn't tracked here.`,
     )
   }
   if (cpfIsEstimate) {
     notes.push(
-      'Employee CPF is estimated from your salary, bonus and age (bonus assumed paid in your last month of work). Enter your actual CPF for an exact figure.',
+      'Employee CPF is estimated from your salary, bonus and age, assuming your bonus is paid in your last month of work. Enter your actual CPF if you have it.',
     )
   }
   if (cpfIsEstimate && hasIncome) {
     notes.push(
-      "First- and second-year PRs pay lower CPF rates than we used. If that's you, enter your actual CPF.",
+      'First- and second-year PRs pay lower CPF rates than estimated here. If that applies to you, enter your actual CPF above.',
     )
   }
   if (hasIncome && profile.residency === 'citizen-pr' && (profile.cpfOverride ?? 0) > employeeCpf) {
     notes.push(
-      `The CPF you entered is more than an employee can pay on this income, so we counted $${employeeCpf.toLocaleString('en-SG')}. Enter your own share only, not your employer's.`,
+      `The CPF amount entered exceeds the maximum employee contribution for this income, so it's capped at $${employeeCpf.toLocaleString('en-SG')}. Enter only your own share, not your employer's.`,
     )
   }
   // Age sets the Earned Income Relief band (and the CPF rate), so it matters whenever there is income.
   if (profile.birthYear === null && hasIncome) {
-    notes.push('Age not entered: we used the rates for the youngest age group.')
+    notes.push("No birth year entered, so the youngest age group's rates are used.")
   }
   const months = monthsWorked(profile.monthsEmployed)
   if (months < MONTHS_IN_YEAR) {
     const period = months === 1 ? 'month' : `${months} months`
-    notes.push(`Salary assumed earned in the first ${period} of the year.`)
+    notes.push(`Assumes your salary was earned in the first ${period} of the year.`)
   }
   const reducedRatesBelow = rules.cpf.reducedRatesBelowMonthlyWage
   if (cpfIsEstimate && profile.monthlySalary > 0 && profile.monthlySalary < reducedRatesBelow) {
     notes.push(
-      `Reduced CPF rates for wages under $${reducedRatesBelow.toLocaleString('en-SG')}/month are not modelled.`,
+      `Lower CPF rates for monthly wages below $${reducedRatesBelow.toLocaleString('en-SG')} aren't included in this estimate.`,
     )
   }
   if (profile.isWorkingMother && profile.children.length > 0) {
-    notes.push('Children are assumed to be Singapore Citizens (required for WMCR).')
+    notes.push(
+      "Assumes your children are Singapore citizens, which is required for Working Mother's Child Relief.",
+    )
   }
   // A child who does not qualify gets no relief whatever their birth year, so there is nothing to ask for.
   if (profile.children.some((child) => child.eligible && child.birthYear === null)) {

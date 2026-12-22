@@ -11,33 +11,37 @@ function Harness({ saved = 287.5, initial = 0 }: { saved?: number; initial?: num
 describe('DonationLever', () => {
   it('has a heading and an empty field', () => {
     render(<Harness />)
-    expect(screen.getByRole('heading', { level: 3, name: 'Or give to charity' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: 'Or donate to charity' })).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Extra donations this year' })).toHaveValue('')
   })
 
   it('says nothing about savings while the extra is $0', () => {
     render(<Harness />)
-    expect(screen.queryByText(/Giving/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/^Donating /)).not.toBeInTheDocument()
   })
 
-  it('says what the extra saves, per $1 given, and that the rest is a gift', async () => {
+  it('says what the extra saves, per $1, and the net cost', async () => {
     const user = userEvent.setup()
     render(<Harness />)
     await user.type(screen.getByRole('textbox', { name: 'Extra donations this year' }), '1000')
     expect(
       screen.getByText(
-        'Giving $1,000 more saves $287.50 in tax (28.8¢ per $1 given). The rest is your gift.',
+        'Donating $1,000 more saves you $287.50 in tax (28.8¢ per $1), with a net cost of $712.50.',
       ),
     ).toBeInTheDocument()
   })
 
   it('shows cents in the amount given only when it has cents', () => {
     render(<Harness initial={1000.5} saved={100.05} />)
-    expect(screen.getByText(/^Giving \$1,000\.50 more saves \$100\.05 in tax \(10¢ per \$1 given\)/)).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Donating $1,000.50 more saves you $100.05 in tax (10¢ per $1), with a net cost of $900.45.',
+      ),
+    ).toBeInTheDocument()
   })
 
   it('announces a change politely', () => {
     const { container } = render(<Harness initial={1000} />)
-    expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent(/^Giving \$1,000 more/)
+    expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent(/^Donating \$1,000 more/)
   })
 })

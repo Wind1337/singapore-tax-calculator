@@ -38,38 +38,54 @@ function outcome(profile: TaxProfile, total: number, extra = 0) {
 describe('LeverOutcome', () => {
   it('asks for a slider to be moved while nothing is put in', () => {
     outcome(P, 0)
-    expect(screen.getByText("Move a slider to see how much tax you'd save.")).toBeInTheDocument()
+    expect(screen.getByText('Adjust the sliders to see how much tax you can save.')).toBeInTheDocument()
   })
 
   it('asks for a slider to be moved to see the rebate kept, when a rebate covers the tax', () => {
     outcome({ ...P, parenthoodTaxRebateBalance: 50_000 }, 0)
-    expect(screen.getByText("Move a slider to see how much of the rebate you'd keep.")).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Adjust the sliders to see how much of your Parenthood Tax Rebate you can carry forward.',
+      ),
+    ).toBeInTheDocument()
   })
 
   it('says what is saved, per $1, and the tax after', () => {
     outcome(P, 10_000)
     // Chargeable income $94,600 falls to $84,600, all in the 11.5% band.
-    expect(screen.getByText('Putting in $10,000 saves $1,150.00: 11.5¢ back for every $1.')).toBeInTheDocument()
-    expect(screen.getByText('Your tax would be $3,879.00 instead of $5,029.00.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Contributing $10,000 saves you $1,150.00 in tax (11.5¢ back per $1).'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('Your estimated tax drops from $5,029.00 to $3,879.00.'),
+    ).toBeInTheDocument()
   })
 
   it('shows the cents of what is put in, when it has any', () => {
     outcome(P, 1_000.5)
-    expect(screen.getByText('Putting in $1,000.50 saves $115.06: 11.5¢ back for every $1.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Contributing $1,000.50 saves you $115.06 in tax (11.5¢ back per $1).'),
+    ).toBeInTheDocument()
   })
 
   it('names the extra donation when the tax it is compared with is the headline', () => {
     outcome(P, 23_300, 1_000)
-    expect(screen.getByText('Putting in $23,300 saves $2,175.50: 9.3¢ back for every $1.')).toBeInTheDocument()
     expect(
-      screen.getByText('With your extra donation, your tax would be $2,566.00 instead of $5,029.00.'),
+      screen.getByText('Contributing $23,300 saves you $2,175.50 in tax (9.3¢ back per $1).'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Including your extra donation, your estimated tax drops from $5,029.00 to $2,566.00.',
+      ),
     ).toBeInTheDocument()
   })
 
   it('says how much rebate is kept, when a rebate covers the tax', () => {
     outcome({ ...P, parenthoodTaxRebateBalance: 50_000 }, 10_000)
     expect(
-      screen.getByText('Putting in $10,000 keeps $1,150 of Parenthood Tax Rebate for later years.'),
+      screen.getByText(
+        'Contributing $10,000 leaves $1,150 more of your Parenthood Tax Rebate for future years.',
+      ),
     ).toBeInTheDocument()
   })
 

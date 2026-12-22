@@ -8,7 +8,7 @@ describe('ParentsList', () => {
     render(<SectionHarness Section={ParentsList} />)
     expect(
       screen.getByText(
-        "Parents, grandparents and in-laws living in Singapore, aged 55 or older with income of $8,000 or less in 2026. If they have a disability, age and income don't matter. If they don't live with you, you must have spent at least $2,000 supporting them. You can claim for up to 2.",
+        "For parents, grandparents, parents-in-law or grandparents-in-law living in Singapore, aged 55 or older with income of $8,000 or less in 2026. The age and income limits don't apply if they have a disability. If they don't live with you, you must have spent at least $2,000 supporting them. You can claim up to 2 dependants.",
       ),
     ).toBeInTheDocument()
   })

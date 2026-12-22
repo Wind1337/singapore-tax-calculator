@@ -120,7 +120,7 @@ describe('App plan', () => {
       expect(screen.queryByRole('slider', { name: 'SRS' })).not.toBeInTheDocument()
       expect(
         screen.getByText(
-          "Your reliefs are already at the $80,000 cap, so contributing more won't save tax this year.",
+          "You've already reached the $80,000 personal relief cap, so extra contributions won't reduce your tax this year.",
         ),
       ).toBeInTheDocument()
       expect(screen.getByText(/^Tax \$\d/)).toBeInTheDocument()

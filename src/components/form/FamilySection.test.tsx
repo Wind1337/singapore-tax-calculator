@@ -20,9 +20,9 @@ describe('FamilySection', () => {
     expect(screen.queryByRole('switch', { name: /grandparent/i })).not.toBeInTheDocument()
     await user.click(screen.getByRole('switch', { name: /working mother/i }))
 
-    const grandparent = screen.getByRole('switch', { name: /^A grandparent looks after my child/ })
+    const grandparent = screen.getByRole('switch', { name: /^Grandparent looks after your child/ })
     expect(grandparent).toHaveAccessibleDescription(
-      'Your child is 12 or under, and a parent or grandparent of you or your husband looks after them without working (or earning $8,000 or less).',
+      "Applies if your child is 12 or under and cared for by a parent, parent-in-law, grandparent or grandparent-in-law who isn't working (or earns $8,000 or less).",
     )
     const children = screen.getByRole('heading', { level: 3, name: 'Children' })
     const parents = screen.getByRole('heading', { level: 3, name: 'Parents and grandparents' })

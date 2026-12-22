@@ -34,7 +34,7 @@ describe('App', () => {
       'Your income',
       'Family',
       'Other reliefs',
-      'Already put in this year',
+      'Already contributed this year',
     ]) {
       expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument()
     }
@@ -44,7 +44,7 @@ describe('App', () => {
   it('shows only an out-of-scope message for a non-resident foreigner', async () => {
     const user = userEvent.setup()
     render(<App />)
-    const deadline = /^10 days left: .* count for YA2027/
+    const deadline = /^10 days left to .* for YA2027/
     expect(screen.getByText(deadline)).toBeInTheDocument()
     expect(screen.queryByText(/only for Singapore tax residents/i)).not.toBeInTheDocument()
 
@@ -104,7 +104,7 @@ describe('App', () => {
       expect(screen.getByLabelText(name)).toHaveValue('')
     }
     expect(screen.getByText('Enter your salary to see your tax.')).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: /reduce it with srs/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: /reduce your tax with srs/i })).not.toBeInTheDocument()
   })
 
   it('shows the tax sentence and the optimizer once there is income', async () => {
@@ -113,7 +113,7 @@ describe('App', () => {
     await enterIncome(user)
     expect(screen.getByText(/you'll pay about/i)).toBeInTheDocument()
     expect(
-      screen.getByRole('heading', { level: 2, name: /reduce it with srs/i }),
+      screen.getByRole('heading', { level: 2, name: /reduce your tax with srs/i }),
     ).toBeInTheDocument()
     expect(screen.getByRole('slider', { name: 'SRS' })).toBeInTheDocument()
   })
@@ -124,7 +124,9 @@ describe('App', () => {
     await enterIncome(user)
     setIntersecting(document.getElementById('tax-summary')!, false)
     expect(screen.getByRole('button', { name: 'See savings' })).toBeInTheDocument()
-    expect(screen.getByRole('contentinfo')).toHaveTextContent(/Sources: listed at the top of each file in src\/domain\/rules\//)
+    expect(screen.getByRole('contentinfo')).toHaveTextContent(
+      /Rule sources are listed at the top of each file under src\/domain\/rules\//,
+    )
   })
 
   it('hides the CPF sliders for a foreign tax resident', async () => {
@@ -152,16 +154,16 @@ describe('App colour scheme and trust', () => {
   it('offers the trust FAQ in the reference row even before any income is entered', async () => {
     const user = userEvent.setup()
     render(<App />)
-    expect(screen.queryByRole('button', { name: 'How we got this number' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'How your tax is calculated' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Why should I trust this with my numbers?' }))
-    expect(screen.getByText(/Close the tab and your numbers are gone\./)).toBeInTheDocument()
+    expect(screen.getByText(/everything clears when you close or refresh the page\./)).toBeInTheDocument()
   })
 
   it('keeps the trust FAQ with the other two reference accordions once there is income', async () => {
     const user = userEvent.setup()
     render(<App />)
     await enterIncome(user)
-    expect(screen.getByRole('button', { name: 'How we got this number' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'How your tax is calculated' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'SRS or CPF top-up?' })).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Why should I trust this with my numbers?' }),
