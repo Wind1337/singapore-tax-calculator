@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NumberInput } from '@mantine/core'
 import { roundToCents } from '@/domain/money'
-import { MAX_MONEY_AMOUNT } from './limits'
+import { MAX_MONEY_AMOUNT, MONEY_FIELD } from './limits'
 import classes from './MoneyInput.module.css'
 
 export interface MoneyInputProps {
@@ -52,6 +52,7 @@ export function MoneyInput({
   const [overLimit, setOverLimit] = useState<number | string | null>(null)
   return (
     <NumberInput
+      {...MONEY_FIELD}
       id={id}
       label={label}
       description={help}
@@ -65,20 +66,6 @@ export function MoneyInput({
         onChange(Math.min(amount, limit))
       }}
       onBlur={() => setOverLimit(null)}
-      prefix="$"
-      thousandSeparator=","
-      allowNegative={false}
-      allowLeadingZeros={false}
-      decimalScale={2}
-      hideControls
-      // The up and down arrow keys would step the amount (and clamp it to the limit), changing a
-      // figure the person only meant to look at.
-      withKeyboardEvents={false}
-      selectAllOnFocus
-      inputMode="decimal"
-      autoComplete="off"
-      max={MAX_MONEY_AMOUNT}
-      clampBehavior="strict"
       classNames={hideLabel ? { label: classes.hiddenLabel } : undefined}
     />
   )

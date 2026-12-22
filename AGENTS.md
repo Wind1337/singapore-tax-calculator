@@ -41,7 +41,7 @@ src/
     results.ts       Result types: TaxBreakdown, SavingsCurve, LeverCapacity
     money.ts         roundToCents; months.ts and deep-freeze.ts are small helpers
   components/      React UI
-    form/            The five input sections and their fields (limits.ts: the one cap on a dollar field)
+    form/            The five input sections and their fields (limits.ts: the cap and settings of a dollar field)
     optimizer/       Savings chart, sliders, suggestion controls, donation lever, trade-off panel, plan.ts
     results/         Tax sentence, breakdown table, bottom tax bar
     (top level)      Footer, ThemeToggle, TrustFaq, YearControl, FramedNotice (shown instead of the app in a frame)

@@ -1,5 +1,5 @@
 import { NumberInput } from '@mantine/core'
-import { MAX_MONEY_AMOUNT } from './limits'
+import { MAX_MONEY_AMOUNT, MONEY_FIELD } from './limits'
 
 export interface OptionalMoneyInputProps {
   id: string
@@ -25,6 +25,7 @@ export function OptionalMoneyInput({
 }: OptionalMoneyInputProps) {
   return (
     <NumberInput
+      {...MONEY_FIELD}
       id={id}
       label={label}
       description={help}
@@ -38,20 +39,6 @@ export function OptionalMoneyInput({
             : Math.min(Math.max(0, amount), MAX_MONEY_AMOUNT),
         )
       }}
-      prefix="$"
-      thousandSeparator=","
-      allowNegative={false}
-      allowLeadingZeros={false}
-      decimalScale={2}
-      max={MAX_MONEY_AMOUNT}
-      clampBehavior="strict"
-      hideControls
-      // The up and down arrow keys would step the amount (and clamp it to the limit), changing a
-      // figure the person only meant to look at.
-      withKeyboardEvents={false}
-      selectAllOnFocus
-      inputMode="decimal"
-      autoComplete="off"
     />
   )
 }
