@@ -84,42 +84,16 @@ describe.each(SUPPORTED_YEARS)('YA%i rules', (ya) => {
   })
 })
 
-describe('YA2028 specifics', () => {
-  const rules = getRules(2028)
-
-  it('uses the 2027 CPF ceiling and rates', () => {
-    expect(rules.cpf.owCeilingMonthly).toBe(8000)
-    expect(rules.cpf.employeeRates.map((b) => b.rate)).toEqual([0.2, 0.19, 0.13, 0.075, 0.05])
-  })
-
-  it('has the 2027 full retirement sum', () => {
-    expect(rules.cpfTopUp.fullRetirementSum).toBe(228200)
-  })
-})
-
-describe('YA2027 specifics', () => {
-  const rules = getRules(2027)
-
-  it('uses the 2026 CPF ceiling and rates', () => {
-    expect(rules.cpf.owCeilingMonthly).toBe(8000)
-    expect(rules.cpf.employeeRates.map((b) => b.rate)).toEqual([0.2, 0.18, 0.125, 0.075, 0.05])
-  })
-
-  it('has the 2026 full retirement sum', () => {
-    expect(rules.cpfTopUp.fullRetirementSum).toBe(220400)
-  })
-})
-
-describe('YA2026 specifics', () => {
-  const rules = getRules(2026)
-
-  it('uses the 2025 CPF ceiling and rates', () => {
-    expect(rules.cpf.owCeilingMonthly).toBe(7400)
-    expect(rules.cpf.employeeRates.map((b) => b.rate)).toEqual([0.2, 0.17, 0.115, 0.075, 0.05])
-  })
-
-  it('has the 2025 full retirement sum', () => {
-    expect(rules.cpfTopUp.fullRetirementSum).toBe(213000)
+describe('what each year has of its own', () => {
+  it.each([
+    [2026, 7_400, [0.2, 0.17, 0.115, 0.075, 0.05], 213_000],
+    [2027, 8_000, [0.2, 0.18, 0.125, 0.075, 0.05], 220_400],
+    [2028, 8_000, [0.2, 0.19, 0.13, 0.075, 0.05], 228_200],
+  ] as const)('YA%i: CPF ceiling $%i, employee rates and Full Retirement Sum', (ya, ceiling, rates, frs) => {
+    const { cpf, cpfTopUp } = getRules(ya)
+    expect(cpf.owCeilingMonthly).toBe(ceiling)
+    expect(cpf.employeeRates.map((b) => b.rate)).toEqual(rates)
+    expect(cpfTopUp.fullRetirementSum).toBe(frs)
   })
 })
 
