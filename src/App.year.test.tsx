@@ -37,6 +37,9 @@ describe('App year of assessment', () => {
           'The 31 Dec 2026 deadline for YA2027 has passed. The savings below only show what you could have saved.',
         ),
       ).toBeInTheDocument()
+
+      await user.click(screen.getByRole('radio', { name: 'YA2028' }))
+      expect(screen.getByRole('radio', { name: 'YA2028' })).toBeChecked()
     })
 
     it("works out each year with that year's CPF rates", async () => {
