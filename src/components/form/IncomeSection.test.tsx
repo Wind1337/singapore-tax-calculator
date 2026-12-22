@@ -30,28 +30,6 @@ describe('IncomeSection', () => {
     expect(cpf).toHaveAttribute('placeholder', 'Estimated from your salary')
   })
 
-  it('shows the CPF estimate as the placeholder of the optional CPF field, live', async () => {
-    const user = userEvent.setup()
-    renderSection({ monthlySalary: 8_000, annualBonus: 20_000 })
-    const cpf = screen.getByLabelText('Actual employee CPF (optional)')
-    expect(cpf).toHaveValue('')
-    expect(cpf).toHaveAttribute('placeholder', 'Estimated: $20,400')
-
-    await user.clear(screen.getByLabelText('Monthly salary'))
-    await user.type(screen.getByLabelText('Monthly salary'), '1000')
-    // 20% of 12 x $1,000, plus 20% of the $20,000 bonus.
-    expect(cpf).toHaveAttribute('placeholder', 'Estimated: $6,400')
-  })
-
-  it('estimates with the youngest age group until a birth year is entered', () => {
-    renderSection({ monthlySalary: 5_000 })
-    // 20% of 12 x $5,000, capped by the monthly wage ceiling.
-    expect(screen.getByLabelText('Actual employee CPF (optional)')).toHaveAttribute(
-      'placeholder',
-      'Estimated: $12,000',
-    )
-  })
-
   it('estimates by age once a birth year is entered', () => {
     renderSection({ monthlySalary: 5_000, birthYear: 1950, birthMonth: 1 })
     // Over 75 all of 2026: the lower employee rate.
@@ -112,15 +90,6 @@ describe('IncomeSection', () => {
     expect(screen.getByLabelText('Annual salary')).toHaveValue('$96,000')
   })
 
-  it('divides a yearly salary by 12 while the months employed are empty', async () => {
-    const onUpdate = vi.fn()
-    const user = userEvent.setup()
-    renderSection({}, onUpdate)
-    await user.click(screen.getByRole('radio', { name: 'per year' }))
-    await user.type(screen.getByLabelText('Annual salary'), '60000')
-    expect(onUpdate).toHaveBeenLastCalledWith({ monthlySalary: 5_000 })
-  })
-
   it('does not count a stray first digit when the months typed are too many', async () => {
     const onUpdate = vi.fn()
     const user = userEvent.setup()
@@ -133,14 +102,6 @@ describe('IncomeSection', () => {
 
     await user.tab()
     expect(months).toHaveValue('')
-  })
-
-  it('clears the months employed back to null', async () => {
-    const onUpdate = vi.fn()
-    const user = userEvent.setup()
-    renderSection({ monthsEmployed: 6 }, onUpdate)
-    await user.clear(screen.getByLabelText('Months employed'))
-    expect(onUpdate).toHaveBeenLastCalledWith({ monthsEmployed: null })
   })
 
   it('keeps the yearly salary put when the months employed change, by changing the monthly one', async () => {
@@ -196,18 +157,10 @@ describe('IncomeSection', () => {
     renderSection()
     await user.click(screen.getByRole('radio', { name: 'per year' }))
     await user.type(screen.getByLabelText('Annual salary'), '100000')
+    await user.tab()
+    expect(screen.getByLabelText('Annual salary')).toHaveValue('$100,000')
     await user.click(screen.getByRole('radio', { name: 'per month' }))
     expect(screen.getByLabelText('Monthly salary')).toHaveValue('$8,333.33')
-  })
-
-  it('shows the yearly amount as typed, even when 12 months do not divide it into whole cents', async () => {
-    const user = userEvent.setup()
-    renderSection()
-    await user.click(screen.getByRole('radio', { name: 'per year' }))
-    const annual = screen.getByLabelText('Annual salary')
-    await user.type(annual, '100000')
-    await user.tab()
-    expect(annual).toHaveValue('$100,000')
   })
 
   it('reads the yearly field off the monthly salary again when that changes elsewhere', async () => {

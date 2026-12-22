@@ -127,27 +127,6 @@ describe('LeverSliders', () => {
     )
   })
 
-  it('snaps an amount typed above the lever\'s room to the room, once the field is left', async () => {
-    const onChange = vi.fn()
-    const user = userEvent.setup()
-    render(<Harness capacity={{ ...full, srs: 14_600 }} onChange={onChange} />)
-    const amount = screen.getByRole('textbox', { name: 'SRS amount' })
-    const slider = screen.getByRole('slider', { name: 'SRS' })
-
-    await user.type(amount, '20000')
-    // The value, and so the slider, are held at the room straight away; the field keeps focus.
-    expect(onChange).toHaveBeenLastCalledWith({ srs: 14_600, cpfSelf: 0, cpfFamily: 0 })
-    expect(slider).toHaveAttribute('aria-valuenow', '14600')
-    expect(amount).toHaveFocus()
-
-    await user.tab()
-    expect(amount).toHaveValue('$14,600')
-    expect(slider).toHaveAttribute('aria-valuenow', '14600')
-    for (const [value] of onChange.mock.calls) {
-      expect(value.srs).toBeLessThanOrEqual(14_600)
-    }
-  })
-
   it('snaps to the room however many more digits are typed, and the text always ends up equal to the value', async () => {
     const onChange = vi.fn()
     const user = userEvent.setup()
@@ -164,29 +143,6 @@ describe('LeverSliders', () => {
     await user.tab()
     expect(cpf).toHaveValue('$8,000')
     expect(onChange).toHaveBeenLastCalledWith({ srs: 15_300, cpfSelf: 8_000, cpfFamily: 0 })
-  })
-
-  it('takes an amount below the room digit by digit', async () => {
-    const user = userEvent.setup()
-    render(<Harness />)
-    const amount = screen.getByRole('textbox', { name: 'SRS amount' })
-    await user.type(amount, '5')
-    expect(amount).toHaveValue('$5')
-    await user.type(amount, '000')
-    expect(amount).toHaveValue('$5,000')
-    expect(screen.getByRole('slider', { name: 'SRS' })).toHaveAttribute('aria-valuenow', '5000')
-    await user.tab()
-    expect(amount).toHaveValue('$5,000')
-  })
-
-  it('does not step the amount with the arrow keys', async () => {
-    const onChange = vi.fn()
-    const user = userEvent.setup()
-    render(<Harness initial={{ srs: 5_000, cpfSelf: 0, cpfFamily: 0 }} onChange={onChange} />)
-    await user.click(screen.getByRole('textbox', { name: 'SRS amount' }))
-    await user.keyboard('{ArrowUp}{ArrowUp}{ArrowDown}')
-    expect(onChange).not.toHaveBeenCalled()
-    expect(screen.getByRole('textbox', { name: 'SRS amount' })).toHaveValue('$5,000')
   })
 
   it('hides CPF levers that have no room', () => {

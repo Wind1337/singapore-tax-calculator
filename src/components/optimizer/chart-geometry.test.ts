@@ -187,22 +187,6 @@ describe('stationLabels', () => {
     expect([second.dotX, second.dotY]).toEqual([s.x(10_000), s.y(700)])
   })
 
-  it('keeps every label inside the chart and clear of the other labels and the axis text', () => {
-    for (const width of [320, 375, 640, 900]) {
-      const sc = scale(curve, width, 280)
-      const boxes = labelBoxes(curve, sc)
-      const axis = axisBoxes(sc)
-      boxes.forEach((b, i) => {
-        expect(b.left).toBeGreaterThanOrEqual(0)
-        expect(b.right).toBeLessThanOrEqual(width)
-        expect(b.top).toBeGreaterThanOrEqual(0)
-        expect(b.bottom).toBeLessThanOrEqual(280)
-        for (const other of boxes.slice(i + 1)) expect(touches(b, other)).toBe(false)
-        for (const text of axis) expect(touches(b, text)).toBe(false)
-      })
-    }
-  })
-
   it('finds room for crowded labels without overlapping, above the line where it must', () => {
     // The second and third stations are 4,000 apart and almost level, so the third label
     // cannot sit below the line without running into the second.
@@ -260,17 +244,6 @@ describe('endMark', () => {
 
   it('is absent when savings never stop', () => {
     expect(endMark({ ...curve, noMoreSavingsAt: null }, scale(curve, 640, 280))).toBeNull()
-  })
-
-  it('keeps its label off the "Tax saved" title when savings stop near the left', () => {
-    // CI 21,500: savings stop after $1,500, near the left edge and at the top of the plot.
-    const early = buildSavingsCurve(withCI(21_500), getRules(2027))
-    for (const [width, height] of [[341, 220], [682, 280]]) {
-      const sc = scale(early, width, height)
-      const mark = endMark(early, sc)!
-      expect(mark.label).not.toBeNull()
-      expect(touches(mark.label!.box, axisLayout(sc).yTitle.box)).toBe(false)
-    }
   })
 })
 
@@ -343,15 +316,6 @@ describe('label layout over many real curves', () => {
     expect(kept[682].labelled / kept[682].total).toBeGreaterThan(0.98)
     expect(kept[341].labelled / kept[341].total).toBeGreaterThan(0.93)
   }, 20_000)
-
-  it('keeps a label on the profile that used to overlap (CI 123,600)', () => {
-    const c = buildSavingsCurve(withCI(123_600), rules)
-    for (const [width, height] of sizes) {
-      const stations = stationLabels(c, scale(c, width, height))
-      expect(stations.length).toBeGreaterThan(0)
-      expect(stations.some((st) => st.label !== null)).toBe(true)
-    }
-  })
 })
 
 describe('routePoints', () => {

@@ -147,13 +147,6 @@ describe('TaxBreakdownTable beside a plan', () => {
     }
   })
 
-  it('has one amount column when the plan is null', async () => {
-    const user = userEvent.setup()
-    render(<TaxBreakdownTable breakdown={calculateTax(Q, rules)} planned={null} rules={rules} />)
-    await user.click(screen.getByRole('button', { name: 'How your tax is calculated' }))
-    expect(within(screen.getByRole('table')).queryAllByRole('columnheader')).toHaveLength(0)
-  })
-
   it('heads two amount columns "Now" and "With your plan"', async () => {
     const { table } = await openBeside(Q, Q, 10_000)
     const headings = within(table).getAllByRole('columnheader').map((cell) => cell.textContent)

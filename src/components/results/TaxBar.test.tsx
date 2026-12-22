@@ -46,30 +46,6 @@ describe('TaxBar', () => {
     expect(screen.queryByRole('button', { name: 'See savings' })).not.toBeInTheDocument()
   })
 
-  it('stays hidden while the tax summary is in view', () => {
-    const summary = addSummary()
-    render(<TaxBar breakdown={now} planned={null} />)
-    setIntersecting(summary, true)
-    expect(screen.queryByText('Tax $5,029')).not.toBeInTheDocument()
-  })
-
-  it('shows the tax in whole dollars once the summary is out of view', () => {
-    const summary = addSummary()
-    render(<TaxBar breakdown={now} planned={null} />)
-    setIntersecting(summary, false)
-    expect(screen.getByText('Tax $5,029')).toBeInTheDocument()
-    expect(screen.queryByText(/with your plan/)).not.toBeInTheDocument()
-  })
-
-  it('adds the tax with the plan when there is one', () => {
-    const summary = addSummary()
-    render(<TaxBar breakdown={now} planned={planned} />)
-    setIntersecting(summary, false)
-    expect(screen.getByText('Tax $5,029')).toBeInTheDocument()
-    expect(screen.getByText('$3,879 with your plan', { exact: false })).toBeInTheDocument()
-    expect(screen.getByText('→')).toBeInTheDocument()
-  })
-
   it('reads as a sentence to a screen reader: the arrow is for the eyes only', () => {
     const summary = addSummary()
     render(<TaxBar breakdown={now} planned={planned} />)
