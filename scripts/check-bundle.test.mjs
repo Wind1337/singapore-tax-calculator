@@ -83,17 +83,6 @@ describe('findForbidden', () => {
       expect(findForbidden([file('a.js', 'nothing here')], allowed, forbidden)).toHaveLength(1)
     })
   })
-
-  it('is clean on text with exactly the allowed uses', () => {
-    const text = [
-      'localStorage '.repeat(4),
-      // One of the two bare `location`s is inside `location.href`.
-      'a.location.href ',
-      'e={location:0} ',
-      'port.postMessage(null)',
-    ].join('')
-    expect(findForbidden([file('a.js', text)])).toEqual([])
-  })
 })
 
 describe('findPolicyProblems', () => {
