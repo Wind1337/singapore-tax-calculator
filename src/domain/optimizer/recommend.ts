@@ -2,10 +2,17 @@ import { roundToCents } from '../money'
 import type { LeverCapacity, SavingsCurve } from '../results'
 import type { LeverValues } from './levers'
 
+/**
+ * Just above a band edge the best rate lasts only a few dollars. A first stretch shorter than this (in
+ * SGD) is not worth a suggestion of its own, so `best-rate` goes on to the end of the next one.
+ */
+const SHORTEST_STRETCH = 100
+
 export interface RecommendOptions {
   /**
    * `most-saved`: put in as much as still lowers the tax. `best-rate`: stop where the saving per
-   * dollar first drops (the end of the curve's first segment).
+   * dollar first drops (the end of the curve's first segment, or of the next one that saves tax when
+   * the first is under `SHORTEST_STRETCH`).
    */
   goal: 'most-saved' | 'best-rate'
   /** Which of your own levers to fill first. */
@@ -46,6 +53,7 @@ export function recommendContributions(
 /** Total contribution the goal aims for, before the levers' room is taken into account. */
 function target(curve: SavingsCurve, goal: RecommendOptions['goal']): number {
   if (goal === 'most-saved') return curve.noMoreSavingsAt ?? curve.maxContribution
-  const first = curve.segments[0]
-  return first !== undefined && first.savingPerDollar > 0 ? first.to : 0
+  const saving = curve.segments.filter((segment) => segment.savingPerDollar > 0)
+  const stretch = saving.find((segment) => segment.to >= SHORTEST_STRETCH) ?? saving.at(-1)
+  return stretch?.to ?? 0
 }

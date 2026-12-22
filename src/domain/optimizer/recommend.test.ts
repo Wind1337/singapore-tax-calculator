@@ -79,6 +79,23 @@ describe('recommendContributions', () => {
     expect(recommend(capped, MOST_CPF)).toEqual({ srs: 0, cpfSelf: 0, cpfFamily: 0 })
   })
 
+  describe('best rate when the first stretch is too short to act on', () => {
+    it('goes on to the end of the next one that saves tax', () => {
+      // CI $80,050: 11.5% lasts $50, then 7% down to $40,000, which is past the $23,300 of own room.
+      expect(recommend(withCI(80_050), BEST_CPF)).toEqual({ cpfSelf: 8_000, srs: 15_300, cpfFamily: 0 })
+      // CI $40,099.99: 7% lasts $99.99, then 3.5% for $10,000.
+      expect(recommend(withCI(40_099.99), BEST_SRS)).toEqual({ srs: 10_099.99, cpfSelf: 0, cpfFamily: 0 })
+    })
+
+    it('keeps a first stretch of $100 or more', () => {
+      expect(recommend(withCI(80_100), BEST_CPF)).toEqual({ cpfSelf: 100, srs: 0, cpfFamily: 0 })
+    })
+
+    it('keeps a short one when nothing after it saves tax', () => {
+      expect(recommend(withCI(20_050), BEST_CPF)).toEqual({ cpfSelf: 50, srs: 0, cpfFamily: 0 })
+    })
+  })
+
   it('stops at the relief cap headroom', () => {
     // $9,000 of relief fits under the cap; past it nothing more is saved.
     const p = withCI(100_000, { otherReliefs: 70_000 })
