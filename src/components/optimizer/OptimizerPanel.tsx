@@ -107,6 +107,7 @@ export function OptimizerPanel({
                 value={levers}
                 onChange={onLeversChange}
                 retirementLabel={retirementAccountName(profile, rules)}
+                rules={rules}
               />
               <LeverOutcome
                 total={total}

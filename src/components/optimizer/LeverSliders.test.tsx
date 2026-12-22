@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { LeverCapacity } from '@/domain/results'
+import { getRules } from '@/domain/rules'
 import { fireEvent, render, screen, userEvent, waitFor } from '@/test/render'
 import { LeverSliders } from './LeverSliders'
 import type { LeverValues } from './LeverSliders'
@@ -31,6 +32,7 @@ function Harness({
       capacity={capacity}
       value={value}
       retirementLabel={retirementLabel}
+      rules={getRules(2027)}
       onChange={(next) => {
         onChange(next)
         setValue(next)
@@ -198,6 +200,15 @@ describe('LeverSliders', () => {
     render(<Harness capacity={{ ...full, srs: 0, total: 16_000 }} />)
     expect(screen.queryByRole('slider', { name: 'SRS' })).not.toBeInTheDocument()
     expect(screen.getByText('You have reached the SRS limit for this year.')).toBeInTheDocument()
+  })
+
+  it('says whose CPF counts as family beside the family slider', () => {
+    render(<Harness />)
+    expect(
+      screen.getByText(
+        "Up to $8,000 more this year. For your or your spouse's parents or grandparents, your spouse, or your siblings. A spouse or sibling must have had income of $8,000 or less in 2025, unless they have a disability.",
+      ),
+    ).toBeInTheDocument()
   })
 
   it('says why your own CPF slider is gone, and that MediSave still counts, at the Full Retirement Sum', () => {

@@ -1,7 +1,9 @@
 import { Slider, Text } from '@mantine/core'
 import { MoneyInput } from '@/components/form/MoneyInput'
+import { familyTopUpRule } from '@/components/form/family-top-up'
 import type { LeverValues } from '@/domain/optimizer/levers'
 import type { LeverCapacity } from '@/domain/results'
+import type { YearRules } from '@/domain/rules'
 import { formatSGDAuto } from '@/lib/format'
 import classes from './LeverSliders.module.css'
 import { accountFullNote } from './retirement-account'
@@ -17,6 +19,7 @@ interface LeverSlidersProps {
   onChange: (value: LeverValues) => void
   /** "Special Account (SA)" or "Retirement Account (RA)", by the person's age. */
   retirementLabel: string
+  rules: YearRules
 }
 
 interface LeverRowProps {
@@ -73,7 +76,7 @@ function LeverRow({ id, name, max, value, help, onChange }: LeverRowProps) {
  * A slider and an amount field for each lever that still has room. CPF levers vanish at zero, with a
  * note when it is the Full Retirement Sum that leaves no room, as MediSave top-ups still count then.
  */
-export function LeverSliders({ capacity, value, onChange, retirementLabel }: LeverSlidersProps) {
+export function LeverSliders({ capacity, value, onChange, retirementLabel, rules }: LeverSlidersProps) {
   const set = (patch: Partial<LeverValues>) => onChange({ ...value, ...patch })
   const room = (max: number) => `Up to ${formatSGDAuto(max)} more this year.`
 
@@ -116,7 +119,7 @@ export function LeverSliders({ capacity, value, onChange, retirementLabel }: Lev
           name="CPF top-up (family)"
           max={capacity.cpfFamily}
           value={value.cpfFamily}
-          help={room(capacity.cpfFamily)}
+          help={`${room(capacity.cpfFamily)} For ${familyTopUpRule(rules)}`}
           onChange={(cpfFamily) => set({ cpfFamily })}
         />
       )}

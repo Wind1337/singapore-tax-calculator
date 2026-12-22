@@ -27,6 +27,13 @@ describe('AlreadyPutInSection', () => {
     )
   })
 
+  it('says whose CPF counts as family, and the income limit from the year before the top-up', () => {
+    render(<SectionHarness Section={AlreadyPutInSection} />)
+    expect(screen.getByLabelText('CPF top-up for family')).toHaveAccessibleDescription(
+      "Cash top-ups for your or your spouse's parents or grandparents, your spouse, or your siblings. A spouse or sibling must have had income of $8,000 or less in 2025, unless they have a disability.",
+    )
+  })
+
   it('explains the Full Retirement Sum room next to the SA balance', () => {
     render(<SectionHarness Section={AlreadyPutInSection} />)
     expect(screen.getByLabelText('Special Account (SA) balance')).toHaveAccessibleDescription(

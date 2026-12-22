@@ -2,6 +2,7 @@ import { hasRetirementAccount } from '@/domain/profile'
 import { formatSGD } from '@/lib/format'
 import { FormSection } from './FormSection'
 import { MoneyInput } from './MoneyInput'
+import { familyTopUpRule } from './family-top-up'
 import { OptionalMoneyInput } from './OptionalMoneyInput'
 import type { FormSectionProps } from './types'
 
@@ -32,7 +33,7 @@ export function AlreadyPutInSection({ profile, update, rules }: FormSectionProps
           <MoneyInput
             id="cpf-top-up-family"
             label="CPF top-up for family"
-            help="Cash top-ups to a family member's CPF account."
+            help={`Cash top-ups for ${familyTopUpRule(rules)}`}
             placeholder="e.g. 2,000"
             value={profile.cpfTopUpFamilySoFar}
             onChange={(cpfTopUpFamilySoFar) => update({ cpfTopUpFamilySoFar })}

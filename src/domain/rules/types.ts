@@ -39,7 +39,7 @@ export interface YearRules {
   donationMultiplier: number
   /** Years an unused donation deduction can be carried forward (help text: it is not modelled). */
   donationCarryForwardYears: number
-  /** Annual income limit in the spouse / child / parent / caregiver income tests (help text). */
+  /** Annual income limit in the spouse / child / parent / caregiver / family top-up income tests (help text). */
   dependantIncomeLimit: number
   earnedIncomeRelief: AgeBandAmount[]
   spouseRelief: { normal: number; disabled: number }
