@@ -133,6 +133,6 @@ describe('SuggestionControls layout', () => {
 
   it('has no family note for a foreigner, who has no family lever', () => {
     setup({ ...P, residency: 'foreigner' })
-    expect(screen.queryByText(/Family top-ups/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Family CPF top-ups/)).not.toBeInTheDocument()
   })
 })
