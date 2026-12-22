@@ -36,6 +36,8 @@ const REDUCED_CPF = 'Reduced CPF rates for wages under $750/month are not modell
 const CHILDREN_SC = 'Children are assumed to be Singapore Citizens (required for WMCR).'
 const CHILD_YEAR_MISSING = "Enter each child's birth year to include their relief."
 const AGE_UNKNOWN = 'Age not entered: we used the rates for the youngest age group.'
+const CPF_TOO_HIGH =
+  "The CPF you entered is more than an employee can pay on this income, so we counted $20,400. Enter your own share only, not your employer's."
 const child = { birthYear: 2020, eligible: true, disabled: false, qcrSharePct: 0 }
 
 /** Every number reachable from `value`, keyed by its path. */
@@ -177,6 +179,20 @@ describe('calculateTax', () => {
     it('says which age it assumed', () => {
       expect(result.assumptions).toContain(AGE_UNKNOWN)
     })
+  })
+
+  it("holds the CPF entered to what an employee can pay, so an employer's share gets no relief", () => {
+    // $10,000 a month: 37% of 12 x $8,000 is $35,520 for both shares, of which $19,200 is the employee's.
+    const p = { monthlySalary: 10_000, annualBonus: 0 }
+    const both = calculateTax(profile({ ...p, cpfOverride: 35_520 }), rules)
+    expect(both.employeeCpf).toBe(20_400)
+    // $120,000 - $1,000 - $20,400 = $98,600: $3,350 on $80,000 and 11.5% of $18,600.
+    expect(both.netTax).toBe(5_489)
+    expect(both.assumptions).toEqual([SALARY_ONLY, CPF_TOO_HIGH])
+
+    const own = calculateTax(profile({ ...p, cpfOverride: 19_200 }), rules)
+    expect(own.netTax).toBe(5_627)
+    expect(own.assumptions).toEqual([SALARY_ONLY])
   })
 
   it('treats months employed that are not entered as a full year', () => {

@@ -207,4 +207,11 @@ describe('IncomeSection', () => {
     await user.click(screen.getByRole('radio', { name: 'per year' }))
     expect(screen.getByLabelText('Annual salary')).toHaveValue('$60,000')
   })
+
+  it("asks for the person's own share of CPF, not their employer's", () => {
+    render(<SectionHarness Section={IncomeSection} />)
+    expect(screen.getByLabelText('Actual employee CPF (optional)')).toHaveAccessibleDescription(
+      "Your own share for the year, from your payslips, not your employer's. Leave blank and we'll estimate it.",
+    )
+  })
 })

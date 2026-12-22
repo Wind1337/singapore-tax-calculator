@@ -55,6 +55,15 @@ export function employeeCpfRate(
 }
 
 /**
+ * The most an employee can have paid in compulsory CPF on a year's `pay` (salary and bonus), whatever
+ * their age: the highest employee rate on pay up to the annual wage ceiling, in whole dollars.
+ */
+export function maxEmployeeCpf(pay: number, cpf: CpfRules): number {
+  const highestRate = Math.max(...cpf.employeeRates.map((band) => band.rate))
+  return floorToDollar(Math.min(pay, cpf.annualWageCeiling) * highestRate)
+}
+
+/**
  * Estimated employee CPF for `incomeYear`, employed from January for `monthsEmployed` months (a
  * full year when that is null).
  * Each month's salary is capped at the OW ceiling; the bonus is treated as paid in the last month employed

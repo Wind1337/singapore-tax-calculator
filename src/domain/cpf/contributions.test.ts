@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getRules } from '../rules'
-import { employeeCpfRate, estimateEmployeeCpf } from './contributions'
+import { employeeCpfRate, estimateEmployeeCpf, maxEmployeeCpf } from './contributions'
 
 const cpf2026 = getRules(2026).cpf
 const cpf2027 = getRules(2027).cpf
@@ -24,6 +24,19 @@ describe('employeeCpfRate', () => {
 
   it('uses the youngest band when the birth date is unknown', () => {
     expect(employeeCpfRate(cpf2027, null, 2026, 6)).toBe(0.2)
+  })
+})
+
+describe('maxEmployeeCpf', () => {
+  it('is the highest employee rate on the pay, up to the annual wage ceiling', () => {
+    expect(maxEmployeeCpf(60_000, cpf2027)).toBe(12_000)
+    expect(maxEmployeeCpf(102_000, cpf2027)).toBe(20_400)
+    expect(maxEmployeeCpf(500_000, cpf2027)).toBe(20_400)
+  })
+
+  it('is in whole dollars, as contributions are', () => {
+    // 20% of $73,476 is $14,695.20.
+    expect(maxEmployeeCpf(73_476, cpf2027)).toBe(14_695)
   })
 })
 

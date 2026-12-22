@@ -88,7 +88,7 @@ export function IncomeSection({ profile, update, rules }: FormSectionProps) {
         <OptionalMoneyInput
           id="employee-cpf"
           label="Actual employee CPF (optional)"
-          help="Your CPF contributions for the year, from your payslips. Leave blank and we'll estimate it."
+          help="Your own share for the year, from your payslips, not your employer's. Leave blank and we'll estimate it."
           placeholder={
             cpfEstimate > 0 ? `${formatSGD(cpfEstimate)}, our estimate` : "We'll estimate it from your salary"
           }

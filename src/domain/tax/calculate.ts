@@ -1,4 +1,4 @@
-import { estimateEmployeeCpf } from '../cpf/contributions'
+import { estimateEmployeeCpf, maxEmployeeCpf } from '../cpf/contributions'
 import { roundToCents } from '../money'
 import { MONTHS_IN_YEAR, monthsWorked } from '../months'
 import type { TaxProfile } from '../profile'
@@ -27,9 +27,13 @@ export function calculateTax(profile: TaxProfile, rules: YearRules, extraRelief 
   )
 
   const cpfIsEstimate = isCitizenPr && profile.cpfOverride === null
-  const employeeCpf = isCitizenPr
-    ? (profile.cpfOverride ?? estimateEmployeeCpf(profile, rules.cpf, rules.incomeYear).total)
-    : 0
+  // Only compulsory contributions are relieved, so an entry above what an employee can pay (one that
+  // takes in the employer's share, say) counts up to that, and the notes say so.
+  const employeeCpf = !isCitizenPr
+    ? 0
+    : profile.cpfOverride === null
+      ? estimateEmployeeCpf(profile, rules.cpf, rules.incomeYear).total
+      : Math.min(profile.cpfOverride, maxEmployeeCpf(employmentIncome, rules.cpf))
 
   const donationsDeduction = roundToCents(profile.donations * rules.donationMultiplier)
   const assessableIncome = roundToCents(Math.max(0, employmentIncome - donationsDeduction))
@@ -60,7 +64,14 @@ export function calculateTax(profile: TaxProfile, rules: YearRules, extraRelief 
     netTax,
     effectiveRate: employmentIncome > 0 ? netTax / employmentIncome : 0,
     marginalRate: marginalRate(chargeableIncome, rules.taxBrackets),
-    assumptions: assumptions({ profile, rules, cpfIsEstimate, employmentIncome, donationsDeduction }),
+    assumptions: assumptions({
+      profile,
+      rules,
+      cpfIsEstimate,
+      employeeCpf,
+      employmentIncome,
+      donationsDeduction,
+    }),
   }
 }
 
@@ -69,12 +80,16 @@ function assumptions({
   profile,
   rules,
   cpfIsEstimate,
+  employeeCpf,
   employmentIncome,
   donationsDeduction,
 }: {
   profile: TaxProfile
   rules: YearRules
-} & Pick<TaxBreakdown, 'cpfIsEstimate' | 'employmentIncome' | 'donationsDeduction'>): string[] {
+} & Pick<
+  TaxBreakdown,
+  'cpfIsEstimate' | 'employeeCpf' | 'employmentIncome' | 'donationsDeduction'
+>): string[] {
   const notes: string[] = []
   const hasIncome = employmentIncome > 0
   const carriedOver = carriedOverNote(rules)
@@ -97,6 +112,11 @@ function assumptions({
   if (cpfIsEstimate && hasIncome) {
     notes.push(
       "First- and second-year PRs pay lower CPF rates than we used. If that's you, enter your actual CPF.",
+    )
+  }
+  if (hasIncome && profile.residency === 'citizen-pr' && (profile.cpfOverride ?? 0) > employeeCpf) {
+    notes.push(
+      `The CPF you entered is more than an employee can pay on this income, so we counted $${employeeCpf.toLocaleString('en-SG')}. Enter your own share only, not your employer's.`,
     )
   }
   // Age sets the Earned Income Relief band (and the CPF rate), so it matters whenever there is income.

@@ -35,7 +35,7 @@ export interface TaxProfile {
   /** 1–12, counted from January; null until entered, which means the whole year. */
   monthsEmployed: number | null
   annualBonus: number
-  /** Employee CPF actually paid; null = estimate it. */
+  /** Employee CPF actually paid, which counts up to the most an employee can pay; null = estimate it. */
   cpfOverride: number | null
   spouse: { claim: boolean; disabled: boolean }
   isWorkingMother: boolean
