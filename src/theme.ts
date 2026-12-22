@@ -141,11 +141,16 @@ export const theme = createTheme({
   breakpoints: { xs: '36em', sm: '48em', md: '62em', lg: '64em', xl: '88em' },
   respectReducedMotion: true,
   focusRing: 'auto',
+  // Mantine's default is the plain arrow, even on buttons and links.
+  cursorType: 'pointer',
   components: {
     // Body and input text are 16 px (size md); help text is then 14 px.
     NumberInput: { defaultProps: { size: 'md' } },
     Select: { defaultProps: { size: 'md' } },
-    Switch: Switch.extend({ defaultProps: { size: 'md' }, classNames: { track: classes.switchTrack } }),
+    Switch: Switch.extend({
+      defaultProps: { size: 'md' },
+      classNames: { input: classes.switchInput, track: classes.switchTrack },
+    }),
     SegmentedControl: SegmentedControl.extend({
       defaultProps: { size: 'md', color: 'route' },
       classNames: {

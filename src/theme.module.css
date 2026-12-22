@@ -17,6 +17,11 @@ input:checked + .switchTrack {
   border-color: var(--sg-route);
 }
 
+/* Mantine's invisible input covers the whole row, label included, but gets no cursor of its own. */
+.switchInput {
+  cursor: var(--mantine-cursor-type);
+}
+
 .segmentedRoot {
   border: 1px solid var(--sg-edge);
 }
