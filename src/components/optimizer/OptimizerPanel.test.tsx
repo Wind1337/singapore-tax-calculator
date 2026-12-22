@@ -145,11 +145,11 @@ describe('OptimizerPanel', () => {
     ).toBeInTheDocument()
   })
 
-  it('explains when reliefs already bring the tax to $0', () => {
+  it('explains when the tax is already $0', () => {
     render(panel({ ...P, monthlySalary: 2_000, annualBonus: 0 }))
     expect(
       screen.getByText(
-        "Your reliefs already bring your tax to $0, so contributing more won't save tax this year.",
+        "Your tax is already $0, so contributing more won't save tax this year.",
       ),
     ).toBeInTheDocument()
     expect(screen.queryByRole('slider')).not.toBeInTheDocument()
@@ -163,7 +163,7 @@ describe('OptimizerPanel', () => {
         "Your Parenthood Tax Rebate covers this year's tax. Contributing won't lower this year's bill, but it keeps more of the rebate for later years.",
       ),
     ).toBeInTheDocument()
-    expect(screen.queryByText(/Your reliefs already bring/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Your tax is already/)).not.toBeInTheDocument()
     // A flat chart of $0 saved would say nothing, so there is none.
     expect(container.querySelector('svg')).toBeNull()
 
@@ -175,11 +175,11 @@ describe('OptimizerPanel', () => {
     expect(screen.queryByText(/saves \$/)).not.toBeInTheDocument()
   })
 
-  it('still says the reliefs bring the tax to $0 when there was no tax for a rebate to cover', () => {
+  it('still says the tax is already $0 when there was no tax for a rebate to cover', () => {
     render(panel({ ...P, monthlySalary: 2_000, annualBonus: 0, parenthoodTaxRebateBalance: 1_000 }))
     expect(
       screen.getByText(
-        "Your reliefs already bring your tax to $0, so contributing more won't save tax this year.",
+        "Your tax is already $0, so contributing more won't save tax this year.",
       ),
     ).toBeInTheDocument()
     expect(screen.queryByRole('slider')).not.toBeInTheDocument()
@@ -351,7 +351,7 @@ describe('OptimizerPanel', () => {
       expect(
         screen.getByText("With your extra donation, there's no tax left to reduce."),
       ).toBeInTheDocument()
-      expect(screen.queryByText(/Your reliefs already bring/)).not.toBeInTheDocument()
+      expect(screen.queryByText(/Your tax is already/)).not.toBeInTheDocument()
       expect(screen.queryByRole('slider')).not.toBeInTheDocument()
       expect(screen.getByText(/^Giving \$100,000 more saves \$5,029\.00 in tax/)).toBeInTheDocument()
     })

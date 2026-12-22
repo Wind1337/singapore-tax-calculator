@@ -14,7 +14,7 @@ function explanation(breakdown: TaxBreakdown): string {
   const rules = getRules(breakdown.ya)
   const zeroBandTop = rules.taxBrackets.find((band) => band.rate === 0)?.upTo
   if (breakdown.grossTax === 0 && zeroBandTop != null) {
-    return `${ya} Your reliefs already bring your taxable income below ${formatSGD(zeroBandTop)}.`
+    return `${ya} Your taxable income is ${formatSGD(zeroBandTop)} or less.`
   }
   const share = `${ya} That's ${formatPercent(breakdown.effectiveRate)} of your income;`
   // At the cap another dollar of relief saves nothing, whatever the rate on the next dollar of income.

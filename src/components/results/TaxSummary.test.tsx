@@ -76,13 +76,14 @@ describe('TaxSummary', () => {
     expect(screen.queryByText(/already at the/)).not.toBeInTheDocument()
   })
 
-  it('says the reliefs already bring the income into the 0% band when the tax before rebates is $0', () => {
+  it('says the taxable income is in the 0% band when the tax before rebates is $0, whatever brought it there', () => {
+    // $18,000 was under the band's top before any relief.
     renderSummary({ monthlySalary: 1_500 })
 
     expect(screen.getByText('$0.00')).toBeInTheDocument()
     expect(
       screen.getByText(
-        'in tax for YA2027. Your reliefs already bring your taxable income below $20,000.',
+        'in tax for YA2027. Your taxable income is $20,000 or less.',
       ),
     ).toBeInTheDocument()
     expect(screen.queryByText(/each extra \$1 of relief/)).not.toBeInTheDocument()

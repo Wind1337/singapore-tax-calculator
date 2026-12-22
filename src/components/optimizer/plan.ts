@@ -49,7 +49,7 @@ function nothingToSave(
   }
   if (baseline.netTax === 0) {
     if (baseline.parenthoodRebateUsed === 0) {
-      return "Your reliefs already bring your tax to $0, so contributing more won't save tax this year."
+      return "Your tax is already $0, so contributing more won't save tax this year."
     }
     // With a rebate covering the tax there is still rebate to keep, while more relief can count.
     return capacity.reliefCapHeadroom > 0
