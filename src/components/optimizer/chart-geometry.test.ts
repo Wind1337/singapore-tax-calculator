@@ -145,7 +145,7 @@ const CHROME_WIDTHS: { kind: 'label' | 'endLabel' | 'axis' | 'tick'; text: strin
   // 0.544 em at 13 px, the widest per character.
   { kind: 'endLabel', text: 'No more savings beyond $40,000', fontSize: 13, width: 212.16 },
   { kind: 'axis', text: 'Tax saved', fontSize: 12, width: 54.5 },
-  { kind: 'axis', text: 'Total you put in', fontSize: 12, width: 83.52 },
+  { kind: 'axis', text: 'Contribution', fontSize: 12, width: 72.45 },
   { kind: 'tick', text: '$0', fontSize: 12, width: 14.96 },
   { kind: 'tick', text: '$100', fontSize: 12, width: 29.36 },
 ]
