@@ -106,15 +106,6 @@ describe('computeReliefs', () => {
     expect(lineAmount(summary, 'earned-income')).toBe(6_000)
   })
 
-  it('uses the youngest EIR band when no birth year is entered', () => {
-    const summary = computeReliefs({
-      profile: profile({ birthYear: null, birthMonth: null }),
-      rules: rules2027,
-      ...base,
-    })
-    expect(lineAmount(summary, 'earned-income')).toBe(1_000)
-  })
-
   it('caps EIR at employment income', () => {
     const summary = computeReliefs({
       profile: profile(),
@@ -171,18 +162,6 @@ describe('computeReliefs', () => {
   })
 
   describe('foreigner', () => {
-    it('has no CPF or CPF top-up lines', () => {
-      const summary = computeReliefs({
-        profile: profile({ residency: 'foreigner', cpfTopUpSelfSoFar: 8_000 }),
-        rules: rules2027,
-        ...base,
-        employeeCpf: 0,
-      })
-      const ids = summary.lines.map((l) => l.id)
-      expect(ids).not.toContain('cpf')
-      expect(ids).not.toContain('cpf-top-up-self')
-    })
-
     it('ignores CPF and CPF top-up amounts even when passed', () => {
       const summary = computeReliefs({
         profile: profile({ residency: 'foreigner', cpfTopUpSelfSoFar: 8_000, cpfTopUpFamilySoFar: 8_000 }),

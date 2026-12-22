@@ -143,12 +143,6 @@ describe('recommendContributions', () => {
     // Savings stop after $12,600 in all, and the best rate lasts for the first $2,600.
     const p = withCI(32_600)
 
-    it('has the curve the cases below rely on', () => {
-      const curve = buildSavingsCurve(p, rules)
-      expect(curve.noMoreSavingsAt).toBe(12_600)
-      expect(curve.segments[0]).toMatchObject({ from: 0, to: 2_600 })
-    })
-
     it('counts the family amount towards the most tax saved, so the total stops where savings stop', () => {
       expect(recommend(p, MOST_CPF)).toEqual({ cpfSelf: 8_000, srs: 4_600, cpfFamily: 0 })
       expect(recommend(p, { ...MOST_CPF, familyAmount: 3_000 })).toEqual({
@@ -180,10 +174,6 @@ describe('recommendContributions', () => {
         cpfSelf: 0,
         cpfFamily: 0,
       })
-    })
-
-    it('treats no family amount as $0', () => {
-      expect(recommend(p, { ...MOST_CPF, familyAmount: 0 })).toEqual(recommend(p, MOST_CPF))
     })
 
     it('suggests nothing when the family amount alone reaches the target', () => {

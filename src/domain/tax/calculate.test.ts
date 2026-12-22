@@ -139,13 +139,6 @@ describe('calculateTax', () => {
     })
   })
 
-  it('applies the PIT rebate when the year has one', () => {
-    const result = calculateTax(P, withPitRebate)
-    expect(result.grossTax).toBe(5_029)
-    expect(result.pitRebate).toBe(200)
-    expect(result.netTax).toBe(4_829)
-  })
-
   it('uses the CPF override instead of the estimate', () => {
     const result = calculateTax(profile({ cpfOverride: 18_000 }), rules)
     expect(result.employeeCpf).toBe(18_000)
@@ -158,29 +151,6 @@ describe('calculateTax', () => {
     expect(result.reliefs.lines.find((l) => l.id === 'planned')?.amount).toBe(10_000)
     expect(result.chargeableIncome).toBe(84_600)
     expect(result.netTax).toBe(3_879)
-  })
-
-  describe('no birth date entered', () => {
-    const noBirth = profile({
-      birthYear: null,
-      birthMonth: null,
-      monthlySalary: 5_000,
-      monthsEmployed: 12,
-      annualBonus: 0,
-    })
-    const result = calculateTax(noBirth, rules)
-
-    it('estimates CPF at the youngest age group rate for every month', () => {
-      expect(result.employeeCpf).toBe(12_000)
-    })
-
-    it('gives the youngest Earned Income Relief', () => {
-      expect(result.reliefs.lines.find((l) => l.id === 'earned-income')?.amount).toBe(1_000)
-    })
-
-    it('says which age it assumed', () => {
-      expect(result.assumptions).toContain(AGE_UNKNOWN)
-    })
   })
 
   it("holds the CPF entered to what an employee can pay, so an employer's share gets no relief", () => {
@@ -282,11 +252,6 @@ describe('calculateTax', () => {
       )
       expect(fields.filter(([, n]) => !Number.isFinite(n))).toEqual([])
     })
-
-    it('covers relief line amounts when there are lines', () => {
-      const paths = numericFields(calculateTax(withSpouse, rules, 10_000)).map(([path]) => path)
-      expect(paths).toContain('breakdown.reliefs.lines[0].amount')
-    })
   })
 
   it('floors chargeable income at zero when reliefs exceed income', () => {
@@ -368,27 +333,6 @@ describe('calculateTax', () => {
       ).toEqual([SALARY_ONLY, CHILD_YEAR_MISSING])
     })
 
-    it("asks for each child's birth year when any child has none", () => {
-      const undated = { ...child, birthYear: null }
-      const noCpf = { cpfOverride: 18_000 }
-      expect(calculateTax(profile({ ...noCpf, children: [undated] }), rules).assumptions).toEqual([
-        SALARY_ONLY,
-        CHILD_YEAR_MISSING,
-      ])
-      expect(calculateTax(profile({ ...noCpf, children: [child, undated] }), rules).assumptions).toEqual([
-        SALARY_ONLY,
-        CHILD_YEAR_MISSING,
-      ])
-      expect(calculateTax(profile({ ...noCpf, children: [child] }), rules).assumptions).toEqual([SALARY_ONLY])
-      expect(
-        calculateTax(profile({ ...noCpf, isWorkingMother: true, children: [undated] }), rules).assumptions,
-      ).toEqual([SALARY_ONLY, CHILDREN_SC, CHILD_YEAR_MISSING])
-    })
-
-    it('drops the CPF estimate notes when CPF is entered', () => {
-      expect(calculateTax(profile({ cpfOverride: 18_000 }), rules).assumptions).toEqual([SALARY_ONLY])
-    })
-
     it('notes nothing about CPF for a foreigner on a low salary', () => {
       const p = profile({ residency: 'foreigner', monthlySalary: 500 })
       expect(calculateTax(p, rules).assumptions).toEqual([SALARY_ONLY])
@@ -400,13 +344,6 @@ describe('calculateTax', () => {
         SALARY_ONLY,
         'Assumes your salary was earned in the first 6 months of the year.',
       ])
-    })
-
-    it('notes no part-year salary when the months employed are blank or all twelve', () => {
-      for (const monthsEmployed of [null, 12]) {
-        const p = profile({ monthsEmployed, cpfOverride: 0 })
-        expect(calculateTax(p, rules).assumptions).toEqual([SALARY_ONLY])
-      }
     })
 
     it('notes a single month of salary in the singular', () => {

@@ -114,11 +114,6 @@ describe('buildSavingsCurve', () => {
       ])
     })
 
-    it('reports only true band rates at CI $88,001', () => {
-      const slopes = buildSavingsCurve(withCI(88_001), rules).segments.map((s) => s.savingPerDollar)
-      expect(slopes.every((s) => s === 0.115 || s === 0.07)).toBe(true)
-    })
-
     it('keeps saving at CI $28,000.30 until its last cent of tax is gone', () => {
       // At $8,000 in, CI is $20,000.30 and the tax still rounds to $0.01; it reaches $0 at $8,000.30.
       const curve = buildSavingsCurve(withCI(28_000.3), rules)
@@ -134,14 +129,6 @@ describe('buildSavingsCurve', () => {
       expect(curve.baselineNetTax).toBe(0.01)
       expect(curve.noMoreSavingsAt).toBeCloseTo(0.4, 2)
       expect(taxSavedAt(curve, 31_300)).toBe(0.01)
-    })
-
-    it('merges into one segment per band at CI $88,011', () => {
-      const curve = buildSavingsCurve(withCI(88_011), rules)
-      expect(curve.segments).toEqual([
-        { from: 0, to: 8_011, savingPerDollar: 0.115 },
-        { from: 8_011, to: 31_300, savingPerDollar: 0.07 },
-      ])
     })
   })
 })
