@@ -38,6 +38,14 @@ describe('getLeverCapacity', () => {
     expect(capacity({ srsSoFar: 20_000 }).srs).toBe(0)
   })
 
+  it('leaves no CPF top-up room, and never less than none, once top-ups pass the cap', () => {
+    expect(capacity({ cpfTopUpSelfSoFar: 9_000, cpfTopUpFamilySoFar: 9_000 })).toMatchObject({
+      cpfSelf: 0,
+      cpfFamily: 0,
+      total: 15_300,
+    })
+  })
+
   it('limits own CPF top-up to the room left below the Full Retirement Sum', () => {
     const lv = capacity({ retirementBalance: 216_400 })
     expect(lv.cpfSelf).toBe(4_000)
