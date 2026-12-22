@@ -121,6 +121,20 @@ describe('IncomeSection', () => {
     expect(onUpdate).toHaveBeenLastCalledWith({ monthlySalary: 5_000 })
   })
 
+  it('does not count a stray first digit when the months typed are too many', async () => {
+    const onUpdate = vi.fn()
+    const user = userEvent.setup()
+    renderSection({ monthlySalary: 5_000 }, onUpdate)
+    const months = screen.getByLabelText('Months employed')
+    await user.type(months, '24')
+    // "2" was a fine number of months on the way; 24 is not, so it is a full year again at once.
+    expect(onUpdate).toHaveBeenLastCalledWith({ monthsEmployed: null })
+    expect(months).toHaveValue('24')
+
+    await user.tab()
+    expect(months).toHaveValue('')
+  })
+
   it('clears the months employed back to null', async () => {
     const onUpdate = vi.fn()
     const user = userEvent.setup()
