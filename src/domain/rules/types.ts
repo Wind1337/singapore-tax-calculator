@@ -10,6 +10,8 @@ export interface TaxBracket {
 export interface AgeBandAmount {
   minAge: number
   amount: number
+  /** The amount for a person with a disability, in place of `amount` (help text). */
+  disabledAmount: number
 }
 
 /**

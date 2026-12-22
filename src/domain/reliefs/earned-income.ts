@@ -1,12 +1,22 @@
-import type { YearRules } from '../rules/types'
+import type { AgeBandAmount, YearRules } from '../rules/types'
 
-/**
- * Earned Income Relief: the amount for the age band (last band with `minAge <= age`; the youngest
- * band when the age is unknown), capped at earned income.
- */
+/** The age band: the last one with `minAge <= age`; the youngest when the age is unknown. */
+function bandFor(age: number | null, rules: YearRules): AgeBandAmount | undefined {
+  return age === null ? rules.earnedIncomeRelief[0] : rules.earnedIncomeRelief.findLast((b) => b.minAge <= age)
+}
+
+/** Earned Income Relief: the amount for the age band, capped at earned income. */
 export function earnedIncomeRelief(age: number | null, earnedIncome: number, rules: YearRules): number {
-  const band =
-    age === null ? rules.earnedIncomeRelief[0] : rules.earnedIncomeRelief.findLast((b) => b.minAge <= age)
+  const band = bandFor(age, rules)
   if (band === undefined) return 0
   return Math.max(0, Math.min(band.amount, earnedIncome))
+}
+
+/**
+ * How much more Earned Income Relief a person with a disability gets at this age. The calculation
+ * does not ask about that, so the form says how much to add under other reliefs.
+ */
+export function disabilityExtra(age: number | null, rules: YearRules): number {
+  const band = bandFor(age, rules)
+  return band === undefined ? 0 : band.disabledAmount - band.amount
 }

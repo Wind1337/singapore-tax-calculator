@@ -1,3 +1,6 @@
+import { ageAtEndOfIncomeYear } from '@/domain/profile'
+import { disabilityExtra } from '@/domain/reliefs/earned-income'
+import { formatSGD } from '@/lib/format'
 import { FormSection } from './FormSection'
 import { MoneyInput } from './MoneyInput'
 import type { FormSectionProps } from './types'
@@ -8,7 +11,7 @@ export function OtherReliefsSection({ profile, update, rules }: FormSectionProps
       <MoneyInput
         id="other-reliefs-amount"
         label="Other reliefs"
-        help="Reliefs this page doesn't cover, such as Life Insurance Relief or Sibling Relief (Disability). Don't include reliefs already handled above, or SRS and CPF top-ups."
+        help={`Reliefs this page doesn't cover, such as Life Insurance Relief or Sibling Relief (Disability). Don't include reliefs already handled above, or SRS and CPF top-ups. If you have a disability, your Earned Income Relief is higher: add ${formatSGD(disabilityExtra(ageAtEndOfIncomeYear(profile, rules), rules))} here.`}
         placeholder="e.g. 2,000"
         value={profile.otherReliefs}
         onChange={(otherReliefs) => update({ otherReliefs })}

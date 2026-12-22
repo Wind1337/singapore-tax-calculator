@@ -42,9 +42,9 @@ export const ya2026: YearRules = {
   donationCarryForwardYears: 5,
   dependantIncomeLimit: 8_000,
   earnedIncomeRelief: [
-    { minAge: 0, amount: 1_000 },
-    { minAge: 55, amount: 6_000 },
-    { minAge: 60, amount: 8_000 },
+    { minAge: 0, amount: 1_000, disabledAmount: 4_000 },
+    { minAge: 55, amount: 6_000, disabledAmount: 10_000 },
+    { minAge: 60, amount: 8_000, disabledAmount: 12_000 },
   ],
   spouseRelief: { normal: 2_000, disabled: 5_500 },
   childRelief: {

@@ -37,7 +37,7 @@ describe('AlreadyPutInSection', () => {
   it('explains the Full Retirement Sum room next to the SA balance', () => {
     render(<SectionHarness Section={AlreadyPutInSection} />)
     expect(screen.getByLabelText('Special Account (SA) balance')).toHaveAccessibleDescription(
-      'Optional. Top-ups only get tax relief until your SA balance reaches the Full Retirement Sum ($220,400). Enter your current balance to see how much room is left.',
+      'Optional. Top-ups only get tax relief until your SA balance reaches the Full Retirement Sum ($220,400). Enter your current balance, plus any SA money invested through CPFIS, to see how much room is left.',
     )
   })
 
@@ -50,7 +50,7 @@ describe('AlreadyPutInSection', () => {
       />,
     )
     expect(screen.getByLabelText('Retirement Account (RA) balance')).toHaveAccessibleDescription(
-      /until your RA balance reaches the Full Retirement Sum \(\$213,000\)/,
+      'Optional. Top-ups only get tax relief until your RA balance reaches the Full Retirement Sum ($213,000). Enter your current balance to see how much room is left.',
     )
   })
 })

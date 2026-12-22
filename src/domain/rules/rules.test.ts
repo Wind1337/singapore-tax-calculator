@@ -173,6 +173,7 @@ describe('rules shared by every year', () => {
         parent: 750,
       })
       expect(rules.earnedIncomeRelief.map((b) => b.amount)).toEqual([1000, 6000, 8000])
+      expect(rules.earnedIncomeRelief.map((b) => b.disabledAmount)).toEqual([4000, 10000, 12000])
     })
 
     it('pins the retirement trade-off facts, with the SRS retirement age set by first contribution date', () => {
