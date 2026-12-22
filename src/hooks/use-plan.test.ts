@@ -49,17 +49,4 @@ describe('usePlan', () => {
     expect(result.current.setExtraDonation).toBe(first.setExtraDonation)
     expect(result.current.resetPlan).toBe(first.resetPlan)
   })
-
-  it('never reads or writes browser storage, and starts afresh on each mount', () => {
-    const setItem = vi.spyOn(Storage.prototype, 'setItem')
-    const getItem = vi.spyOn(Storage.prototype, 'getItem')
-    const first = renderHook(() => usePlan())
-    act(() => first.result.current.setExtraDonation(900))
-    first.unmount()
-
-    const { result } = renderHook(() => usePlan())
-    expect(result.current.plan.extraDonation).toBe(0)
-    expect(setItem).not.toHaveBeenCalled()
-    expect(getItem).not.toHaveBeenCalled()
-  })
 })

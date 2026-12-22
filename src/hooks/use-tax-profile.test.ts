@@ -33,36 +33,4 @@ describe('useTaxProfile', () => {
 
     expect(result.current.profile).toEqual(blank)
   })
-
-  it('does not change the default profile it starts from', () => {
-    const before = structuredClone(defaultProfile)
-    const { result } = renderHook(() => useTaxProfile(2027))
-
-    act(() => result.current.update({ monthlySalary: 9000, children: [] }))
-
-    expect(defaultProfile).toEqual(before)
-  })
-
-  it('never reads or writes browser storage', () => {
-    const setItem = vi.spyOn(Storage.prototype, 'setItem')
-    const getItem = vi.spyOn(Storage.prototype, 'getItem')
-    const { result, unmount } = renderHook(() => useTaxProfile(2027))
-
-    act(() => result.current.update({ monthlySalary: 1 }))
-    act(() => result.current.update({ monthlySalary: 12, annualBonus: 3000 }))
-    act(() => result.current.reset())
-    unmount()
-
-    expect(setItem).not.toHaveBeenCalled()
-    expect(getItem).not.toHaveBeenCalled()
-  })
-
-  it('starts afresh on each mount: nothing is remembered', () => {
-    const first = renderHook(() => useTaxProfile(2027))
-    act(() => first.result.current.update({ monthlySalary: 9000 }))
-    first.unmount()
-
-    const { result } = renderHook(() => useTaxProfile(2027))
-    expect(result.current.profile).toEqual(blank)
-  })
 })

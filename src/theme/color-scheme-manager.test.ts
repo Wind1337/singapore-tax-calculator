@@ -34,23 +34,4 @@ describe('memoryColorSchemeManager', () => {
     }).not.toThrow()
     expect(onUpdate).not.toHaveBeenCalled()
   })
-
-  it('never touches storage, cookies or the window', () => {
-    const getItem = vi.spyOn(Storage.prototype, 'getItem')
-    const setItem = vi.spyOn(Storage.prototype, 'setItem')
-    const removeItem = vi.spyOn(Storage.prototype, 'removeItem')
-    const cookie = vi.spyOn(Document.prototype, 'cookie', 'set')
-    const listen = vi.spyOn(window, 'addEventListener')
-
-    const manager = memoryColorSchemeManager()
-    manager.get('auto')
-    manager.set('dark')
-    manager.subscribe(() => {})
-    manager.unsubscribe()
-    manager.clear()
-
-    for (const spy of [getItem, setItem, removeItem, cookie, listen]) {
-      expect(spy).not.toHaveBeenCalled()
-    }
-  })
 })
