@@ -48,10 +48,13 @@ function nothingToSave(
       : "No contribution room left this year: you've reached the SRS limit."
   }
   if (baseline.netTax === 0) {
-    // With a rebate covering the tax there is still something to keep; without one there is nothing.
-    return baseline.parenthoodRebateUsed > 0
+    if (baseline.parenthoodRebateUsed === 0) {
+      return "Your reliefs already bring your tax to $0, so contributing more won't save tax this year."
+    }
+    // With a rebate covering the tax there is still rebate to keep, while more relief can count.
+    return capacity.reliefCapHeadroom > 0
       ? null
-      : "Your reliefs already bring your tax to $0, so contributing more won't save tax this year."
+      : `Your Parenthood Tax Rebate covers this year's tax, and your reliefs are already at the ${formatSGD(rules.reliefCap)} cap, so contributing more won't keep any more of the rebate.`
   }
   const maxSaved = Math.max(...curve.points.map((point) => point.taxSaved))
   if (maxSaved === 0) {

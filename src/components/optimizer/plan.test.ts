@@ -123,6 +123,15 @@ describe('planBasis', () => {
     )
   })
 
+  it('does not promise more rebate when a rebate covers the tax but the reliefs are at the cap', () => {
+    // $116,000 less the $80,000 cap is taxed $410, which the rebate covers; no top-up can lower it.
+    const rebateAtCap = { ...Q, otherReliefs: 60_000, parenthoodTaxRebateBalance: 10_000 }
+    expect(say(rebateAtCap)).toBe(
+      "Your Parenthood Tax Rebate covers this year's tax, and your reliefs are already at the $80,000 cap, so contributing more won't keep any more of the rebate.",
+    )
+    expect(say({ ...rebateAtCap, otherReliefs: 50_000 })).toBeNull()
+  })
+
   it('names the limits when no room is left', () => {
     const full = {
       ...Q,
