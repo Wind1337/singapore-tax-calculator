@@ -196,14 +196,15 @@ describe('estimateEmployeeCpf', () => {
   })
 
   it('does not lose a dollar to float noise when the exact share is a whole dollar', () => {
-    // Born 1963-06: aged 60–65 throughout 2026, so 12.5%. AW ceiling = 102,000 − 10 × 3,646.40 = 65,536
-    // and 65,536 × 12.5% = 8,192 exactly, but summing the 10 months in floats lands just below it.
+    // Born 1963-06: aged 60–65 throughout 2026, so 12.5%. AW ceiling = 102,000 − 11 × 1,367.20 = 86,960.80,
+    // and 12.5% of the last month's 88,328 is 11,041 exactly, but summing the 11 months in floats lands just
+    // below it.
     expect(
       estimateEmployeeCpf(
-        { monthlySalary: 3_646.4, monthsEmployed: 10, annualBonus: 100_000, birthYear: 1963, birthMonth: 6 },
+        { monthlySalary: 1_367.2, monthsEmployed: 11, annualBonus: 100_000, birthYear: 1963, birthMonth: 6 },
         cpf2027,
         incomeYear2027,
       ),
-    ).toEqual({ ordinary: 4_550, additional: 8_192, total: 12_742 })
+    ).toEqual({ ordinary: 1_870, additional: 10_871, total: 12_741 })
   })
 })
