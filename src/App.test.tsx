@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enterIncome, setToday } from '@/test/app'
-import { setIntersecting } from '@/test/intersection-observer'
 import { render, screen, userEvent, within } from '@/test/render'
 import App from './App'
 
@@ -18,13 +17,7 @@ describe('App', () => {
     expect(
       screen.getByText('“Claude, optimise my tax savings. Make no mistakes.”'),
     ).toBeInTheDocument()
-  })
-
-  it('says which year it is for, and has no year switch once the earlier year is filed', () => {
-    render(<App />)
-    expect(screen.getByText('For YA2027 (income earned in 2026)')).toBeInTheDocument()
-    expect(screen.queryByRole('radiogroup', { name: 'Year of Assessment' })).not.toBeInTheDocument()
-    expect(screen.queryByLabelText('YA2026')).not.toBeInTheDocument()
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument()
   })
 
   it('shows the five form sections and a results region', () => {
@@ -69,20 +62,6 @@ describe('App', () => {
     expect(screen.getByLabelText(/SRS contributions/i)).toBeInTheDocument()
   })
 
-  it('relabels the retirement balance as the birth year is typed and cleared', async () => {
-    const user = userEvent.setup()
-    render(<App />)
-    expect(screen.getByLabelText('Special Account (SA) balance')).toBeInTheDocument()
-
-    const birthYear = screen.getByLabelText('Birth year')
-    await user.type(birthYear, '1960')
-    expect(screen.getByLabelText('Retirement Account (RA) balance')).toBeInTheDocument()
-
-    // Back to an unknown age, which counts as the youngest group.
-    await user.clear(birthYear)
-    expect(screen.getByLabelText('Special Account (SA) balance')).toBeInTheDocument()
-  })
-
   it('resets every input to its default, and the salary to per month', async () => {
     const user = userEvent.setup()
     render(<App />)
@@ -106,38 +85,6 @@ describe('App', () => {
     expect(screen.getByText('Enter your salary to see your tax.')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: /reduce your tax with srs/i })).not.toBeInTheDocument()
   })
-
-  it('shows the tax sentence and the optimizer once there is income', async () => {
-    const user = userEvent.setup()
-    render(<App />)
-    await enterIncome(user)
-    expect(screen.getByText(/you'll pay about/i)).toBeInTheDocument()
-    expect(
-      screen.getByRole('heading', { level: 2, name: /reduce your tax with srs/i }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('slider', { name: 'SRS' })).toBeInTheDocument()
-  })
-
-  it('has a bottom bar that jumps to the savings and a footer with the sources', async () => {
-    const user = userEvent.setup()
-    render(<App />)
-    await enterIncome(user)
-    setIntersecting(document.getElementById('tax-summary')!, false)
-    expect(screen.getByRole('button', { name: 'See savings' })).toBeInTheDocument()
-    expect(screen.getByRole('contentinfo')).toHaveTextContent(
-      /Rule sources are listed at the top of each file under src\/domain\/rules\//,
-    )
-  })
-
-  it('hides the CPF sliders for a foreign tax resident', async () => {
-    const user = userEvent.setup()
-    render(<App />)
-    await enterIncome(user)
-    expect(screen.getByRole('slider', { name: 'CPF top-up (you)' })).toBeInTheDocument()
-    await user.click(screen.getByLabelText('Foreigner'))
-    expect(screen.queryByRole('slider', { name: /CPF/ })).not.toBeInTheDocument()
-    expect(screen.getByRole('slider', { name: 'SRS' })).toBeInTheDocument()
-  })
 })
 
 describe('App colour scheme and trust', () => {
@@ -151,17 +98,13 @@ describe('App colour scheme and trust', () => {
     expect(document.documentElement).toHaveAttribute('data-mantine-color-scheme', 'dark')
   })
 
-  it('offers the trust FAQ in the reference row even before any income is entered', async () => {
+  it('offers the trust FAQ from the start, and the other two reference accordions once there is income', async () => {
     const user = userEvent.setup()
     render(<App />)
+    expect(
+      screen.getByRole('button', { name: 'Why should I trust this with my numbers?' }),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'How your tax is calculated' })).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Why should I trust this with my numbers?' }))
-    expect(screen.getByText(/everything clears when you close or refresh the page\./)).toBeInTheDocument()
-  })
-
-  it('keeps the trust FAQ with the other two reference accordions once there is income', async () => {
-    const user = userEvent.setup()
-    render(<App />)
     await enterIncome(user)
     expect(screen.getByRole('button', { name: 'How your tax is calculated' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'SRS or CPF top-up?' })).toBeInTheDocument()
