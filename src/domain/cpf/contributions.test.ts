@@ -183,6 +183,18 @@ describe('estimateEmployeeCpf', () => {
     ).toEqual({ ordinary: 0, additional: 0, total: 0 })
   })
 
+  it('rounds salary and bonus down together in the month the bonus is paid', () => {
+    // CPF's table, note 4: add up the shares on both, then round. 20% of $5,003 is $1,000.60, so the
+    // last month is $2,001.20 rounded down to $2,001, not $1,000 twice.
+    expect(
+      estimateEmployeeCpf(
+        { monthlySalary: 5_003, monthsEmployed: 12, annualBonus: 5_003, ...bornJune1990 },
+        cpf2027,
+        incomeYear2027,
+      ),
+    ).toEqual({ ordinary: 12_000, additional: 1_001, total: 13_001 })
+  })
+
   it('does not lose a dollar to float noise when the exact share is a whole dollar', () => {
     // Born 1963-06: aged 60–65 throughout 2026, so 12.5%. AW ceiling = 102,000 − 10 × 3,646.40 = 65,536
     // and 65,536 × 12.5% = 8,192 exactly, but summing the 10 months in floats lands just below it.

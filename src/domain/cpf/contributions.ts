@@ -20,7 +20,7 @@ const LATEST_BIRTH_MONTH = 12
 export interface EmployeeCpfEstimate {
   /** Employee share on Ordinary Wages (monthly salary). */
   ordinary: number
-  /** Employee share on Additional Wages (the bonus). */
+  /** Employee share on Additional Wages (the bonus): what it adds to the month it is paid in. */
   additional: number
   total: number
 }
@@ -67,7 +67,8 @@ export function maxEmployeeCpf(pay: number, cpf: CpfRules): number {
  * Estimated employee CPF for `incomeYear`, employed from January for `monthsEmployed` months (a
  * full year when that is null).
  * Each month's salary is capped at the OW ceiling; the bonus is treated as paid in the last month employed
- * and capped at the AW ceiling left after those ordinary wages. Shares are rounded down to the whole dollar.
+ * and capped at the AW ceiling left after those ordinary wages. A month's share is rounded down to the whole
+ * dollar once, on salary and bonus together, so `additional` is what the bonus adds to its month.
  */
 export function estimateEmployeeCpf(
   input: EmployeeCpfInput,
@@ -90,7 +91,9 @@ export function estimateEmployeeCpf(
 
   const awCeiling = Math.max(0, cpf.annualWageCeiling - owTotal)
   const bonusRate = employeeCpfRate(cpf, birth, incomeYear, months)
-  const additional = floorToDollar(Math.min(input.annualBonus, awCeiling) * bonusRate)
+  const awSubject = Math.min(input.annualBonus, awCeiling)
+  const additional =
+    floorToDollar((owSubject + awSubject) * bonusRate) - floorToDollar(owSubject * bonusRate)
 
   return { ordinary, additional, total: ordinary + additional }
 }
