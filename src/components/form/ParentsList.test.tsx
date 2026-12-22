@@ -51,4 +51,11 @@ describe('ParentsList', () => {
     await user.click(screen.getByRole('button', { name: 'Remove parent 2' }))
     expect(onUpdate).toHaveBeenLastCalledWith({ parents: [first] })
   })
+
+  it('moves focus to "Add a parent" when a parent is removed, as the button pressed may be gone', async () => {
+    const user = userEvent.setup()
+    renderTwo()
+    await user.click(screen.getByRole('button', { name: 'Remove parent 2' }))
+    expect(screen.getByRole('button', { name: 'Add a parent' })).toHaveFocus()
+  })
 })

@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+import { flushSync } from 'react-dom'
 import { Button, Group, Stack, Switch, Text, Title } from '@mantine/core'
 import type { Child } from '@/domain/profile'
 import { formatSGD } from '@/lib/format'
@@ -18,6 +20,7 @@ const SHARE_OPTIONS = [
 
 export function ChildrenList({ profile, update, rules }: FormSectionProps) {
   const { children } = profile
+  const addButton = useRef<HTMLButtonElement>(null)
 
   const setChild = (index: number, patch: Partial<Child>) =>
     update({ children: children.map((c, i) => (i === index ? { ...c, ...patch } : c)) })
@@ -35,8 +38,12 @@ export function ChildrenList({ profile, update, rules }: FormSectionProps) {
       ],
     })
 
-  const removeChild = (index: number) =>
-    update({ children: children.filter((_, i) => i !== index) })
+  const removeChild = (index: number) => {
+    // The button pressed may go with the child, which would drop the focus. A full list has "Add" disabled
+    // until it is drawn again, so draw it first.
+    flushSync(() => update({ children: children.filter((_, i) => i !== index) }))
+    addButton.current?.focus()
+  }
 
   return (
     <Stack gap="md">
@@ -136,6 +143,7 @@ export function ChildrenList({ profile, update, rules }: FormSectionProps) {
 
       <Group>
         <Button
+          ref={addButton}
           variant="outline"
           onClick={addChild}
           disabled={children.length >= MAX_CHILDREN}

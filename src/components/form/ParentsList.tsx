@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+import { flushSync } from 'react-dom'
 import { Button, Group, Stack, Switch, Text, Title } from '@mantine/core'
 import type { Parent } from '@/domain/profile'
 import { formatSGD } from '@/lib/format'
@@ -12,6 +14,7 @@ const SHARE_OPTIONS = [
 
 export function ParentsList({ profile, update, rules }: FormSectionProps) {
   const { parents } = profile
+  const addButton = useRef<HTMLButtonElement>(null)
   const maxParents = rules.parentRelief.maxDependants
 
   const setParent = (index: number, patch: Partial<Parent>) =>
@@ -20,8 +23,12 @@ export function ParentsList({ profile, update, rules }: FormSectionProps) {
   const addParent = () =>
     update({ parents: [...parents, { livingTogether: false, disabled: false, sharePct: 100 }] })
 
-  const removeParent = (index: number) =>
-    update({ parents: parents.filter((_, i) => i !== index) })
+  const removeParent = (index: number) => {
+    // The button pressed may go with the parent, which would drop the focus. A full list has "Add" disabled
+    // until it is drawn again, so draw it first.
+    flushSync(() => update({ parents: parents.filter((_, i) => i !== index) }))
+    addButton.current?.focus()
+  }
 
   return (
     <Stack gap="md">
@@ -79,7 +86,12 @@ export function ParentsList({ profile, update, rules }: FormSectionProps) {
       })}
 
       <Group>
-        <Button variant="outline" onClick={addParent} disabled={parents.length >= maxParents}>
+        <Button
+          ref={addButton}
+          variant="outline"
+          onClick={addParent}
+          disabled={parents.length >= maxParents}
+        >
           Add a parent
         </Button>
       </Group>

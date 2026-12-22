@@ -118,4 +118,11 @@ describe('ChildrenList', () => {
     await user.click(screen.getByRole('switch', { name: /^Working mother/ }))
     expect(onUpdate).toHaveBeenLastCalledWith({ isWorkingMother: false, grandparentCaregiver: false })
   })
+
+  it('moves focus to "Add a child" when a child is removed, as the button pressed may be gone', async () => {
+    const user = userEvent.setup()
+    renderTwo()
+    await user.click(screen.getByRole('button', { name: 'Remove child 2' }))
+    expect(screen.getByRole('button', { name: 'Add a child' })).toHaveFocus()
+  })
 })
