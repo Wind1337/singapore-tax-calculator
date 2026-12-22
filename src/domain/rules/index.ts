@@ -4,6 +4,7 @@ import { ya2026 } from './ya2026'
 import { ya2027 } from './ya2027'
 import { ya2028 } from './ya2028'
 
+export { carriedOverNote } from './carried-over'
 export type { AgeBandAmount, CpfRateBand, TaxBracket, YearOfAssessment, YearRules } from './types'
 
 /** Oldest first. */

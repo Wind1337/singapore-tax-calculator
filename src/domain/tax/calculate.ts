@@ -4,6 +4,7 @@ import { MONTHS_IN_YEAR, monthsWorked } from '../months'
 import type { TaxProfile } from '../profile'
 import { computeReliefs } from '../reliefs'
 import type { TaxBreakdown } from '../results'
+import { carriedOverNote } from '../rules/carried-over'
 import type { YearRules } from '../rules/types'
 import { marginalRate, taxOnChargeableIncome } from './progressive'
 import { parenthoodRebateAmount, pitRebateAmount } from './rebates'
@@ -76,6 +77,8 @@ function assumptions({
 } & Pick<TaxBreakdown, 'cpfIsEstimate' | 'employmentIncome' | 'donationsDeduction'>): string[] {
   const notes: string[] = []
   const hasIncome = employmentIncome > 0
+  const carriedOver = carriedOverNote(rules)
+  if (hasIncome && carriedOver !== null) notes.push(carriedOver)
   if (hasIncome) {
     notes.push(
       'Only your salary and bonus are counted. Rental, freelance or other taxable income would add to your tax.',

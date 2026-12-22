@@ -1,4 +1,5 @@
 import { Anchor, Stack, Text } from '@mantine/core'
+import { carriedOverNote } from '@/domain/rules'
 import type { YearRules } from '@/domain/rules'
 import { formatDate } from '@/lib/dates'
 import { repoUrl } from '@/lib/repo-url'
@@ -21,7 +22,7 @@ export function Footer({ rules }: { rules: YearRules }) {
           before you act.
         </Text>
         <Text size="sm" c="dimmed">
-          Rules last checked {formatDate(rules.rulesCheckedOn)}.
+          {[`Rules last checked ${formatDate(rules.rulesCheckedOn)}.`, carriedOverNote(rules)].filter(Boolean).join(' ')}
         </Text>
         <Text size="sm" c="dimmed">
           Sources: listed at the top of each file in src/domain/rules/ in{' '}

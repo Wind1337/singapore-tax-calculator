@@ -31,6 +31,12 @@ export interface YearRules {
   filingDeadline: string
   /** ISO date the figures below were last checked against the sources. */
   rulesCheckedOn: string
+  /**
+   * Set while this year's tax rates, reliefs and top-up caps are not published, so the figures below
+   * are those of the year `from`; `until` names when they are expected. The page says so. Null once
+   * they are this year's own.
+   */
+  carriedOver: { from: YearOfAssessment; until: string } | null
   /** Days living or working in Singapore in the year that make a foreigner a tax resident (help text). */
   taxResidentMinDays: number
   taxBrackets: TaxBracket[]

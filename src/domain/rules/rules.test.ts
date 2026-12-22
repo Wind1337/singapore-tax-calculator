@@ -38,6 +38,12 @@ describe.each(SUPPORTED_YEARS)('YA%i rules', (ya) => {
     expect(rules.filingDeadline).toBe(`${ya}-04-18`)
   })
 
+  it('carries figures over only from the year before, and only while its tax rules are the same', () => {
+    if (rules.carriedOver === null) return
+    expect(rules.carriedOver.from).toBe(ya - 1)
+    expect(taxRulesDiffer(rules, getRules(rules.carriedOver.from))).toBe(false)
+  })
+
   it('has 13 ascending resident brackets ending open', () => {
     const { taxBrackets } = rules
     expect(taxBrackets).toHaveLength(13)
@@ -125,12 +131,13 @@ describe('rules shared by every year', () => {
     contributionDeadline: '',
     filingDeadline: '',
     rulesCheckedOn: '',
+    carriedOver: null,
     cpf: { ...r.cpf, owCeilingMonthly: 0, employeeRates: [] },
     cpfTopUp: { ...r.cpfTopUp, fullRetirementSum: 0 },
   })
 
   it.each([2027, 2028] as const)(
-    'YA%i differs from YA2026 only in year, dates, CPF ceiling and rates, and full retirement sum',
+    'YA%i differs from YA2026 only in year, dates, carried-over mark, CPF ceiling and rates, and full retirement sum',
     (ya) => {
       expect(normalise(getRules(ya))).toEqual(normalise(getRules(2026)))
     },

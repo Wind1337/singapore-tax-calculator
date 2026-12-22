@@ -19,6 +19,7 @@ export const ya2027: YearRules = {
   contributionDeadline: '2026-12-31',
   filingDeadline: '2027-04-18',
   rulesCheckedOn: '2026-12-12',
+  carriedOver: null,
   taxResidentMinDays: 183,
   taxBrackets: [
     { upTo: 20_000, rate: 0 },

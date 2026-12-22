@@ -293,6 +293,15 @@ describe('calculateTax', () => {
       expect(calculateTax(p, rules).assumptions).toEqual([CPF_ESTIMATE])
     })
 
+    it("says first when the year's rates and reliefs are carried over from the year before", () => {
+      const carriedOver =
+        "YA2028's tax rates, reliefs and top-up caps aren't published yet, so we used YA2027's. Budget 2027 may change them."
+      expect(calculateTax(P, getRules(2028)).assumptions).toEqual([carriedOver, SALARY_ONLY, CPF_ESTIMATE, NEW_PR])
+      expect(calculateTax(profile({ monthlySalary: 0, annualBonus: 0 }), getRules(2028)).assumptions).toEqual([
+        CPF_ESTIMATE,
+      ])
+    })
+
     it('says the unused part of a donation deduction larger than the income can be carried forward', () => {
       // Income is $116,000, which $46,400 of donations uses up exactly at 2.5 times.
       expect(calculateTax(profile({ donations: 46_400 }), rules).assumptions).not.toContain(UNUSED_DONATIONS)

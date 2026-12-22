@@ -22,6 +22,19 @@ describe('Footer', () => {
     expect(screen.getByText('Rules last checked 12 Dec 2026.')).toBeInTheDocument()
   })
 
+  it("says when a year's figures are still the year before's, and not when they are its own", () => {
+    const { unmount } = render(<Footer rules={getRules(2028)} />)
+    expect(
+      screen.getByText(
+        "Rules last checked 21 Dec 2026. YA2028's tax rates, reliefs and top-up caps aren't published yet, so we used YA2027's. Budget 2027 may change them.",
+      ),
+    ).toBeInTheDocument()
+    unmount()
+
+    render(<Footer rules={getRules(2027)} />)
+    expect(screen.queryByText(/aren't published yet/)).not.toBeInTheDocument()
+  })
+
   it('points to where the sources are listed, in plain text', () => {
     render(<Footer rules={getRules(2027)} />)
     expect(

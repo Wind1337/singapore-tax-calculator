@@ -105,8 +105,9 @@ in `src/domain/rules/index.ts`.
 1. Add the year to the `YearOfAssessment` type in `src/domain/rules/types.ts`.
 2. Copy the latest rules file, for example `ya2028.ts`, to `ya2029.ts`. Rename the export, then set
    `ya`, `incomeYear`, `contributionDeadline`, `filingDeadline` and `rulesCheckedOn`, and update
-   every figure from IRAS and CPF. Update the source links in the comment at the top, and say there
-   which figures are not published yet and so carried over.
+   every figure from IRAS and CPF. While the tax rates, reliefs and caps are still the year before's,
+   say so in `carriedOver`, which the page shows; set it to `null` once they are published. Update the
+   source links in the comment at the top, and say there which figures are carried over.
 3. In `src/domain/rules/index.ts`, import the new rules, add the year to `SUPPORTED_YEARS` and to
    `RULES_BY_YEAR`, and set `LATEST_YEAR` to it.
 4. Extend `src/domain/rules/rules.test.ts` with the new year's pinned values, and update the tests

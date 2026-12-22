@@ -139,10 +139,10 @@ co-author trailers.
 Full steps are in `README.md` ("Adding a new Year of Assessment"). In short: add the year to `YearOfAssessment` in
 `rules/types.ts`; copy the latest rules file, set `ya`, `incomeYear`, `contributionDeadline`, `filingDeadline` and
 `rulesCheckedOn`, and update every figure and source link (the header says which figures are carried over because they
-are not published yet); register it in `rules/index.ts` (`SUPPORTED_YEARS`, `RULES_BY_YEAR`, `LATEST_YEAR`); extend
-`rules.test.ts` with pinned values. Nothing needs switching on: `yearFor()` moves the page to the new year on 1 January,
-and `offeredYears()` keeps the previous year in the switch until its `filingDeadline`, or while `taxRulesDiffer()` finds
-a real difference. Page tests set their own date with `setToday` (`test/app.ts`); never let one depend on the real day.
+are not published yet; set `carriedOver` so the page says it too, and back to `null` once they are); register it in
+`rules/index.ts` (`SUPPORTED_YEARS`, `RULES_BY_YEAR`, `LATEST_YEAR`); extend `rules.test.ts` with pinned values. Nothing
+needs switching on: `yearFor()` moves the page to the new year on 1 January, and `offeredYears()` keeps the previous
+year in the switch until its `filingDeadline`, or while `taxRulesDiffer()` finds a real difference. Page tests set their own date with `setToday` (`test/app.ts`); never let one depend on the real day.
 
 ## Where the facts live
 
