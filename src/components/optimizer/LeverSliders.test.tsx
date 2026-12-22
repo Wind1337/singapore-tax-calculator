@@ -202,11 +202,12 @@ describe('LeverSliders', () => {
     expect(screen.getByText('You have reached the SRS limit for this year.')).toBeInTheDocument()
   })
 
-  it('says whose CPF counts as family beside the family slider', () => {
+  it('says whose CPF counts as family in a line of its own, not in the narrow column with the room', () => {
     render(<Harness />)
+    expect(screen.getAllByText('Up to $8,000 more this year.')).toHaveLength(2)
     expect(
       screen.getByText(
-        "Up to $8,000 more this year. For your or your spouse's parents or grandparents, your spouse, or your siblings. A spouse or sibling must have had income of $8,000 or less in 2025, unless they have a disability.",
+        "Only for your or your spouse's parents or grandparents, your spouse, or your siblings. A spouse or sibling must have had income of $8,000 or less in 2025, unless they have a disability.",
       ),
     ).toBeInTheDocument()
   })

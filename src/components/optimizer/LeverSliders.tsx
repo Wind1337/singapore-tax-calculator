@@ -114,14 +114,19 @@ export function LeverSliders({ capacity, value, onChange, retirementLabel, rules
         </Text>
       )}
       {capacity.cpfFamily > 0 && (
-        <LeverRow
-          id="lever-cpf-family"
-          name="CPF top-up (family)"
-          max={capacity.cpfFamily}
-          value={value.cpfFamily}
-          help={`${room(capacity.cpfFamily)} For ${familyTopUpRule(rules)}`}
-          onChange={(cpfFamily) => set({ cpfFamily })}
-        />
+        <div>
+          <LeverRow
+            id="lever-cpf-family"
+            name="CPF top-up (family)"
+            max={capacity.cpfFamily}
+            value={value.cpfFamily}
+            help={room(capacity.cpfFamily)}
+            onChange={(cpfFamily) => set({ cpfFamily })}
+          />
+          <Text size="sm" c="dimmed" maw="68ch" mt={4}>
+            {`Only for ${familyTopUpRule(rules)}`}
+          </Text>
+        </div>
       )}
     </div>
   )
