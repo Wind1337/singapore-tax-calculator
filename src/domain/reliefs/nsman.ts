@@ -10,8 +10,10 @@ function selfAmount(nsman: NsmanProfile, rules: YearRules): number {
 }
 
 /**
- * NSman Relief. Overlapping categories never stack: a person who qualifies under more than one
- * (self, wife or parent of an NSman) receives only the highest single amount.
+ * NSman Relief. The parent amount never adds to another one: a parent of an NSman who is an NSman
+ * too, or the wife of one, gets only the higher amount (the father-and-son and the mother examples
+ * on IRAS's NSman Relief page). That page does not cover an NSman who is also the wife of one;
+ * this takes only the highest single amount rather than stacking them.
  */
 export function nsmanRelief(nsman: NsmanProfile, rules: YearRules): number {
   const wife = nsman.wife ? rules.nsmanRelief.wife : 0
