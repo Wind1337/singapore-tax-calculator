@@ -16,7 +16,7 @@ describe('nsmanRelief', () => {
     ['an NSman who is also a parent of one: only the higher', { status: 'nsman', activeLastYear: true, parent: true }, 3_000],
     // IRAS example: a mother whose husband and son are both NSmen gets $750, not $1,500.
     ['a wife who is also a parent of one: one amount, not two', { wife: true, parent: true }, 750],
-    ['an NSman who is also a wife: both', { status: 'key-appointment', activeLastYear: true, wife: true }, 5_750],
+    ['an NSman who is also a wife: only the higher', { status: 'key-appointment', activeLastYear: true, wife: true }, 5_000],
     ['someone active but not an NSman', { activeLastYear: true }, 0],
   ])('for %s', (_, nsman, amount) => {
     expect(nsmanRelief({ ...none, ...nsman }, getRules(2027))).toBe(amount)
