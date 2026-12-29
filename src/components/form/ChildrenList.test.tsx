@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Child } from '@/domain/profile'
 import { render, screen, userEvent, within } from '@/test/render'
 import { ChildrenList } from './ChildrenList'
-import { SectionHarness } from './test-harness'
+import { SectionHarness } from '@/test/form-section'
 
 const older: Child = { birthYear: 2015, eligible: true, disabled: false, qcrSharePct: 100 }
 const younger: Child = { birthYear: 2019, eligible: true, disabled: false, qcrSharePct: 100 }

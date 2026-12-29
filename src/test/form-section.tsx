@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import type { ComponentType } from 'react'
+import type { FormSectionProps } from '@/components/form/types'
 import { defaultProfile } from '@/domain/profile'
 import type { TaxProfile } from '@/domain/profile'
 import { getRules } from '@/domain/rules'
 import type { YearRules } from '@/domain/rules'
-import type { FormSectionProps } from './types'
 
 /**
  * Renders one form section against real in-memory state, as the app does, so a test can type

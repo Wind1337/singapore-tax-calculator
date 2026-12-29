@@ -8,7 +8,7 @@ import { getLeverCapacity } from './levers'
 import { recommendContributions } from './recommend'
 import type { RecommendOptions } from './recommend'
 import { buildSavingsCurve } from './savings-curve'
-import { withCI } from './test-helpers'
+import { withCI } from '@/test/fixtures'
 
 const rules = getRules(2027)
 

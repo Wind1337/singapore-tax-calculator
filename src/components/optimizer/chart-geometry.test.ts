@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildSavingsCurve } from '@/domain/optimizer/savings-curve'
-import { withCI } from '@/domain/optimizer/test-helpers'
+import { withCI } from '@/test/fixtures'
 import type { SavingsCurve } from '@/domain/results'
 import { getRules } from '@/domain/rules'
 import {

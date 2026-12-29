@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen, userEvent } from '@/test/render'
 import { FamilySection } from './FamilySection'
-import { SectionHarness } from './test-harness'
+import { SectionHarness } from '@/test/form-section'
 
 describe('FamilySection', () => {
   it('groups the reliefs by who they are for', () => {

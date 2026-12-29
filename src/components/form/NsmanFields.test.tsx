@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen, userEvent } from '@/test/render'
 import { NsmanFields } from './NsmanFields'
-import { SectionHarness } from './test-harness'
+import { SectionHarness } from '@/test/form-section'
 
 describe('NsmanFields', () => {
   it('asks an NSman about NS activities, in the words of the NS work year', async () => {

@@ -3,7 +3,7 @@ import type { TaxProfile } from '@/domain/profile'
 import { getRules } from '@/domain/rules'
 import { render, screen, userEvent } from '@/test/render'
 import { AlreadyPutInSection } from './AlreadyPutInSection'
-import { SectionHarness } from './test-harness'
+import { SectionHarness } from '@/test/form-section'
 
 describe('AlreadyPutInSection', () => {
   it('starts empty, with examples as placeholders', () => {

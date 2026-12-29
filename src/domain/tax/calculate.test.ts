@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { withCI } from '../optimizer/test-helpers'
+import { withCI } from '@/test/fixtures'
 import { defaultProfile } from '../profile'
 import type { TaxProfile } from '../profile'
 import { getRules } from '../rules'

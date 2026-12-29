@@ -5,7 +5,7 @@ import { getRules } from '../rules'
 import type { YearRules } from '../rules'
 import { calculateTax } from '../tax/calculate'
 import { buildSavingsCurve, taxSavedAt } from './savings-curve'
-import { withCI } from './test-helpers'
+import { withCI } from '@/test/fixtures'
 
 const rules = getRules(2027)
 const withPitRebate: YearRules = { ...rules, personalIncomeTaxRebate: { rate: 0.6, cap: 200 } }

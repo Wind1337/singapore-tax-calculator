@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Parent } from '@/domain/profile'
 import { render, screen, userEvent, within } from '@/test/render'
 import { ParentsList } from './ParentsList'
-import { SectionHarness } from './test-harness'
+import { SectionHarness } from '@/test/form-section'
 
 const first: Parent = { livingTogether: false, disabled: false, sharePct: 100 }
 const second: Parent = { livingTogether: false, disabled: false, sharePct: 0 }

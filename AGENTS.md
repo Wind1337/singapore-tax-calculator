@@ -92,7 +92,7 @@ use bare `@testing-library/react` `render`.
 Tests run in two projects (`vite.config.ts`): `logic` in plain Node, and `dom` in jsdom with the setup file. A `.test.tsx`
 file goes to `dom` and a `.test.ts` file to `logic`; a `.test.ts` file that needs a window ("window is not defined") is
 listed in `NEEDS_WINDOW`. A test of one section's copy or fields belongs beside that section (`SectionHarness` in
-`components/form/test-harness.tsx` renders one), not in the App tests, which render the whole page.
+`test/form-section.tsx` renders one), not in the App tests, which render the whole page.
 
 **UI is Mantine only.** No other UI kit, and no `Card`, `Paper` or shadows. Style with CSS modules (`*.module.css`) that
 read the `--sg-*` variables. All design tokens live in `src/theme.ts`: no hex colours anywhere else. The variables flip

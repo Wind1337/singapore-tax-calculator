@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { TaxProfile } from '@/domain/profile'
 import { render, screen, userEvent } from '@/test/render'
 import { OtherReliefsSection } from './OtherReliefsSection'
-import { SectionHarness } from './test-harness'
+import { SectionHarness } from '@/test/form-section'
 
 describe('OtherReliefsSection', () => {
   it('starts empty, with examples as placeholders', () => {

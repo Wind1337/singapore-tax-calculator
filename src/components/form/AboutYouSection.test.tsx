@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { getRules } from '@/domain/rules'
 import { render, screen, userEvent } from '@/test/render'
 import { AboutYouSection } from './AboutYouSection'
-import { SectionHarness } from './test-harness'
+import { SectionHarness } from '@/test/form-section'
 
 describe('AboutYouSection', () => {
   it('starts with empty birth fields that show examples', () => {

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buildSavingsCurve } from '@/domain/optimizer/savings-curve'
-import { withCI } from '@/domain/optimizer/test-helpers'
+import { withCI } from '@/test/fixtures'
 import { getRules } from '@/domain/rules'
 import { act, render, screen } from '@/test/render'
 import { scale } from './chart-geometry'

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen, userEvent } from '@/test/render'
 import { IncomeSection } from './IncomeSection'
-import { SectionHarness } from './test-harness'
+import { SectionHarness } from '@/test/form-section'
 
 function renderSection(initial = {}, onUpdate = vi.fn()) {
   render(<SectionHarness Section={IncomeSection} initial={initial} onUpdate={onUpdate} />)

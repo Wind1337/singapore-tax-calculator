@@ -1,5 +1,5 @@
-import { defaultProfile } from '../profile'
-import type { TaxProfile } from '../profile'
+import { defaultProfile } from '@/domain/profile'
+import type { TaxProfile } from '@/domain/profile'
 
 /**
  * Test fixture: citizen / PR, YA2027, bonus-only income with CPF overridden to 0, so chargeable

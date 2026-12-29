@@ -4,7 +4,7 @@ import type { TaxProfile } from '../profile'
 import { getRules } from '../rules'
 import { calculateTax } from '../tax/calculate'
 import { getLeverCapacity, NO_CONTRIBUTION } from './levers'
-import { withCI } from './test-helpers'
+import { withCI } from '@/test/fixtures'
 
 const rules = getRules(2027)
 
