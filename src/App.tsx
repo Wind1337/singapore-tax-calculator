@@ -8,7 +8,7 @@ import { IncomeSection } from '@/components/form/IncomeSection'
 import { OtherReliefsSection } from '@/components/form/OtherReliefsSection'
 import { DeadlineBanner } from '@/components/optimizer/DeadlineBanner'
 import { OptimizerPanel } from '@/components/optimizer/OptimizerPanel'
-import { planBasis, plannedTaxFromBasis } from '@/components/optimizer/plan'
+import { planBasis, plannedTax } from '@/components/optimizer/plan'
 import { TradeOffPanel } from '@/components/optimizer/TradeOffPanel'
 import { TaxBar } from '@/components/results/TaxBar'
 import { TaxBreakdownTable } from '@/components/results/TaxBreakdownTable'
@@ -49,7 +49,7 @@ function App() {
   )
   // The tax after the person's plan, to set beside the tax now; null while there is no plan.
   const planned = useMemo(
-    () => (basis ? plannedTaxFromBasis(basis, rules, plan) : null),
+    () => (basis ? plannedTax(basis, rules, plan) : null),
     [basis, rules, plan],
   )
 
@@ -100,13 +100,13 @@ function App() {
               {breakdown ? (
                 <section aria-label="Results" className={classes.results}>
                   <TaxSummary breakdown={breakdown} rules={rules} />
-                  {hasIncome && (
+                  {basis && (
                     <div className={classes.optimizer}>
                       <OptimizerPanel
                         profile={profile}
                         rules={rules}
                         breakdown={breakdown}
-                        basis={basis ?? undefined}
+                        basis={basis}
                         levers={plan.levers}
                         onLeversChange={setLevers}
                         extraDonation={plan.extraDonation}

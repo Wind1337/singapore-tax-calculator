@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { NO_CONTRIBUTION } from '@/domain/optimizer/levers'
 import { defaultProfile } from '@/domain/profile'
 import type { TaxProfile } from '@/domain/profile'
+import type { TaxBreakdown } from '@/domain/results'
 import { getRules } from '@/domain/rules'
 import { calculateTax } from '@/domain/tax/calculate'
+import type { Plan } from '@/hooks/use-plan'
 import { planBasis, plannedTax, withExtraDonation } from './plan'
 
 const rules = getRules(2027)
@@ -18,6 +20,10 @@ const Q: TaxProfile = {
 }
 const breakdown = calculateTax(Q, rules)
 
+/** `planBasis` then `plannedTax`, the sequence the app runs. */
+const taxAfter = (profile: TaxProfile, headline: TaxBreakdown, plan: Plan) =>
+  plannedTax(planBasis(profile, rules, headline, plan.extraDonation), rules, plan)
+
 describe('withExtraDonation', () => {
   it('adds the extra to the donations already entered', () => {
     expect(withExtraDonation({ ...Q, donations: 300 }, 1_000).donations).toBe(1_300)
@@ -30,11 +36,11 @@ describe('withExtraDonation', () => {
 
 describe('plannedTax', () => {
   it('is null when there are no top-ups and no extra donation', () => {
-    expect(plannedTax(Q, rules, breakdown, { levers: NO_CONTRIBUTION, extraDonation: 0 })).toBeNull()
+    expect(taxAfter(Q, breakdown, { levers: NO_CONTRIBUTION, extraDonation: 0 })).toBeNull()
   })
 
   it('is the tax after the top-ups', () => {
-    const planned = plannedTax(Q, rules, breakdown, {
+    const planned = taxAfter(Q, breakdown, {
       levers: { srs: 10_000, cpfSelf: 0, cpfFamily: 0 },
       extraDonation: 0,
     })
@@ -43,13 +49,13 @@ describe('plannedTax', () => {
   })
 
   it('is the tax after an extra donation alone', () => {
-    const planned = plannedTax(Q, rules, breakdown, { levers: NO_CONTRIBUTION, extraDonation: 1_000 })
+    const planned = taxAfter(Q, breakdown, { levers: NO_CONTRIBUTION, extraDonation: 1_000 })
     expect(planned).toEqual(calculateTax({ ...Q, donations: 1_000 }, rules))
     expect(planned?.netTax).toBe(4_741.5)
   })
 
   it('counts both together', () => {
-    const planned = plannedTax(Q, rules, breakdown, {
+    const planned = taxAfter(Q, breakdown, {
       levers: { srs: 10_000, cpfSelf: 8_000, cpfFamily: 2_000 },
       extraDonation: 1_000,
     })
@@ -57,7 +63,7 @@ describe('plannedTax', () => {
   })
 
   it('holds each lever to its room, as the sliders do', () => {
-    const planned = plannedTax(Q, rules, breakdown, {
+    const planned = taxAfter(Q, breakdown, {
       levers: { srs: 99_999, cpfSelf: 0, cpfFamily: 0 },
       extraDonation: 0,
     })
@@ -66,7 +72,7 @@ describe('plannedTax', () => {
 
   it('is null when the room has run out, whatever the levers were set to', () => {
     const full = { ...Q, srsSoFar: rules.srs.capCitizenPr }
-    const planned = plannedTax(full, rules, calculateTax(full, rules), {
+    const planned = taxAfter(full, calculateTax(full, rules), {
       levers: { srs: 5_000, cpfSelf: 0, cpfFamily: 0 },
       extraDonation: 0,
     })
@@ -82,28 +88,28 @@ describe('plannedTax when there is nothing to save', () => {
 
   it('ignores the top-ups once the reliefs are at the cap, so there is no plan', () => {
     expect(cappedBreakdown.reliefs.capApplied).toBe(true)
-    expect(plannedTax(capped, rules, cappedBreakdown, srsOnly)).toBeNull()
+    expect(taxAfter(capped, cappedBreakdown, srsOnly)).toBeNull()
   })
 
   it('counts the extra donation, but not the top-ups, at the cap', () => {
-    const planned = plannedTax(capped, rules, cappedBreakdown, { ...srsOnly, extraDonation: 1_000 })
+    const planned = taxAfter(capped, cappedBreakdown, { ...srsOnly, extraDonation: 1_000 })
     expect(planned).toEqual(calculateTax({ ...capped, donations: 1_000 }, rules))
     expect(planned?.reliefs.lines.some((line) => line.id === 'planned')).toBe(false)
   })
 
   it('counts the top-ups again as soon as there is something to save', () => {
-    const planned = plannedTax(Q, rules, breakdown, srsOnly)
+    const planned = taxAfter(Q, breakdown, srsOnly)
     expect(planned).toEqual(calculateTax(Q, rules, 10_000))
   })
 
   it('ignores the top-ups once the tax is already $0 and no rebate is left to keep', () => {
     const none = { ...Q, monthlySalary: 2_000, annualBonus: 0 }
-    expect(plannedTax(none, rules, calculateTax(none, rules), srsOnly)).toBeNull()
+    expect(taxAfter(none, calculateTax(none, rules), srsOnly)).toBeNull()
   })
 
   it('keeps the top-ups while a rebate covers the tax, since they keep rebate for later years', () => {
     const rebate = { ...Q, parenthoodTaxRebateBalance: 10_000 }
-    const planned = plannedTax(rebate, rules, calculateTax(rebate, rules), srsOnly)
+    const planned = taxAfter(rebate, calculateTax(rebate, rules), srsOnly)
     expect(planned).toEqual(calculateTax(rebate, rules, 10_000))
   })
 })

@@ -8,6 +8,7 @@ import { getRules } from '@/domain/rules'
 import { calculateTax } from '@/domain/tax/calculate'
 import { render, screen, userEvent } from '@/test/render'
 import { OptimizerPanel } from './OptimizerPanel'
+import { planBasis } from './plan'
 
 const rules = getRules(2027)
 
@@ -27,11 +28,14 @@ const Q: TaxProfile = { ...P, monthlySalary: 8_000, annualBonus: 20_000 }
 function PanelWithPlan({ profile }: { profile: TaxProfile }) {
   const [levers, setLevers] = useState<LeverValues>(NO_CONTRIBUTION)
   const [extraDonation, setExtraDonation] = useState(0)
+  const breakdown = calculateTax(profile, rules)
+  const basis = planBasis(profile, rules, breakdown, extraDonation)
   return (
     <OptimizerPanel
       profile={profile}
       rules={rules}
-      breakdown={calculateTax(profile, rules)}
+      breakdown={breakdown}
+      basis={basis}
       levers={levers}
       onLeversChange={setLevers}
       extraDonation={extraDonation}
@@ -270,14 +274,19 @@ describe('OptimizerPanel as a controlled component', () => {
   function controlled(overrides: Partial<React.ComponentProps<typeof OptimizerPanel>> = {}) {
     const onLeversChange = vi.fn()
     const onExtraDonationChange = vi.fn()
+    const profile = overrides.profile ?? P
+    const breakdown = overrides.breakdown ?? calculateTax(profile, rules)
+    const extraDonation = overrides.extraDonation ?? 0
+    const basis = overrides.basis ?? planBasis(profile, rules, breakdown, extraDonation)
     const ui = (
       <OptimizerPanel
-        profile={P}
+        profile={profile}
         rules={rules}
-        breakdown={calculateTax(P, rules)}
+        breakdown={breakdown}
+        basis={basis}
         levers={NO_CONTRIBUTION}
         onLeversChange={onLeversChange}
-        extraDonation={0}
+        extraDonation={extraDonation}
         onExtraDonationChange={onExtraDonationChange}
         {...overrides}
       />

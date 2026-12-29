@@ -17,19 +17,7 @@ export function ParentsList({ profile, update, rules }: FormSectionProps) {
   const addButton = useRef<HTMLButtonElement>(null)
   const maxParents = rules.parentRelief.maxDependants
   const [rowKeys, setRowKeys] = useState<number[]>(() => parents.map((_, index) => index))
-
   const nextRowKey = (keys: number[]) => (keys.length === 0 ? 0 : Math.max(...keys) + 1)
-  if (rowKeys.length !== parents.length) {
-    const start = nextRowKey(rowKeys)
-    setRowKeys(
-      parents.length > rowKeys.length
-        ? [
-            ...rowKeys,
-            ...Array.from({ length: parents.length - rowKeys.length }, (_, i) => start + i),
-          ]
-        : rowKeys.slice(0, parents.length),
-    )
-  }
 
   const setParent = (index: number, patch: Partial<Parent>) =>
     update({ parents: parents.map((p, i) => (i === index ? { ...p, ...patch } : p)) })
@@ -60,7 +48,7 @@ export function ParentsList({ profile, update, rules }: FormSectionProps) {
         const id = `parent-${index + 1}`
         return (
           <Stack
-            key={rowKeys[index] ?? id}
+            key={rowKeys[index]}
             gap="md"
             role="group"
             aria-labelledby={`${id}-title`}

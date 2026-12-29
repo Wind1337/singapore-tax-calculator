@@ -105,10 +105,12 @@ export function planBasis(
 }
 
 /**
- * The tax after the plan, computed from a precomputed `basis` so callers that already hold the
- * basis do not rebuild the savings curve a second time.
+ * The tax after the plan: the extra donation and the top-ups, each lever held to the room it has
+ * left. Top-ups only count while the sliders are shown; the values the person set are kept, and
+ * count again if there is something to save once more. Null when the plan comes to nothing, so
+ * there is no plan to set beside the tax now.
  */
-export function plannedTaxFromBasis(
+export function plannedTax(
   basis: PlanBasis,
   rules: YearRules,
   { levers, extraDonation }: Plan,
@@ -116,19 +118,4 @@ export function plannedTaxFromBasis(
   const total = basis.nothingToSave === null ? totalOf(clampLevers(levers, basis.capacity)) : 0
   if (total === 0 && extraDonation === 0) return null
   return calculateTax(basis.profile, rules, total)
-}
-
-/**
- * The tax after the plan: the extra donation and the top-ups, each lever held to the room it has
- * left. Top-ups only count while the sliders are shown; the values the person set are kept, and
- * count again if there is something to save once more. Null when the plan comes to nothing, so
- * there is no plan to set beside the tax now. `breakdown` is the profile's tax with no plan.
- */
-export function plannedTax(
-  profile: TaxProfile,
-  rules: YearRules,
-  breakdown: TaxBreakdown,
-  plan: Plan,
-): TaxBreakdown | null {
-  return plannedTaxFromBasis(planBasis(profile, rules, breakdown, plan.extraDonation), rules, plan)
 }

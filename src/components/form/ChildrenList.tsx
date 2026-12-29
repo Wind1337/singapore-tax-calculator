@@ -22,19 +22,7 @@ export function ChildrenList({ profile, update, rules }: FormSectionProps) {
   const { children } = profile
   const addButton = useRef<HTMLButtonElement>(null)
   const [rowKeys, setRowKeys] = useState<number[]>(() => children.map((_, index) => index))
-
   const nextRowKey = (keys: number[]) => (keys.length === 0 ? 0 : Math.max(...keys) + 1)
-  if (rowKeys.length !== children.length) {
-    const start = nextRowKey(rowKeys)
-    setRowKeys(
-      children.length > rowKeys.length
-        ? [
-            ...rowKeys,
-            ...Array.from({ length: children.length - rowKeys.length }, (_, i) => start + i),
-          ]
-        : rowKeys.slice(0, children.length),
-    )
-  }
 
   const setChild = (index: number, patch: Partial<Child>) =>
     update({ children: children.map((c, i) => (i === index ? { ...c, ...patch } : c)) })
@@ -103,7 +91,7 @@ export function ChildrenList({ profile, update, rules }: FormSectionProps) {
         const id = `child-${index + 1}`
         return (
           <Stack
-            key={rowKeys[index] ?? id}
+            key={rowKeys[index]}
             gap="md"
             role="group"
             aria-labelledby={`${id}-title`}

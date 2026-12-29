@@ -15,7 +15,6 @@ import { SuggestionControls } from './SuggestionControls'
 import { SAVINGS_HEADING_ID, SAVINGS_SECTION_ID } from './anchors'
 import { clampLevers, sameLevers, totalOf } from './lever-values'
 import { retirementAccountName } from './retirement-account'
-import { planBasis } from './plan'
 import type { PlanBasis } from './plan'
 import classes from './OptimizerPanel.module.css'
 
@@ -24,8 +23,8 @@ interface OptimizerPanelProps {
   rules: YearRules
   /** The profile's tax with no extra contribution. */
   breakdown: TaxBreakdown
-  /** Precomputed plan basis when the parent already holds it; computed internally if omitted. */
-  basis?: PlanBasis
+  /** The plan's starting basis (profile after extra donations, baseline tax, capacity, curve). */
+  basis: PlanBasis
   /** The top-ups the person has set, which the owner of the plan keeps. */
   levers: LeverValues
   onLeversChange: (levers: LeverValues) => void
@@ -41,18 +40,12 @@ export function OptimizerPanel({
   profile,
   rules,
   breakdown,
-  basis: providedBasis,
+  basis,
   levers: picked,
   onLeversChange,
   extraDonation,
   onExtraDonationChange,
 }: OptimizerPanelProps) {
-  // The top-ups' savings are measured from the tax after any extra donation, and the final tax
-  // is compared with the headline tax.
-  const basis = useMemo(
-    () => providedBasis ?? planBasis(profile, rules, breakdown, extraDonation),
-    [providedBasis, profile, rules, breakdown, extraDonation],
-  )
   const { baseline, capacity, curve, nothingToSave: nothing } = basis
 
   // When a lever's room shrinks (say they log more SRS so far), the setting is pulled back with
