@@ -95,4 +95,13 @@ describe('IntegerInput', () => {
     await userEvent.tab()
     expect(input).toHaveValue('1985')
   })
+
+  it('does not step the value with the arrow keys', async () => {
+    const onChange = vi.fn()
+    render(<Harness onChange={onChange} />)
+    await userEvent.click(screen.getByLabelText('Birth year'))
+    await userEvent.keyboard('{ArrowUp}{ArrowDown}{ArrowDown}')
+    expect(onChange).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('Birth year')).toHaveValue('1995')
+  })
 })

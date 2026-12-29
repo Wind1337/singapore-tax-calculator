@@ -52,6 +52,17 @@ describe('ParentsList', () => {
     expect(onUpdate).toHaveBeenLastCalledWith({ parents: [first] })
   })
 
+  it('keeps the remaining parent mounted in place when an earlier parent is removed', async () => {
+    const user = userEvent.setup()
+    renderTwo()
+    const secondSwitch = within(screen.getByRole('group', { name: 'Parent 2' })).getByRole(
+      'switch',
+      { name: 'Lives with you' },
+    )
+    await user.click(screen.getByRole('button', { name: 'Remove parent 1' }))
+    expect(screen.getByRole('switch', { name: 'Lives with you' })).toBe(secondSwitch)
+  })
+
   it('moves focus to "Add a parent" when a parent is removed, as the button pressed may be gone', async () => {
     const user = userEvent.setup()
     renderTwo()

@@ -74,6 +74,7 @@ export function IntegerInput({
       allowNegative={false}
       allowLeadingZeros={false}
       hideControls
+      withKeyboardEvents={false}
       inputMode="numeric"
       autoComplete="off"
     />

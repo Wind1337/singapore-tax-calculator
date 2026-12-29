@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Button, Group, Stack, Switch, Text, Title } from '@mantine/core'
 import type { Parent } from '@/domain/profile'
@@ -16,17 +16,36 @@ export function ParentsList({ profile, update, rules }: FormSectionProps) {
   const { parents } = profile
   const addButton = useRef<HTMLButtonElement>(null)
   const maxParents = rules.parentRelief.maxDependants
+  const [rowKeys, setRowKeys] = useState<number[]>(() => parents.map((_, index) => index))
+
+  const nextRowKey = (keys: number[]) => (keys.length === 0 ? 0 : Math.max(...keys) + 1)
+  if (rowKeys.length !== parents.length) {
+    const start = nextRowKey(rowKeys)
+    setRowKeys(
+      parents.length > rowKeys.length
+        ? [
+            ...rowKeys,
+            ...Array.from({ length: parents.length - rowKeys.length }, (_, i) => start + i),
+          ]
+        : rowKeys.slice(0, parents.length),
+    )
+  }
 
   const setParent = (index: number, patch: Partial<Parent>) =>
     update({ parents: parents.map((p, i) => (i === index ? { ...p, ...patch } : p)) })
 
-  const addParent = () =>
+  const addParent = () => {
+    setRowKeys((keys) => [...keys, nextRowKey(keys)])
     update({ parents: [...parents, { livingTogether: false, disabled: false, sharePct: 100 }] })
+  }
 
   const removeParent = (index: number) => {
     // The button pressed may go with the parent, which would drop the focus. A full list has "Add" disabled
     // until it is drawn again, so draw it first.
-    flushSync(() => update({ parents: parents.filter((_, i) => i !== index) }))
+    flushSync(() => {
+      setRowKeys((keys) => keys.filter((_, i) => i !== index))
+      update({ parents: parents.filter((_, i) => i !== index) })
+    })
     addButton.current?.focus()
   }
 
@@ -41,7 +60,7 @@ export function ParentsList({ profile, update, rules }: FormSectionProps) {
         const id = `parent-${index + 1}`
         return (
           <Stack
-            key={id}
+            key={rowKeys[index] ?? id}
             gap="md"
             role="group"
             aria-labelledby={`${id}-title`}

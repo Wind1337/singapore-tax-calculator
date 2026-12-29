@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Button, Group, Stack, Switch, Text, Title } from '@mantine/core'
 import type { Child } from '@/domain/profile'
@@ -21,11 +21,26 @@ const SHARE_OPTIONS = [
 export function ChildrenList({ profile, update, rules }: FormSectionProps) {
   const { children } = profile
   const addButton = useRef<HTMLButtonElement>(null)
+  const [rowKeys, setRowKeys] = useState<number[]>(() => children.map((_, index) => index))
+
+  const nextRowKey = (keys: number[]) => (keys.length === 0 ? 0 : Math.max(...keys) + 1)
+  if (rowKeys.length !== children.length) {
+    const start = nextRowKey(rowKeys)
+    setRowKeys(
+      children.length > rowKeys.length
+        ? [
+            ...rowKeys,
+            ...Array.from({ length: children.length - rowKeys.length }, (_, i) => start + i),
+          ]
+        : rowKeys.slice(0, children.length),
+    )
+  }
 
   const setChild = (index: number, patch: Partial<Child>) =>
     update({ children: children.map((c, i) => (i === index ? { ...c, ...patch } : c)) })
 
-  const addChild = () =>
+  const addChild = () => {
+    setRowKeys((keys) => [...keys, nextRowKey(keys)])
     update({
       children: [
         ...children,
@@ -37,11 +52,15 @@ export function ChildrenList({ profile, update, rules }: FormSectionProps) {
         },
       ],
     })
+  }
 
   const removeChild = (index: number) => {
     // The button pressed may go with the child, which would drop the focus. A full list has "Add" disabled
     // until it is drawn again, so draw it first.
-    flushSync(() => update({ children: children.filter((_, i) => i !== index) }))
+    flushSync(() => {
+      setRowKeys((keys) => keys.filter((_, i) => i !== index))
+      update({ children: children.filter((_, i) => i !== index) })
+    })
     addButton.current?.focus()
   }
 
@@ -84,7 +103,7 @@ export function ChildrenList({ profile, update, rules }: FormSectionProps) {
         const id = `child-${index + 1}`
         return (
           <Stack
-            key={id}
+            key={rowKeys[index] ?? id}
             gap="md"
             role="group"
             aria-labelledby={`${id}-title`}

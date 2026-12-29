@@ -119,6 +119,17 @@ describe('ChildrenList', () => {
     expect(onUpdate).toHaveBeenLastCalledWith({ isWorkingMother: false, grandparentCaregiver: false })
   })
 
+  it('keeps the remaining child mounted in place when an earlier child is removed', async () => {
+    const user = userEvent.setup()
+    renderTwo()
+    const secondInput = within(screen.getByRole('group', { name: 'Child 2' })).getByLabelText(
+      'Birth year',
+    )
+    await user.click(screen.getByRole('button', { name: 'Remove child 1' }))
+    expect(screen.getByLabelText('Birth year')).toBe(secondInput)
+    expect(screen.getByLabelText('Birth year')).toHaveValue('2019')
+  })
+
   it('moves focus to "Add a child" when a child is removed, as the button pressed may be gone', async () => {
     const user = userEvent.setup()
     renderTwo()
