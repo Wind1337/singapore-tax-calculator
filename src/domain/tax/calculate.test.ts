@@ -219,6 +219,11 @@ describe('calculateTax', () => {
     expect(calculateTax(withCI(28_000), withPitRebate).marginalRate).toBeCloseTo(0.008, 10)
     // $94,600 is in the 11.5% band, with the rebate at its cap.
     expect(calculateTax(P, withPitRebate).marginalRate).toBe(0.115)
+    // At the exact cap boundary (gross tax $200, 50% rebate capped at $100), $1 more relief lowers
+    // gross tax into the proportional range, so only half of the 2% band rate is kept.
+    const halfUpTo100: YearRules = { ...rules, personalIncomeTaxRebate: { rate: 0.5, cap: 100 } }
+    expect(calculateTax(withCI(30_000), halfUpTo100).marginalRate).toBeCloseTo(0.01, 10)
+    expect(calculateTax(withCI(30_001), halfUpTo100).marginalRate).toBeCloseTo(0.035, 10)
   })
 
   describe('zero income', () => {
