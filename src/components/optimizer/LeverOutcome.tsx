@@ -46,7 +46,7 @@ export function LeverOutcome({
       ) : rebateCovers ? (
         <Text fw={600} c="var(--sg-kept)">
           {rebateKept > 0
-            ? `Contributing ${formatSGDAuto(total)} leaves ${formatSGD(rebateKept)} more of your Parenthood Tax Rebate for future years.`
+            ? `Contributing ${formatSGDAuto(total)} leaves ${formatSGD(rebateKept, { cents: true })} more of your Parenthood Tax Rebate for future years.`
             : `Contributing ${formatSGDAuto(total)} won't carry forward any more of your Parenthood Tax Rebate.`}
         </Text>
       ) : (
@@ -58,7 +58,7 @@ export function LeverOutcome({
             {`${withExtraDonation ? 'Including your extra donation, your' : 'Your'} estimated tax drops from ${formatSGD(headline.netTax, { cents: true })} to ${formatSGD(withTopUps.netTax, { cents: true })}.`}
           </Text>
           {rebateKept > 0 && (
-            <Text>{`This also leaves ${formatSGD(rebateKept)} more of your Parenthood Tax Rebate for future years.`}</Text>
+            <Text>{`This also leaves ${formatSGD(rebateKept, { cents: true })} more of your Parenthood Tax Rebate for future years.`}</Text>
           )}
         </>
       )}

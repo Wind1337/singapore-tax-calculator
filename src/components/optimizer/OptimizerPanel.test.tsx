@@ -70,14 +70,14 @@ describe('OptimizerPanel', () => {
     expect(screen.getByRole('slider', { name: 'SRS' })).toHaveAttribute('aria-valuenow', '1300')
   })
 
-  it('says how much Parenthood Tax Rebate is kept for later years', async () => {
+  it('says how much Parenthood Tax Rebate is kept for later years, to the cent', async () => {
     const user = userEvent.setup()
     render(panel({ ...P, parenthoodTaxRebateBalance: 1_000 }))
     await user.type(screen.getByRole('textbox', { name: 'SRS amount' }), '15300')
     await user.type(screen.getByRole('textbox', { name: 'CPF top-up (you) amount' }), '8000')
 
     expect(
-      screen.getByText('This also leaves $517 more of your Parenthood Tax Rebate for future years.'),
+      screen.getByText('This also leaves $516.50 more of your Parenthood Tax Rebate for future years.'),
     ).toBeInTheDocument()
   })
 
@@ -145,10 +145,17 @@ describe('OptimizerPanel', () => {
     await user.type(screen.getByRole('textbox', { name: 'SRS amount' }), '10000')
     expect(
       screen.getByText(
-        'Contributing $10,000 leaves $700 more of your Parenthood Tax Rebate for future years.',
+        'Contributing $10,000 leaves $700.00 more of your Parenthood Tax Rebate for future years.',
       ),
     ).toBeInTheDocument()
     expect(screen.queryByText(/saves you \$/)).not.toBeInTheDocument()
+
+    await user.type(screen.getByRole('textbox', { name: 'Extra donations this year' }), '1000')
+    expect(
+      screen.getByText(
+        'Donating $1,000 more leaves $175.00 more of your Parenthood Tax Rebate for future years.',
+      ),
+    ).toBeInTheDocument()
   })
 
   describe('suggestion', () => {
@@ -237,6 +244,11 @@ describe('OptimizerPanel', () => {
       // The rebate leaves $29 of tax; $200 more given, counted $500 off, brings the tax after the
       // rebate to $0 with $4,971.50 of the rebate used: some is left to keep for later years.
       await user.type(field(), '200')
+      expect(
+        screen.getByText(
+          'This also leaves $28.50 more of your Parenthood Tax Rebate for future years.',
+        ),
+      ).toBeInTheDocument()
       expect(
         screen.getByText(
           "Your Parenthood Tax Rebate already covers this year's tax. Contributing won't change this year's bill, but it leaves more of your rebate to carry forward.",

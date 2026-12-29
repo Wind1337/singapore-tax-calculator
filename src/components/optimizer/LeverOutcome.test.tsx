@@ -81,11 +81,21 @@ describe('LeverOutcome', () => {
     ).toBeInTheDocument()
   })
 
-  it('says how much rebate is kept, when a rebate covers the tax', () => {
+  it('says how much rebate is kept, with cents, when a rebate covers the tax', () => {
     outcome({ ...P, parenthoodTaxRebateBalance: 50_000 }, 10_000)
     expect(
       screen.getByText(
-        'Contributing $10,000 leaves $1,150 more of your Parenthood Tax Rebate for future years.',
+        'Contributing $10,000 leaves $1,150.00 more of your Parenthood Tax Rebate for future years.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('shows exact cents for small rebate savings rather than rounding to $0', () => {
+    // CI $94,600 → $94,597: 11.5% × $14,597 = $1,678.655 → $1,678.66, saving $0.34 of PTR.
+    outcome({ ...P, parenthoodTaxRebateBalance: 50_000 }, 3)
+    expect(
+      screen.getByText(
+        'Contributing $3 leaves $0.34 more of your Parenthood Tax Rebate for future years.',
       ),
     ).toBeInTheDocument()
   })

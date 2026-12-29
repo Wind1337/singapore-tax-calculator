@@ -67,6 +67,11 @@ export function OptimizerPanel({
   // What the extra donations alone save, from the headline tax: the three figures shown (donation,
   // top-ups, final tax) then add up to the headline.
   const donationSaved = extraDonation > 0 ? roundToCents(breakdown.netTax - baseline.netTax) : 0
+  const donationRebateKept =
+    extraDonation > 0
+      ? roundToCents(breakdown.parenthoodRebateUsed - baseline.parenthoodRebateUsed)
+      : 0
+  const headlineRebateCovers = breakdown.netTax === 0 && breakdown.parenthoodRebateUsed > 0
 
   // The rebate already covers the tax: there are no savings to chart, only rebate to keep.
   const rebateCovers = baseline.netTax === 0
@@ -128,6 +133,8 @@ export function OptimizerPanel({
           extra={extraDonation}
           onChange={onExtraDonationChange}
           saved={donationSaved}
+          rebateKept={donationRebateKept}
+          rebateCovers={headlineRebateCovers}
         />
 
         {!nothing && !rebateCovers && (
