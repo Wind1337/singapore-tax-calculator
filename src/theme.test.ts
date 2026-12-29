@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { cssVariablesResolver } from './theme'
+import postcssConfig from '../postcss.config.cjs?raw'
+import { cssVariablesResolver, theme } from './theme'
 
 /** The `--sg-*` entries of one scheme's variables. */
 function sgVariables(set: Record<string, string>) {
@@ -33,5 +34,13 @@ describe('cssVariablesResolver', () => {
     expect(dark['--mantine-color-route-filled']).toBe('var(--sg-route)')
     expect(dark['--mantine-color-white']).toBe('var(--sg-concourse)')
     expect(light['--mantine-color-route-filled']).toBeUndefined()
+  })
+})
+
+describe('breakpoints', () => {
+  it('stays in step with postcss.config.cjs', () => {
+    for (const [name, value] of Object.entries(theme.breakpoints ?? {})) {
+      expect(postcssConfig).toContain(`'mantine-breakpoint-${name}': '${value}'`)
+    }
   })
 })

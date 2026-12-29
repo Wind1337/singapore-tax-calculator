@@ -1,12 +1,12 @@
-/* The same page padding as App.module.css, so the notice sits where the page would. */
-.notice {
+/* Shared page-width container used by both the calculator and the framed notice. */
+.page {
   max-width: 1280px;
   margin-inline: auto;
   padding: 24px 16px 64px;
 }
 
 @media (min-width: $mantine-breakpoint-lg) {
-  .notice {
+  .page {
     padding: 32px 32px 96px;
   }
 }

@@ -1,7 +1,7 @@
 import { SegmentedControl, useMantineColorScheme } from '@mantine/core'
-import type { MantineColorScheme } from '@mantine/core'
+import type { MantineColorScheme, SegmentedControlItem } from '@mantine/core'
 
-const SCHEMES = [
+const SCHEMES: SegmentedControlItem<MantineColorScheme>[] = [
   { value: 'auto', label: 'Auto' },
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' },
@@ -11,12 +11,12 @@ const SCHEMES = [
 export function ThemeToggle() {
   const { colorScheme, setColorScheme } = useMantineColorScheme()
   return (
-    <SegmentedControl
+    <SegmentedControl<MantineColorScheme>
       aria-label="Colour scheme"
       size="sm"
       data={SCHEMES}
       value={colorScheme}
-      onChange={(value) => setColorScheme(value as MantineColorScheme)}
+      onChange={setColorScheme}
     />
   )
 }

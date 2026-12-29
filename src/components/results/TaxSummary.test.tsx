@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { defaultProfile } from '@/domain/profile'
 import type { TaxProfile } from '@/domain/profile'
 import { getRules } from '@/domain/rules'
+import type { YearRules } from '@/domain/rules'
 import { calculateTax } from '@/domain/tax/calculate'
 import { formatSGD } from '@/lib/format'
 import { render, screen } from '@/test/render'
@@ -9,8 +10,13 @@ import { TaxSummary } from './TaxSummary'
 
 const rules = getRules(2027)
 
-function renderSummary(patch: Partial<TaxProfile>) {
-  render(<TaxSummary breakdown={calculateTax({ ...defaultProfile, ...patch }, rules)} />)
+function renderSummary(patch: Partial<TaxProfile>, customRules: YearRules = rules) {
+  render(
+    <TaxSummary
+      breakdown={calculateTax({ ...defaultProfile, ...patch }, customRules)}
+      rules={customRules}
+    />,
+  )
 }
 
 describe('TaxSummary', () => {
@@ -85,5 +91,12 @@ describe('TaxSummary', () => {
       screen.getByText('in tax for YA2027. Your chargeable income is $20,000 or less.'),
     ).toBeInTheDocument()
     expect(screen.queryByText(/Every extra \$1 of tax relief/)).not.toBeInTheDocument()
+  })
+
+  it('reads the relief cap from the rules prop it is given', () => {
+    const customRules: YearRules = { ...rules, reliefCap: 30_000 }
+    renderSummary({ monthlySalary: 10_000, annualBonus: 30_000, otherReliefs: 15_000 }, customRules)
+
+    expect(screen.getByText(/You've already reached the \$30,000 relief cap\./)).toBeInTheDocument()
   })
 })

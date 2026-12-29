@@ -122,10 +122,8 @@ function sideBySide(now: Row[], plan: Row[]): SideBySideRow[] {
  * small print, so the figure in each column still has its own description.
  */
 function wording({ now, plan }: SideBySideRow): { label: string; note?: string } {
-  if (!now || !plan) {
-    const only = (now ?? plan)!
-    return { label: only.label, note: only.note }
-  }
+  if (!now) return plan ? { label: plan.label, note: plan.note } : { label: '' }
+  if (!plan) return { label: now.label, note: now.note }
   const notes =
     now.note === plan.note
       ? [now.note]

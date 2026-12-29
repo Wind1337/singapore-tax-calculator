@@ -1,5 +1,5 @@
 import { Anchor, Text } from '@mantine/core'
-import classes from './FramedNotice.module.css'
+import page from './page.module.css'
 
 /**
  * Shown instead of the calculator when another page holds this one in a frame. A page on the same
@@ -9,7 +9,7 @@ import classes from './FramedNotice.module.css'
  */
 export function FramedNotice() {
   return (
-    <div className={classes.notice}>
+    <div className={page.page}>
       <Text maw="68ch">
         For your security, this calculator can't run embedded in another site.{' '}
         <Anchor href={document.URL} target="_blank" rel="noreferrer">

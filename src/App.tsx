@@ -22,6 +22,7 @@ import { calculateTax } from '@/domain/tax/calculate'
 import { usePlan } from '@/hooks/use-plan'
 import { useTaxProfile } from '@/hooks/use-tax-profile'
 import { singaporeDate } from '@/lib/dates'
+import page from '@/components/page.module.css'
 import classes from './App.module.css'
 
 function App() {
@@ -54,7 +55,7 @@ function App() {
 
   return (
     <>
-      <div className={classes.page}>
+      <div className={page.page}>
         <header className={classes.header}>
           <div>
             <Title order={1}>Singapore Income Tax Optimiser</Title>
@@ -98,7 +99,7 @@ function App() {
             <Grid.Col span={{ base: 12, lg: 7 }}>
               {breakdown ? (
                 <section aria-label="Results" className={classes.results}>
-                  <TaxSummary breakdown={breakdown} />
+                  <TaxSummary breakdown={breakdown} rules={rules} />
                   {hasIncome && (
                     <div className={classes.optimizer}>
                       <OptimizerPanel

@@ -92,7 +92,7 @@ export interface AxisLayout {
 const COMPACT_BELOW = 480
 
 /** Room for axis labels and titles around the plot; tighter on a phone. */
-export function chartPadding(width: number): Padding {
+function chartPadding(width: number): Padding {
   return width < COMPACT_BELOW
     ? { top: 32, right: 16, bottom: 48, left: 48 }
     : { top: 36, right: 20, bottom: 52, left: 56 }
@@ -140,7 +140,8 @@ export function niceTicks(max: number, target = 4): number[] {
   if (!(max > 0)) return [0]
   const raw = max / target
   const magnitude = 10 ** Math.floor(Math.log10(raw))
-  const step = [1, 2, 5, 10].map((m) => m * magnitude).find((candidate) => candidate >= raw)!
+  const step =
+    [1, 2, 5, 10].map((m) => m * magnitude).find((candidate) => candidate >= raw) ?? 10 * magnitude
   const ticks: number[] = []
   for (let i = 0; i * step <= max + 1e-9; i++) ticks.push(Math.round(i * step * 1e6) / 1e6)
   return ticks
@@ -163,7 +164,8 @@ export function routePoints(
     return { solid: curve.points.map((p) => at(p.contribution, p.taxSaved)).join(' '), tail: null }
   }
   const useful = curve.points.filter((p) => p.contribution <= end)
-  const last = useful.at(-1)!
+  const last = useful.at(-1)
+  if (!last) return { solid: '', tail: null }
   return {
     solid: useful.map((p) => at(p.contribution, p.taxSaved)).join(' '),
     tail: `${at(last.contribution, last.taxSaved)} ${at(curve.maxContribution, last.taxSaved)}`,
