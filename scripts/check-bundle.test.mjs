@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import os from 'node:os'
 import path from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
+import { CONTENT_SECURITY_POLICY } from '../csp.ts'
 import { findForbidden, findPolicyProblems } from './check-bundle.mjs'
 import FORBIDDEN from './forbidden.json' with { type: 'json' }
 
@@ -86,22 +87,12 @@ describe('findForbidden', () => {
 })
 
 describe('findPolicyProblems', () => {
-  const fullPolicy = [
-    "default-src 'self'",
-    "script-src 'self'",
-    "connect-src 'none'",
-    "object-src 'none'",
-    "worker-src 'none'",
-    "frame-src 'none'",
-    "base-uri 'none'",
-    "form-action 'none'",
-  ].join('; ')
   const page = (policy) =>
     `<head><meta http-equiv="Content-Security-Policy" content="${policy}"></head>`
 
-  it('accepts the policy as Vite writes it, with escaped quotes', () => {
-    expect(findPolicyProblems(page(fullPolicy.replace(/'/g, '&#39;')))).toEqual([])
-    expect(findPolicyProblems(page(fullPolicy))).toEqual([])
+  it('accepts the exact policy as Vite writes it, with escaped quotes', () => {
+    expect(findPolicyProblems(page(CONTENT_SECURITY_POLICY.replace(/'/g, '&#39;')))).toEqual([])
+    expect(findPolicyProblems(page(CONTENT_SECURITY_POLICY))).toEqual([])
   })
 
   it('fails without a policy', () => {
@@ -110,30 +101,19 @@ describe('findPolicyProblems', () => {
     ])
   })
 
-  it('fails when connections are not shut', () => {
-    expect(findPolicyProblems(page(fullPolicy.replace("connect-src 'none'", "connect-src 'self'")))).toHaveLength(1)
+  it('fails when any directive is weakened, omitted, or shadowed by an earlier duplicate', () => {
     expect(
-      findPolicyProblems(
-        page(fullPolicy.replace("connect-src 'none'", "connect-src 'none' https://example.com")),
-      ),
+      findPolicyProblems(page(CONTENT_SECURITY_POLICY.replace("connect-src 'none'", "connect-src 'self'"))),
     ).toHaveLength(1)
-  })
-
-  it.each([
-    "default-src 'self'",
-    "script-src 'self'",
-    "connect-src 'none'",
-    "object-src 'none'",
-    "worker-src 'none'",
-    "frame-src 'none'",
-    "base-uri 'none'",
-    "form-action 'none'",
-  ])('fails when %s is missing or weakened', (directive) => {
-    const dropped = fullPolicy
-      .split('; ')
-      .filter((part) => part !== directive)
-      .join('; ')
-    expect(findPolicyProblems(page(dropped))).toHaveLength(1)
+    expect(
+      findPolicyProblems(page(CONTENT_SECURITY_POLICY.replace("img-src 'self' data:", 'img-src *'))),
+    ).toHaveLength(1)
+    expect(
+      findPolicyProblems(page(`connect-src *; ${CONTENT_SECURITY_POLICY}`)),
+    ).toHaveLength(1)
+    expect(
+      findPolicyProblems(page(CONTENT_SECURITY_POLICY.replace("; form-action 'none'", ''))),
+    ).toHaveLength(1)
   })
 })
 
@@ -142,16 +122,7 @@ describe('running the script', () => {
   afterAll(() => rmSync(root, { recursive: true, force: true }))
 
   const script = path.join(import.meta.dirname, 'check-bundle.mjs')
-  const policy = `<meta http-equiv="Content-Security-Policy" content="${[
-    'default-src &#39;self&#39;',
-    'script-src &#39;self&#39;',
-    'connect-src &#39;none&#39;',
-    'object-src &#39;none&#39;',
-    'worker-src &#39;none&#39;',
-    'frame-src &#39;none&#39;',
-    'base-uri &#39;none&#39;',
-    'form-action &#39;none&#39;',
-  ].join('; ')}">`
+  const policy = `<meta http-equiv="Content-Security-Policy" content="${CONTENT_SECURITY_POLICY.replace(/'/g, '&#39;')}">`
 
   /** A fake `dist/` with an index.html and one script, returned with a symlink to the script. */
   function fixture(name, scriptText) {

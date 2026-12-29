@@ -6,6 +6,7 @@
 import { readdirSync, readFileSync, realpathSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { CONTENT_SECURITY_POLICY } from '../csp.ts'
 // `src/privacy.test.ts` says why each entry is in the list.
 import FORBIDDEN from './forbidden.json' with { type: 'json' }
 
@@ -77,36 +78,14 @@ function metaPolicy(html) {
   return raw?.replace(/&#0*39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&')
 }
 
-/** Security directives that must appear verbatim in the built page's Content-Security-Policy. */
-const REQUIRED_DIRECTIVES = {
-  'default-src': "'self'",
-  'script-src': "'self'",
-  'connect-src': "'none'",
-  'object-src': "'none'",
-  'worker-src': "'none'",
-  'frame-src': "'none'",
-  'base-uri': "'none'",
-  'form-action': "'none'",
-}
-
-/** Problems with the policy in the built page: it must be there and carry every required directive. */
-export function findPolicyProblems(html) {
+/** Problems with the policy in the built page: it must match `CONTENT_SECURITY_POLICY` verbatim. */
+export function findPolicyProblems(html, expected = CONTENT_SECURITY_POLICY) {
   const policy = metaPolicy(html)
   if (policy === undefined) return ['index.html: no Content-Security-Policy meta tag']
-  const directives = new Map(
-    policy
-      .split(';')
-      .map((part) => part.trim().split(/\s+/))
-      .filter(([name]) => name)
-      .map(([name, ...values]) => [name, values.join(' ')]),
-  )
-  const problems = []
-  for (const [name, expected] of Object.entries(REQUIRED_DIRECTIVES)) {
-    if (directives.get(name) !== expected) {
-      problems.push(`index.html: the policy must say ${name} ${expected}, but says: ${policy}`)
-    }
+  if (policy !== expected) {
+    return [`index.html: the policy must be "${expected}", but says: ${policy}`]
   }
-  return problems
+  return []
 }
 
 /** Binary font files whose compressed bytes are not source text and should not be scanned as UTF-8. */
