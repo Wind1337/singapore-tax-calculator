@@ -13,7 +13,11 @@ const shipped = {
     import: 'default',
     eager: true,
   }),
-  ...import.meta.glob<string>('/index.html', { query: '?raw', import: 'default', eager: true }),
+  ...import.meta.glob<string>(['/index.html', '/public/favicon.svg'], {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }),
 }
 
 /*
@@ -40,6 +44,7 @@ describe('privacy guard', () => {
     expect(names).toContain('./App.module.css')
     expect(names).toContain('./index.css')
     expect(names).toContain('/index.html')
+    expect(names).toContain('/public/favicon.svg')
     // Reading is not empty: a stylesheet and a module both come back as their text.
     expect(shipped['./App.tsx']).toContain('function App')
     expect(shipped['./index.css']).toContain('html')

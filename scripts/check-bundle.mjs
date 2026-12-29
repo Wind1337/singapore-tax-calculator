@@ -77,27 +77,48 @@ function metaPolicy(html) {
   return raw?.replace(/&#0*39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&')
 }
 
-/** Problems with the policy in the built page: it must be there and must forbid connections. */
+/** Security directives that must appear verbatim in the built page's Content-Security-Policy. */
+const REQUIRED_DIRECTIVES = {
+  'default-src': "'self'",
+  'script-src': "'self'",
+  'connect-src': "'none'",
+  'object-src': "'none'",
+  'worker-src': "'none'",
+  'frame-src': "'none'",
+  'base-uri': "'none'",
+  'form-action': "'none'",
+}
+
+/** Problems with the policy in the built page: it must be there and carry every required directive. */
 export function findPolicyProblems(html) {
   const policy = metaPolicy(html)
   if (policy === undefined) return ['index.html: no Content-Security-Policy meta tag']
-  const connect = policy
-    .split(';')
-    .map((part) => part.trim().split(/\s+/))
-    .find(([name]) => name === 'connect-src')
-  if (connect?.slice(1).join(' ') !== "'none'") {
-    return [`index.html: the policy must say connect-src 'none', but says: ${policy}`]
+  const directives = new Map(
+    policy
+      .split(';')
+      .map((part) => part.trim().split(/\s+/))
+      .filter(([name]) => name)
+      .map(([name, ...values]) => [name, values.join(' ')]),
+  )
+  const problems = []
+  for (const [name, expected] of Object.entries(REQUIRED_DIRECTIVES)) {
+    if (directives.get(name) !== expected) {
+      problems.push(`index.html: the policy must say ${name} ${expected}, but says: ${policy}`)
+    }
   }
-  return []
+  return problems
 }
 
-/** Every file under a folder, as `{ name, text }` with `name` relative to the folder. */
+/** Binary font files whose compressed bytes are not source text and should not be scanned as UTF-8. */
+const BINARY_FONT = /\.woff2$/i
+
+/** Every scannable file under a folder, as `{ name, text }` with `name` relative to the folder. */
 function readFolder(root, folder = root) {
   return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(folder, entry.name)
-    return entry.isDirectory()
-      ? readFolder(root, full)
-      : [{ name: path.relative(root, full), text: readFileSync(full, 'utf8') }]
+    if (entry.isDirectory()) return readFolder(root, full)
+    if (BINARY_FONT.test(entry.name)) return []
+    return [{ name: path.relative(root, full), text: readFileSync(full, 'utf8') }]
   })
 }
 

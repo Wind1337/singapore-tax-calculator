@@ -86,16 +86,22 @@ describe('findForbidden', () => {
 })
 
 describe('findPolicyProblems', () => {
+  const fullPolicy = [
+    "default-src 'self'",
+    "script-src 'self'",
+    "connect-src 'none'",
+    "object-src 'none'",
+    "worker-src 'none'",
+    "frame-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join('; ')
   const page = (policy) =>
     `<head><meta http-equiv="Content-Security-Policy" content="${policy}"></head>`
 
   it('accepts the policy as Vite writes it, with escaped quotes', () => {
-    expect(
-      findPolicyProblems(
-        page("default-src &#39;self&#39;; connect-src &#39;none&#39;; object-src &#39;none&#39;"),
-      ),
-    ).toEqual([])
-    expect(findPolicyProblems(page("default-src 'self'; connect-src 'none'"))).toEqual([])
+    expect(findPolicyProblems(page(fullPolicy.replace(/'/g, '&#39;')))).toEqual([])
+    expect(findPolicyProblems(page(fullPolicy))).toEqual([])
   })
 
   it('fails without a policy', () => {
@@ -105,9 +111,29 @@ describe('findPolicyProblems', () => {
   })
 
   it('fails when connections are not shut', () => {
-    expect(findPolicyProblems(page("default-src 'self'"))).toHaveLength(1)
-    expect(findPolicyProblems(page("default-src 'self'; connect-src 'self'"))).toHaveLength(1)
-    expect(findPolicyProblems(page("connect-src 'none' https://example.com"))).toHaveLength(1)
+    expect(findPolicyProblems(page(fullPolicy.replace("connect-src 'none'", "connect-src 'self'")))).toHaveLength(1)
+    expect(
+      findPolicyProblems(
+        page(fullPolicy.replace("connect-src 'none'", "connect-src 'none' https://example.com")),
+      ),
+    ).toHaveLength(1)
+  })
+
+  it.each([
+    "default-src 'self'",
+    "script-src 'self'",
+    "connect-src 'none'",
+    "object-src 'none'",
+    "worker-src 'none'",
+    "frame-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ])('fails when %s is missing or weakened', (directive) => {
+    const dropped = fullPolicy
+      .split('; ')
+      .filter((part) => part !== directive)
+      .join('; ')
+    expect(findPolicyProblems(page(dropped))).toHaveLength(1)
   })
 })
 
@@ -116,7 +142,16 @@ describe('running the script', () => {
   afterAll(() => rmSync(root, { recursive: true, force: true }))
 
   const script = path.join(import.meta.dirname, 'check-bundle.mjs')
-  const policy = `<meta http-equiv="Content-Security-Policy" content="connect-src &#39;none&#39;">`
+  const policy = `<meta http-equiv="Content-Security-Policy" content="${[
+    'default-src &#39;self&#39;',
+    'script-src &#39;self&#39;',
+    'connect-src &#39;none&#39;',
+    'object-src &#39;none&#39;',
+    'worker-src &#39;none&#39;',
+    'frame-src &#39;none&#39;',
+    'base-uri &#39;none&#39;',
+    'form-action &#39;none&#39;',
+  ].join('; ')}">`
 
   /** A fake `dist/` with an index.html and one script, returned with a symlink to the script. */
   function fixture(name, scriptText) {
@@ -139,8 +174,9 @@ describe('running the script', () => {
 
   const run = (entry, dist) => spawnSync(process.execPath, [entry, dist], { encoding: 'utf8' })
 
-  it('passes a clean build', () => {
+  it('passes a clean build and ignores binary woff2 fonts', () => {
     const { dist } = fixture('clean', allowedUses)
+    writeFileSync(path.join(dist, 'font.woff2'), 'wOF2 open( fetch( location')
     const result = run(script, dist)
     expect(result.stderr).toBe('')
     expect(result.status).toBe(0)

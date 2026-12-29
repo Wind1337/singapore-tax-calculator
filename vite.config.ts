@@ -13,7 +13,7 @@ const NEEDS_WINDOW = [
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: process.env.VITE_BASE ?? '/',
+  base: (process.env.VITE_BASE || '/').replace(/\/+$/, '/'),
   plugins: [react(), contentSecurityPolicy()],
   build: {
     // The policy only lets fonts load from the site itself, so never inline one as a data: URL
