@@ -39,14 +39,14 @@ export function NsmanFields({ profile, update, rules }: FormSectionProps) {
       <Switch
         id="nsman-wife"
         label="Wife of an NSman"
-        description="Applies to Singapore Citizens whose husband qualifies for NSman Relief."
+        description="Applies to Singapore citizens whose husband qualifies for NSman Relief."
         checked={nsman.wife}
         onChange={(event) => setNsman({ wife: event.currentTarget.checked })}
       />
       <Switch
         id="nsman-parent"
         label="Parent of an NSman"
-        description="Applies to Singapore Citizens whose son qualifies for NSman Relief."
+        description="Applies to Singapore citizens whose child qualifies for NSman Relief."
         checked={nsman.parent}
         onChange={(event) => setNsman({ parent: event.currentTarget.checked })}
       />

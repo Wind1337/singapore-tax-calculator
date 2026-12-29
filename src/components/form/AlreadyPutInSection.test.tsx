@@ -51,7 +51,7 @@ describe('AlreadyPutInSection', () => {
       />,
     )
     expect(screen.getByLabelText('Retirement Account (RA) balance')).toHaveAccessibleDescription(
-      'Optional. Tax relief stops once your RA reaches the Full Retirement Sum ($213,000). Enter your current balance, including any amounts withdrawn from your RA (such as CPF LIFE premiums or payouts), to check your remaining room.',
+      'Optional. Tax relief stops once your RA reaches the Full Retirement Sum ($213,000). Enter your current balance, including amounts withdrawn from your RA and leaving out interest and government grants, to check your remaining room.',
     )
   })
 

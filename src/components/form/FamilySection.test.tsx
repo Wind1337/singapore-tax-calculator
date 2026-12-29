@@ -31,7 +31,7 @@ describe('FamilySection', () => {
 
     const grandparent = screen.getByRole('switch', { name: /^Grandparent looks after your child/ })
     expect(grandparent).toHaveAccessibleDescription(
-      "Applies if your Singapore Citizen child is 12 or under (or unmarried with a disability) and cared for by a parent, parent-in-law, grandparent or grandparent-in-law who isn't working (or earns $8,000 or less).",
+      "Applies if your Singapore citizen child is 12 or under (or unmarried with a disability) and cared for by a parent, parent-in-law, grandparent or grandparent-in-law who isn't working (or earns $8,000 or less).",
     )
     const children = screen.getByRole('heading', { level: 3, name: 'Children' })
     const parents = screen.getByRole('heading', { level: 3, name: 'Parents and grandparents' })

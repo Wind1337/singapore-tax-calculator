@@ -32,13 +32,13 @@ describe('NsmanFields', () => {
     expect(onUpdate).toHaveBeenLastCalledWith({ nsman: { ...nsman, ...patch } })
   })
 
-  it('notes that Wife and Parent NSman reliefs apply to Singapore Citizens', () => {
+  it('notes that Wife and Parent NSman reliefs apply to Singapore citizens', () => {
     render(<SectionHarness Section={NsmanFields} />)
     expect(screen.getByRole('switch', { name: /^Wife of an NSman/ })).toHaveAccessibleDescription(
-      'Applies to Singapore Citizens whose husband qualifies for NSman Relief.',
+      'Applies to Singapore citizens whose husband qualifies for NSman Relief.',
     )
     expect(screen.getByRole('switch', { name: /^Parent of an NSman/ })).toHaveAccessibleDescription(
-      'Applies to Singapore Citizens whose son qualifies for NSman Relief.',
+      'Applies to Singapore citizens whose child qualifies for NSman Relief.',
     )
   })
 })
