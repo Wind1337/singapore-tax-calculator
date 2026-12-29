@@ -20,8 +20,8 @@ describe('NsmanFields', () => {
   })
 
   it.each([
-    ['Wife of an NSman', { wife: true }],
-    ['Parent of an NSman', { parent: true }],
+    [/^Wife of an NSman/, { wife: true }],
+    [/^Parent of an NSman/, { parent: true }],
     [/^Completed NS activities/, { activeLastYear: true }],
   ])('puts the switch "%s" in the profile, and nothing else', async (name, patch) => {
     const nsman = { status: 'nsman' as const, activeLastYear: false, wife: false, parent: false }
@@ -30,5 +30,15 @@ describe('NsmanFields', () => {
     render(<SectionHarness Section={NsmanFields} initial={{ nsman }} onUpdate={onUpdate} />)
     await user.click(screen.getByRole('switch', { name }))
     expect(onUpdate).toHaveBeenLastCalledWith({ nsman: { ...nsman, ...patch } })
+  })
+
+  it('notes that Wife and Parent NSman reliefs apply to Singapore Citizens', () => {
+    render(<SectionHarness Section={NsmanFields} />)
+    expect(screen.getByRole('switch', { name: /^Wife of an NSman/ })).toHaveAccessibleDescription(
+      'Applies to Singapore Citizens whose husband qualifies for NSman Relief.',
+    )
+    expect(screen.getByRole('switch', { name: /^Parent of an NSman/ })).toHaveAccessibleDescription(
+      'Applies to Singapore Citizens whose son qualifies for NSman Relief.',
+    )
   })
 })

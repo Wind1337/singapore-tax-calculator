@@ -36,7 +36,7 @@ export function FamilySection(props: FormSectionProps) {
       <ChildrenList {...props} />
       <ParentsList {...props} />
 
-      <NsmanFields {...props} />
+      {profile.residency === 'citizen-pr' && <NsmanFields {...props} />}
     </FormSection>
   )
 }

@@ -41,7 +41,7 @@ export function AlreadyPutInSection({ profile, update, rules }: FormSectionProps
           <OptionalMoneyInput
             id="retirement-balance"
             label={hasRa ? 'Retirement Account (RA) balance' : 'Special Account (SA) balance'}
-            help={`Optional. Tax relief stops once your ${hasRa ? 'RA' : 'SA'} reaches the Full Retirement Sum (${formatSGD(rules.cpfTopUp.fullRetirementSum)}). Enter your current balance${hasRa ? '' : ', including any SA funds invested under CPFIS,'} to check your remaining room.`}
+            help={`Optional. Tax relief stops once your ${hasRa ? 'RA' : 'SA'} reaches the Full Retirement Sum (${formatSGD(rules.cpfTopUp.fullRetirementSum)}). Enter your current balance, ${hasRa ? 'including any amounts withdrawn from your RA (such as CPF LIFE premiums or payouts),' : 'including any SA funds invested under CPFIS,'} to check your remaining room.`}
             placeholder="e.g. 80,000"
             value={profile.retirementBalance}
             onChange={(retirementBalance) => update({ retirementBalance })}

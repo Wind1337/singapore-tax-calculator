@@ -68,7 +68,7 @@ export function ChildrenList({ profile, update, rules }: FormSectionProps) {
         <Switch
           id="grandparent-caregiver"
           label="Grandparent looks after your child"
-          description={`Applies if your child is ${rules.grandparentCaregiverChildMaxAge} or under and cared for by a parent, parent-in-law, grandparent or grandparent-in-law who isn't working (or earns ${formatSGD(rules.dependantIncomeLimit)} or less).`}
+          description={`Applies if your Singapore Citizen child is ${rules.grandparentCaregiverChildMaxAge} or under (or unmarried with a disability) and cared for by a parent, parent-in-law, grandparent or grandparent-in-law who isn't working (or earns ${formatSGD(rules.dependantIncomeLimit)} or less).`}
           checked={profile.grandparentCaregiver}
           onChange={(event) => update({ grandparentCaregiver: event.currentTarget.checked })}
         />
