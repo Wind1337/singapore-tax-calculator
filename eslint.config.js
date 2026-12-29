@@ -20,13 +20,6 @@ export default defineConfig([
     },
   },
   {
-    // Root Node configuration and Vite plugins, not browser code.
-    files: ['vite.config.ts', 'csp.ts', 'csp.test.ts'],
-    languageOptions: {
-      globals: globals.node,
-    },
-  },
-  {
     // Domain logic is pure TypeScript: no React, Mantine, DOM or UI/lib imports.
     files: ['src/domain/**/*.ts'],
     ignores: ['src/domain/**/*.test.ts'],
