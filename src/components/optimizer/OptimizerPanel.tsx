@@ -16,6 +16,7 @@ import { SAVINGS_HEADING_ID, SAVINGS_SECTION_ID } from './anchors'
 import { clampLevers, sameLevers, totalOf } from './lever-values'
 import { retirementAccountName } from './retirement-account'
 import { planBasis } from './plan'
+import type { PlanBasis } from './plan'
 import classes from './OptimizerPanel.module.css'
 
 interface OptimizerPanelProps {
@@ -23,6 +24,8 @@ interface OptimizerPanelProps {
   rules: YearRules
   /** The profile's tax with no extra contribution. */
   breakdown: TaxBreakdown
+  /** Precomputed plan basis when the parent already holds it; computed internally if omitted. */
+  basis?: PlanBasis
   /** The top-ups the person has set, which the owner of the plan keeps. */
   levers: LeverValues
   onLeversChange: (levers: LeverValues) => void
@@ -38,6 +41,7 @@ export function OptimizerPanel({
   profile,
   rules,
   breakdown,
+  basis: providedBasis,
   levers: picked,
   onLeversChange,
   extraDonation,
@@ -46,8 +50,8 @@ export function OptimizerPanel({
   // The top-ups' savings are measured from the tax after any extra donation, and the final tax
   // is compared with the headline tax.
   const basis = useMemo(
-    () => planBasis(profile, rules, breakdown, extraDonation),
-    [profile, rules, breakdown, extraDonation],
+    () => providedBasis ?? planBasis(profile, rules, breakdown, extraDonation),
+    [providedBasis, profile, rules, breakdown, extraDonation],
   )
   const { baseline, capacity, curve, nothingToSave: nothing } = basis
 
@@ -61,8 +65,8 @@ export function OptimizerPanel({
 
   const total = totalOf(levers)
   const withTopUps = useMemo(
-    () => calculateTax(basis.profile, rules, total),
-    [basis.profile, rules, total],
+    () => (total === 0 ? baseline : calculateTax(basis.profile, rules, total)),
+    [basis.profile, baseline, rules, total],
   )
   // What the extra donations alone save, from the headline tax: the three figures shown (donation,
   // top-ups, final tax) then add up to the headline.

@@ -32,8 +32,8 @@ export function SavingsCurveChart({ curve, selected }: SavingsCurveChartProps) {
   const s = useMemo(() => scale(curve, width, height), [curve, width, height])
   const route = useMemo(() => routePoints(curve, s), [curve, s])
   const axis = useMemo(() => axisLayout(s), [s])
-  const stations = useMemo(() => stationLabels(curve, s), [curve, s])
   const end = useMemo(() => endMark(curve, s, axis), [curve, s, axis])
+  const stations = useMemo(() => stationLabels(curve, s, axis, end), [curve, s, axis, end])
 
   const target = Math.min(Math.max(selected, 0), curve.maxContribution)
   // When room is used up the line gets shorter at once, while the glide is still on its way back

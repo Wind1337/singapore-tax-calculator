@@ -14,7 +14,13 @@ const easeOut = (t: number) => 1 - (1 - t) ** 3
 export function useGlide(target: number): number {
   const reduced = useReducedMotion()
   const [glided, setGlided] = useState(target)
+  const [prevReduced, setPrevReduced] = useState(reduced)
   const shown = useRef(target)
+
+  if (reduced !== prevReduced) {
+    setPrevReduced(reduced)
+    if (!reduced && glided !== target) setGlided(target)
+  }
 
   useEffect(() => {
     if (reduced) {
@@ -22,6 +28,7 @@ export function useGlide(target: number): number {
       return
     }
     const origin = shown.current
+    if (origin === target) return
     let start: number | null = null
     let frame = requestAnimationFrame(function step(now) {
       start ??= now

@@ -386,9 +386,12 @@ export function endMark(curve: SavingsCurve, s: ChartScale, axis = axisLayout(s)
  * dropped; it is placed only where it clears the route, the end bar, the dots, the axis text and
  * the labels already placed, and is left off (the segment list has it) when nothing fits.
  */
-export function stationLabels(curve: SavingsCurve, s: ChartScale): Station[] {
-  const axis = axisLayout(s)
-  const mark = endMark(curve, s, axis)
+export function stationLabels(
+  curve: SavingsCurve,
+  s: ChartScale,
+  axis: AxisLayout = axisLayout(s),
+  mark: EndMark | null = endMark(curve, s, axis),
+): Station[] {
   const { fits, take } = placer(curve, s, axis)
 
   const stations = curve.segments

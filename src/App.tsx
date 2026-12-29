@@ -8,7 +8,7 @@ import { IncomeSection } from '@/components/form/IncomeSection'
 import { OtherReliefsSection } from '@/components/form/OtherReliefsSection'
 import { DeadlineBanner } from '@/components/optimizer/DeadlineBanner'
 import { OptimizerPanel } from '@/components/optimizer/OptimizerPanel'
-import { plannedTax } from '@/components/optimizer/plan'
+import { planBasis, plannedTaxFromBasis } from '@/components/optimizer/plan'
 import { TradeOffPanel } from '@/components/optimizer/TradeOffPanel'
 import { TaxBar } from '@/components/results/TaxBar'
 import { TaxBreakdownTable } from '@/components/results/TaxBreakdownTable'
@@ -41,10 +41,15 @@ function App() {
   // Remounting the form on reset also puts view-only choices (such as per month | per year) back.
   const [formKey, setFormKey] = useState(0)
   const hasIncome = breakdown !== null && breakdown.employmentIncome > 0
+  // Computed once and shared between the optimizer panel and the planned breakdown.
+  const basis = useMemo(
+    () => (breakdown && hasIncome ? planBasis(profile, rules, breakdown, plan.extraDonation) : null),
+    [breakdown, hasIncome, profile, rules, plan.extraDonation],
+  )
   // The tax after the person's plan, to set beside the tax now; null while there is no plan.
   const planned = useMemo(
-    () => (breakdown && hasIncome ? plannedTax(profile, rules, breakdown, plan) : null),
-    [breakdown, hasIncome, profile, rules, plan],
+    () => (basis ? plannedTaxFromBasis(basis, rules, plan) : null),
+    [basis, rules, plan],
   )
 
   return (
@@ -100,6 +105,7 @@ function App() {
                         profile={profile}
                         rules={rules}
                         breakdown={breakdown}
+                        basis={basis ?? undefined}
                         levers={plan.levers}
                         onLeversChange={setLevers}
                         extraDonation={plan.extraDonation}
