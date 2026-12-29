@@ -33,15 +33,13 @@ export function calculateTax(profile: TaxProfile, rules: YearRules, extraRelief 
     ? 0
     : profile.cpfOverride === null
       ? estimateEmployeeCpf(profile, rules.cpf, rules.incomeYear).total
-      : roundToCents(
-          Math.min(
-            profile.cpfOverride,
-            maxEmployeeCpf(employmentIncome, rules.cpf, {
-              birthYear: profile.birthYear,
-              birthMonth: profile.birthMonth,
-              incomeYear: rules.incomeYear,
-            }),
-          ),
+      : Math.min(
+          profile.cpfOverride,
+          maxEmployeeCpf(employmentIncome, rules.cpf, {
+            birthYear: profile.birthYear,
+            birthMonth: profile.birthMonth,
+            incomeYear: rules.incomeYear,
+          }),
         )
 
   const donationsDeduction = roundToCents(profile.donations * rules.donationMultiplier)
@@ -91,24 +89,6 @@ export function calculateTax(profile: TaxProfile, rules: YearRules, extraRelief 
   }
 }
 
-const wholeSgd = new Intl.NumberFormat('en-SG', {
-  style: 'currency',
-  currency: 'SGD',
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 0,
-})
-
-const centsSgd = new Intl.NumberFormat('en-SG', {
-  style: 'currency',
-  currency: 'SGD',
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-})
-
-function formatSgd(amount: number): string {
-  return (Math.round(amount * 100) % 100 === 0 ? wholeSgd : centsSgd).format(amount)
-}
-
 /** Plain-language notes on what the estimate assumes, in a fixed order; only those that apply. */
 function assumptions({
   profile,
@@ -150,7 +130,7 @@ function assumptions({
   }
   if (hasIncome && profile.residency === 'citizen-pr' && (profile.cpfOverride ?? 0) > employeeCpf) {
     notes.push(
-      `The CPF amount entered exceeds the maximum employee contribution for this income, so it's capped at ${formatSgd(employeeCpf)}. Enter only your own share, not your employer's.`,
+      `The CPF amount entered exceeds the maximum employee contribution for this income, so it's capped at $${employeeCpf.toLocaleString('en-SG')}. Enter only your own share, not your employer's.`,
     )
   }
   // Age sets the Earned Income Relief band (and the CPF rate), so it matters whenever there is income.
@@ -168,7 +148,7 @@ function assumptions({
     (profile.monthlySalary === 0 && profile.annualBonus > 0 && profile.annualBonus < reducedRatesBelow)
   if (cpfIsEstimate && lowMonthlyWage) {
     notes.push(
-      `Lower CPF rates for monthly wages below ${formatSgd(reducedRatesBelow)} aren't included in this estimate.`,
+      `Lower CPF rates for monthly wages below $${reducedRatesBelow.toLocaleString('en-SG')} aren't included in this estimate.`,
     )
   }
   if (profile.isWorkingMother && profile.children.length > 0) {
