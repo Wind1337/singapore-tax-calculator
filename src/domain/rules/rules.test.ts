@@ -203,8 +203,14 @@ describe('taxRulesDiffer', () => {
     expect(taxRulesDiffer(r, r)).toBe(false)
   })
 
-  it('compares the rules by value, not by identity', () => {
+  it('compares the rules by value, not by identity or object key order', () => {
     expect(taxRulesDiffer(r, structuredClone(r))).toBe(false)
+    const reordered: YearRules = {
+      ...r,
+      spouseRelief: { disabled: r.spouseRelief.disabled, normal: r.spouseRelief.normal },
+      srs: { capForeigner: r.srs.capForeigner, capCitizenPr: r.srs.capCitizenPr },
+    }
+    expect(taxRulesDiffer(r, reordered)).toBe(false)
   })
 
   it.each<[string, YearRules]>([

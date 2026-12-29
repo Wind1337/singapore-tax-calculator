@@ -60,13 +60,29 @@ function taxRulesOf(r: YearRules) {
   }
 }
 
-/**
- * Whether two years differ in their tax rates, rebate, reliefs or caps (see `taxRulesOf`).
- * shortcut: compares the rules as text, so the order of the keys counts; compare key by key if a year's
- * file ever stops being a copy of the one before.
- */
+/** Structural equality on plain rule data, independent of object key order. */
+function deepEqual(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false
+  if (Array.isArray(a) || Array.isArray(b)) {
+    return (
+      Array.isArray(a) &&
+      Array.isArray(b) &&
+      a.length === b.length &&
+      a.every((value, index) => deepEqual(value, b[index]))
+    )
+  }
+  const entriesA = Object.entries(a)
+  const entriesB = new Map(Object.entries(b))
+  return (
+    entriesA.length === entriesB.size &&
+    entriesA.every(([key, value]) => entriesB.has(key) && deepEqual(value, entriesB.get(key)))
+  )
+}
+
+/** Whether two years differ in their tax rates, rebate, reliefs or caps (see `taxRulesOf`). */
 export function taxRulesDiffer(a: YearRules, b: YearRules): boolean {
-  return JSON.stringify(taxRulesOf(a)) !== JSON.stringify(taxRulesOf(b))
+  return !deepEqual(taxRulesOf(a), taxRulesOf(b))
 }
 
 /**

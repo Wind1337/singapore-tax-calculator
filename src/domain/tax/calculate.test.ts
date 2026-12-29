@@ -398,10 +398,17 @@ describe('calculateTax', () => {
       expect(calculateTax(p, rules).assumptions).not.toContain(REDUCED_CPF)
     })
 
-    it('takes the reduced-rate wage threshold from the rules, formatted en-SG', () => {
-      const r: YearRules = { ...rules, cpf: { ...rules.cpf, reducedRatesBelowMonthlyWage: 1_000 } }
-      expect(calculateTax(profile({ monthlySalary: 900 }), r).assumptions).toContain(
+    it('takes the reduced-rate wage threshold from the rules, formatted en-SG with cents when needed', () => {
+      const whole: YearRules = { ...rules, cpf: { ...rules.cpf, reducedRatesBelowMonthlyWage: 1_000 } }
+      expect(calculateTax(profile({ monthlySalary: 900 }), whole).assumptions).toContain(
         "Lower CPF rates for monthly wages below $1,000 aren't included in this estimate.",
+      )
+      const fractional: YearRules = {
+        ...rules,
+        cpf: { ...rules.cpf, reducedRatesBelowMonthlyWage: 750.5 },
+      }
+      expect(calculateTax(profile({ monthlySalary: 700 }), fractional).assumptions).toContain(
+        "Lower CPF rates for monthly wages below $750.50 aren't included in this estimate.",
       )
     })
 
