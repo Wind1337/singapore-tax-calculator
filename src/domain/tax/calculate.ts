@@ -33,7 +33,16 @@ export function calculateTax(profile: TaxProfile, rules: YearRules, extraRelief 
     ? 0
     : profile.cpfOverride === null
       ? estimateEmployeeCpf(profile, rules.cpf, rules.incomeYear).total
-      : Math.min(profile.cpfOverride, maxEmployeeCpf(employmentIncome, rules.cpf))
+      : roundToCents(
+          Math.min(
+            profile.cpfOverride,
+            maxEmployeeCpf(employmentIncome, rules.cpf, {
+              birthYear: profile.birthYear,
+              birthMonth: profile.birthMonth,
+              incomeYear: rules.incomeYear,
+            }),
+          ),
+        )
 
   const donationsDeduction = roundToCents(profile.donations * rules.donationMultiplier)
   const assessableIncome = roundToCents(Math.max(0, employmentIncome - donationsDeduction))
@@ -136,7 +145,10 @@ function assumptions({
     notes.push(`Assumes your salary was earned in the first ${period} of the year.`)
   }
   const reducedRatesBelow = rules.cpf.reducedRatesBelowMonthlyWage
-  if (cpfIsEstimate && profile.monthlySalary > 0 && profile.monthlySalary < reducedRatesBelow) {
+  const lowMonthlyWage =
+    (profile.monthlySalary > 0 && profile.monthlySalary < reducedRatesBelow) ||
+    (profile.monthlySalary === 0 && profile.annualBonus > 0 && profile.annualBonus < reducedRatesBelow)
+  if (cpfIsEstimate && lowMonthlyWage) {
     notes.push(
       `Lower CPF rates for monthly wages below $${reducedRatesBelow.toLocaleString('en-SG')} aren't included in this estimate.`,
     )

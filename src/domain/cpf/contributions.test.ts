@@ -27,6 +27,15 @@ describe('maxEmployeeCpf', () => {
     // 20% of $73,476 is $14,695.20.
     expect(maxEmployeeCpf(73_476, cpf2027)).toBe(14_695)
   })
+
+  it("uses the taxpayer's January rate when birth year is known, and falls back to the table max otherwise", () => {
+    // Born 1964: aged 60–65 throughout 2026 (12.5% employee rate).
+    expect(maxEmployeeCpf(60_000, cpf2027, { birthYear: 1964, birthMonth: 6, incomeYear: 2026 })).toBe(7_500)
+    // Born March 1971: still 54 in January 2026 (20% until March, 18% after), so cap keeps 20%.
+    expect(maxEmployeeCpf(60_000, cpf2027, { birthYear: 1971, birthMonth: 3, incomeYear: 2026 })).toBe(12_000)
+    // Unknown birth year uses the highest table rate.
+    expect(maxEmployeeCpf(60_000, cpf2027, { birthYear: null, birthMonth: null, incomeYear: 2026 })).toBe(12_000)
+  })
 })
 
 describe('estimateEmployeeCpf', () => {

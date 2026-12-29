@@ -1,8 +1,10 @@
 import type { AgeBandAmount, YearRules } from '../rules/types'
 
-/** The age band: the last one with `minAge <= age`; the youngest when the age is unknown. */
+/** The age band: the last one with `minAge <= age`; the youngest when the age is unknown or negative. */
 function bandFor(age: number | null, rules: YearRules): AgeBandAmount | undefined {
-  return age === null ? rules.earnedIncomeRelief[0] : rules.earnedIncomeRelief.findLast((b) => b.minAge <= age)
+  const youngest = rules.earnedIncomeRelief[0]
+  if (age === null || (youngest !== undefined && age < youngest.minAge)) return youngest
+  return rules.earnedIncomeRelief.findLast((b) => b.minAge <= age)
 }
 
 /** Earned Income Relief: the amount for the age band, capped at earned income. */

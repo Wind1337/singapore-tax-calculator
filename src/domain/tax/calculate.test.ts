@@ -165,6 +165,25 @@ describe('calculateTax', () => {
     const own = calculateTax(profile({ ...p, cpfOverride: 19_200 }), rules)
     expect(own.netTax).toBe(5_627)
     expect(own.assumptions).toEqual([SALARY_ONLY])
+
+    // Age 62 in 2026 (12.5% employee rate): combined CPF of $11,000 on $60,000 pay caps at $7,500.
+    const senior = calculateTax(
+      profile({ birthYear: 1964, monthlySalary: 5_000, annualBonus: 0, cpfOverride: 11_000 }),
+      rules,
+    )
+    expect(senior.employeeCpf).toBe(7_500)
+    expect(senior.assumptions).toContain(
+      "The CPF amount entered exceeds the maximum employee contribution for this income, so it's capped at $7,500. Enter only your own share, not your employer's.",
+    )
+  })
+
+  it('rounds fractional CPF override and Parenthood Tax Rebate values to whole cents', () => {
+    const result = calculateTax(
+      profile({ cpfOverride: 10_000.126, parenthoodTaxRebateBalance: 100.005 }),
+      rules,
+    )
+    expect(result.employeeCpf).toBe(10_000.13)
+    expect(result.parenthoodRebateUsed).toBe(100.01)
   })
 
   it('treats months employed that are not entered as a full year', () => {
@@ -360,14 +379,19 @@ describe('calculateTax', () => {
     })
 
     it.each([
-      [0, false],
-      [500, true],
-      [749.99, true],
-      [750, false],
-    ])('reduced CPF rates note at a monthly salary of %d: %s', (monthlySalary, expected) => {
-      const assumptions = calculateTax(profile({ monthlySalary }), rules).assumptions
-      expect(assumptions.includes(REDUCED_CPF)).toBe(expected)
-    })
+      [0, 0, false],
+      [0, 500, true],
+      [0, 750, false],
+      [500, 0, true],
+      [749.99, 0, true],
+      [750, 0, false],
+    ])(
+      'reduced CPF rates note at monthly salary %d and bonus %d: %s',
+      (monthlySalary, annualBonus, expected) => {
+        const assumptions = calculateTax(profile({ monthlySalary, annualBonus }), rules).assumptions
+        expect(assumptions.includes(REDUCED_CPF)).toBe(expected)
+      },
+    )
 
     it('drops the reduced CPF rates note when CPF is entered', () => {
       const p = profile({ monthlySalary: 500, cpfOverride: 1_200 })

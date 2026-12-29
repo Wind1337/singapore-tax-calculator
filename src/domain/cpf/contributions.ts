@@ -55,11 +55,25 @@ export function employeeCpfRate(
 }
 
 /**
- * The most an employee can have paid in compulsory CPF on a year's `pay` (salary and bonus), whatever
- * their age: the highest employee rate on pay up to the annual wage ceiling, in whole dollars.
+ * The most an employee can have paid in compulsory CPF on a year's `pay` (salary and bonus): the
+ * highest employee rate that can apply to them during the year (January's rate when their birth
+ * year is known, otherwise the highest rate in the table) on pay up to the annual wage ceiling,
+ * in whole dollars.
  */
-export function maxEmployeeCpf(pay: number, cpf: CpfRules): number {
-  const highestRate = Math.max(...cpf.employeeRates.map((band) => band.rate))
+export function maxEmployeeCpf(
+  pay: number,
+  cpf: CpfRules,
+  age?: { birthYear: number | null; birthMonth: number | null; incomeYear: number },
+): number {
+  const highestRate =
+    age !== undefined && age.birthYear !== null
+      ? employeeCpfRate(
+          cpf,
+          { year: age.birthYear, month: age.birthMonth ?? LATEST_BIRTH_MONTH },
+          age.incomeYear,
+          1,
+        )
+      : Math.max(...cpf.employeeRates.map((band) => band.rate))
   return floorToDollar(Math.min(pay, cpf.annualWageCeiling) * highestRate)
 }
 

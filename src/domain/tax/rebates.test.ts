@@ -41,4 +41,8 @@ describe('parenthoodRebateAmount', () => {
     expect(parenthoodRebateAmount(-10, 5000)).toBe(0)
     expect(parenthoodRebateAmount(5000, -10)).toBe(0)
   })
+
+  it('rounds fractional balances to cents half-up', () => {
+    expect(parenthoodRebateAmount(5029, 100.005)).toBe(100.01)
+  })
 })

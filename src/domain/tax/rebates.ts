@@ -12,5 +12,5 @@ export function pitRebateAmount(
 
 /** Parenthood Tax Rebate used this year: the remaining balance, limited to the tax still payable. */
 export function parenthoodRebateAmount(taxAfterPit: number, balance: number): number {
-  return Math.max(0, Math.min(taxAfterPit, balance))
+  return roundToCents(Math.max(0, Math.min(taxAfterPit, balance)))
 }
