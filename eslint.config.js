@@ -20,6 +20,58 @@ export default defineConfig([
     },
   },
   {
+    // Root Node configuration and Vite plugins, not browser code.
+    files: ['vite.config.ts', 'csp.ts', 'csp.test.ts'],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
+  {
+    // Domain logic is pure TypeScript: no React, Mantine, DOM or UI/lib imports.
+    files: ['src/domain/**/*.ts'],
+    ignores: ['src/domain/**/*.test.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                'react',
+                'react-*',
+                '@mantine/*',
+                '@/*',
+                '**/components/*',
+                '**/hooks/*',
+                '**/lib/*',
+              ],
+              message:
+                'src/domain/** must stay pure TypeScript with no React, Mantine, or UI/lib imports.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Component tests must render through @/test/render so the real theme and colour scheme apply.
+    files: ['src/**/*.test.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@testing-library/react',
+              importNames: ['render'],
+              message: 'Use render from @/test/render instead of bare @testing-library/react.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Node scripts (the build check), not browser code.
     files: ['scripts/**/*.mjs'],
     extends: [js.configs.recommended],
