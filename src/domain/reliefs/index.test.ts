@@ -162,15 +162,34 @@ describe('computeReliefs', () => {
   })
 
   describe('foreigner', () => {
-    it('ignores CPF and CPF top-up amounts even when passed', () => {
+    it('ignores CPF, CPF top-up and NSman amounts even when passed', () => {
       const summary = computeReliefs({
-        profile: profile({ residency: 'foreigner', cpfTopUpSelfSoFar: 8_000, cpfTopUpFamilySoFar: 8_000 }),
+        profile: profile({
+          residency: 'foreigner',
+          cpfTopUpSelfSoFar: 8_000,
+          cpfTopUpFamilySoFar: 8_000,
+          nsman: { status: 'key-appointment', activeLastYear: true, wife: true, parent: true },
+        }),
         rules: rules2027,
         ...base,
         employeeCpf: 20_400,
       })
       expect(summary.lines.map((l) => l.id)).toEqual(['earned-income'])
       expect(summary.total).toBe(1_000)
+    })
+
+    it('labels planned relief as SRS only', () => {
+      const summary = computeReliefs({
+        profile: profile({ residency: 'foreigner' }),
+        rules: rules2027,
+        ...base,
+        extraRelief: 5_000,
+      })
+      expect(summary.lines.find((l) => l.id === 'planned')).toEqual({
+        id: 'planned',
+        label: 'Planned SRS contribution',
+        amount: 5_000,
+      })
     })
   })
 

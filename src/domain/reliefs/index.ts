@@ -25,6 +25,11 @@ const LABELS: Record<ReliefId, string> = {
   planned: 'Planned SRS / CPF top-up',
 }
 
+function labelFor(id: ReliefId, isCitizenPr: boolean): string {
+  if (id === 'planned' && !isCitizenPr) return 'Planned SRS contribution'
+  return LABELS[id]
+}
+
 export interface ComputeReliefsInput {
   profile: TaxProfile
   rules: YearRules
@@ -68,7 +73,7 @@ export function computeReliefs({
       'grandparent-caregiver',
       grandparentCaregiverRelief(profile.grandparentCaregiver, profile.isWorkingMother, rules),
     ],
-    ['nsman', nsmanRelief(profile.nsman, rules)],
+    ['nsman', isCitizenPr ? nsmanRelief(profile.nsman, rules) : 0],
     ['srs', Math.min(profile.srsSoFar, srsCap)],
     ['cpf-top-up-self', isCitizenPr ? Math.min(profile.cpfTopUpSelfSoFar, rules.cpfTopUp.selfCap) : 0],
     [
@@ -80,7 +85,7 @@ export function computeReliefs({
   ]
 
   const lines: ReliefLine[] = amounts
-    .map(([id, amount]) => ({ id, label: LABELS[id], amount: roundToCents(amount) }))
+    .map(([id, amount]) => ({ id, label: labelFor(id, isCitizenPr), amount: roundToCents(amount) }))
     .filter((line) => line.amount > 0)
   const totalBeforeCap = roundToCents(lines.reduce((sum, line) => sum + line.amount, 0))
 
